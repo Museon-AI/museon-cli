@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Any
 
 from museoncli.domains._model import CommandSpec, Domain, RiskLevel
-from museoncli.domains._shared import _direct_output_schema
+from museoncli.domains._shared import _direct_output_schema, _load_structured_args
 from museoncli.envelopes import direct_api_envelope
 from museoncli.execution import CommandContext, agent_domain_result
 
@@ -98,7 +98,9 @@ def _reason_named(reasons: list[dict[str, Any]], name: str, *, active: bool) -> 
         if reason["name"].strip().casefold() == wanted and not (active and reason["archived"]):
             return reason
     names = ", ".join(r["name"] for r in reasons if not (active and r["archived"]))
-    raise ValueError(f"No {'active ' if active else ''}reason named {name!r}. Known: {names}.")
+    raise LookupError(
+        f"not_found: no {'active ' if active else ''}reason named {name!r}. Known: {names}."
+    )
 
 
 async def _batch(ctx: CommandContext, batch_id: str | None) -> dict[str, Any]:
@@ -110,7 +112,7 @@ async def _batch(ctx: CommandContext, batch_id: str | None) -> dict[str, Any]:
     for batch in batches:
         if batch["id"] == batch_id:
             return batch
-    raise ValueError(f"No batch {batch_id}; see registration-batch +list.")
+    raise LookupError(f"not_found: no batch {batch_id}; see registration-batch +list.")
 
 
 # -- shaping: what a person acting on the set needs ----------------------------------------
@@ -195,7 +197,7 @@ async def _list(ctx: CommandContext, a: dict[str, Any]) -> tuple[Any, list[str],
     data = {
         "batch": {"id": batch["id"], "name": batch["name"]},
         "items": [_set(row, names) for row in page["items"]],
-        "page_info": {
+        "pagination": {
             "page": page["page"],
             "page_size": page["page_size"],
             "total": page["total"],
@@ -355,7 +357,9 @@ async def _reason_update(
     reasons = await _reasons(ctx)
     reason = _reason_named(reasons, a["name"], active=False)
     body: dict[str, Any] = {}
-    if a.get("rename"):
+    if "rename" in a:
+        if not str(a["rename"]).strip():
+            raise ValueError("--rename needs a non-empty name.")
         body["name"] = a["rename"]
     if "what_to_do" in a:
         body["description"] = a["what_to_do"]
@@ -371,14 +375,35 @@ async def _reason_update(
 # -- spec builder --------------------------------------------------------------------------
 
 
+def _read(path: str, *, flag: str) -> str:
+    try:
+        return Path(path).read_text(encoding="utf-8-sig")
+    except OSError as exc:
+        raise ValueError(f"{flag}: cannot read {path} ({exc.strerror}).") from None
+
+
 def _load_records(path: str) -> list[dict[str, Any]]:
-    text = Path(path).read_text(encoding="utf-8")
-    if path.endswith(".csv"):
-        return [dict(row) for row in csv.DictReader(io.StringIO(text))]
-    if path.endswith(".jsonl"):
-        return [json.loads(line) for line in text.splitlines() if line.strip()]
-    loaded = json.loads(text)
-    return loaded["records"] if isinstance(loaded, dict) else loaded
+    text = _read(path, flag="--file")
+    suffix = Path(path).suffix.lower()
+    if suffix == ".csv":
+        return [
+            {(k or "").strip(): (v or "").strip() for k, v in row.items()}
+            for row in csv.DictReader(io.StringIO(text))
+        ]
+    try:
+        if suffix == ".jsonl":
+            return [json.loads(line) for line in text.splitlines() if line.strip()]
+        loaded = json.loads(text)
+    except ValueError as exc:
+        raise ValueError(f"--file: {path} is not valid JSON ({exc}).") from None
+    if isinstance(loaded, dict):
+        if "records" not in loaded:
+            raise ValueError("--file: a JSON object needs a records list.")
+        loaded = loaded["records"]
+    return loaded
+
+
+RECORD_KEYS = ("gmail", "step", "result", "reason", "note", "at")
 
 
 def _check_records(records: Any) -> list[dict[str, Any]]:
@@ -390,6 +415,12 @@ def _check_records(records: Any) -> list[dict[str, Any]]:
     for n, row in enumerate(records, start=1):
         if not isinstance(row, dict):
             raise ValueError(f"Record {n} is not an object.")
+        unknown = sorted(set(row) - set(RECORD_KEYS))
+        if unknown:
+            raise ValueError(
+                f"Record {n} has unknown field(s) {', '.join(unknown)}; "
+                f"allowed: {', '.join(RECORD_KEYS)}."
+            )
         row = {k: v for k, v in row.items() if v not in (None, "")}
         missing = [k for k in ("gmail", "step", "result") if k not in row]
         if missing:
@@ -419,7 +450,10 @@ def _spec(
 ) -> CommandSpec:
     props = dict(properties)
     if risk != "read":
-        props["dry_run"] = {"type": "boolean", "description": "Show the request; write nothing."}
+        props["dry_run"] = {
+            "type": "boolean",
+            "description": "Check the input and show it; send nothing.",
+        }
     schema = {
         "type": "object",
         "properties": props,
@@ -457,19 +491,19 @@ def _spec(
     def build(args: argparse.Namespace) -> dict[str, Any]:
         if getattr(args, "args_json", None) and getattr(args, "args_file", None):
             raise ValueError("Use only one of --args-json and --args-file.")
-        payload: dict[str, Any] = {}
-        if getattr(args, "args_json", None):
-            payload = json.loads(args.args_json)
-        elif getattr(args, "args_file", None):
-            payload = json.loads(Path(args.args_file).read_text(encoding="utf-8"))
+        payload = _load_structured_args(args)
+        # --dry-run is decided by dispatch from the flag; a structured dry_run must not be
+        # dropped on the way and turn a preview into a write.
+        if payload.pop("dry_run", False) is True and risk != "read":
+            args.dry_run = True
         for key in props:
-            if key == "dry_run":
-                continue
-            if hasattr(args, key):
+            if key != "dry_run" and hasattr(args, key):
                 if key in payload:
                     raise ValueError(f"{key} is given both as a flag and in --args-json.")
                 payload[key] = getattr(args, key)
         if getattr(args, "records_file", None):
+            if "records" in payload:
+                raise ValueError("Give records with --file or in --args-json, not both.")
             payload["records"] = _load_records(args.records_file)
         unknown = sorted(set(payload) - set(props) - {"organization_id"})
         if unknown:
@@ -511,11 +545,12 @@ def _spec(
 def _check_gmails(payload: dict[str, Any]) -> dict[str, Any]:
     gmails = [g.strip() for g in payload.get("gmails", []) if g.strip()]
     if payload.get("gmails_file"):
-        text = Path(payload.pop("gmails_file")).read_text(encoding="utf-8")
+        text = _read(payload.pop("gmails_file"), flag="--gmails-file")
         gmails += [g.strip() for g in text.replace(",", "\n").splitlines() if g.strip()]
     if not gmails:
         raise ValueError("Give the batch's Gmails with --gmails (repeat) or --gmails-file.")
-    return {**payload, "gmails": list(dict.fromkeys(gmails))}
+    unique = list({g.lower(): g for g in reversed(gmails)}.values())[::-1]
+    return {**payload, "gmails": unique}
 
 
 def specs() -> list[CommandSpec]:
@@ -570,7 +605,7 @@ def specs() -> list[CommandSpec]:
             summary=(
                 "One set in full, named by its Gmail: status, next thing to do, cloud phone and "
                 "IP, each step's state with its account, reason, note and number of tries, and "
-                "the history of every record, newest first."
+                "its history, newest first (up to 200 records)."
             ),
             properties={"gmail": GMAIL},
             required=("gmail",),
@@ -655,6 +690,7 @@ def specs() -> list[CommandSpec]:
                             "at": {"type": "string", "format": "date-time"},
                         },
                         "required": ["gmail", "step", "result"],
+                        "additionalProperties": False,
                     },
                     "maxItems": MAX_BULK,
                 },

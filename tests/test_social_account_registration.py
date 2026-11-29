@@ -170,7 +170,7 @@ def test_list_narrows_to_one_reason_by_name_and_refuses_unknown_names(monkeypatc
     assert sets_request.url.params["failure_group_id"] == PHONE_REASON
     assert "status" not in sets_request.url.params
 
-    with pytest.raises(ValueError, match="要求绑定手机号"):
+    with pytest.raises(LookupError, match="not_found: .*要求绑定手机号"):
         run(
             monkeypatch,
             _server(),
@@ -210,7 +210,7 @@ def test_mark_stuck_names_the_set_by_gmail_and_the_reason_by_name(monkeypatch) -
         ],
         "source": "staff",
     }
-    with pytest.raises(ValueError, match="No active reason"):
+    with pytest.raises(LookupError, match="no active reason"):
         run(
             monkeypatch,
             _server(),
@@ -339,3 +339,60 @@ def test_reason_update_finds_the_reason_by_name(monkeypatch) -> None:
         "name": "绑手机号",
         "tone": "warning",
     }
+
+
+def test_structured_dry_run_stays_a_preview(monkeypatch) -> None:
+    server = _server()
+    result = run(
+        monkeypatch,
+        server,
+        [
+            "social-account",
+            "registration",
+            "+give-up",
+            "--args-json",
+            json.dumps({"gmail": "t@gmail.com", "step": "tiktok", "dry_run": True}),
+        ],
+    )
+    assert result["data"]["dry_run"] is True
+    assert server.requests == []
+
+
+def test_bulk_record_refuses_unknown_columns_and_reads_excel_csv(
+    monkeypatch, tmp_path: Path
+) -> None:
+    typo = tmp_path / "typo.jsonl"
+    typo.write_text(
+        json.dumps(
+            {
+                "gmail": "a@gmail.com",
+                "step": "gmail",
+                "result": "stuck",
+                "reson": "x",
+                "password": "never",
+            }
+        ),
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="unknown field"):
+        run(
+            monkeypatch,
+            _server(),
+            ["social-account", "registration", "+bulk-record", "--file", str(typo), "--dry-run"],
+        )
+
+    excel = tmp_path / "RESULTS.CSV"
+    excel.write_text("\ufeffgmail, step ,result\na@gmail.com,youtube, done\n", encoding="utf-8")
+    server = _server({("POST", f"{ROOT}/attempts"): {"recorded": 1}})
+    result = run(
+        monkeypatch,
+        server,
+        ["social-account", "registration", "+bulk-record", "--file", str(excel)],
+    )
+    assert result["data"]["recorded"] == 1
+    assert _body(server, f"{ROOT}/attempts")["attempts"][0]["outcome"] == "success"
+
+
+def test_list_pages_like_every_paged_read(monkeypatch) -> None:
+    result = run(monkeypatch, _server(), ["social-account", "registration", "+list"])
+    assert result["page_info"]["total"] == 1 and result["page_info"]["has_more"] is False

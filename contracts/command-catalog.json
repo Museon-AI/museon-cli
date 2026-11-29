@@ -15191,7 +15191,7 @@
           "risk_level": "read",
           "shortcut": "+get",
           "stability": "stable",
-          "summary": "Staff only: One set in full, named by its Gmail: status, next thing to do, cloud phone and IP, each step's state with its account, reason, note and number of tries, and the history of every record, newest first.",
+          "summary": "Staff only: One set in full, named by its Gmail: status, next thing to do, cloud phone and IP, each step's state with its account, reason, note and number of tries, and its history, newest first (up to 200 records).",
           "supports_dry_run": false,
           "transport": "agent_cli_api"
         },
@@ -76067,7 +76067,7 @@
         "additionalProperties": false,
         "properties": {
           "dry_run": {
-            "description": "Show the request; write nothing.",
+            "description": "Check the input and show it; send nothing.",
             "type": "boolean"
           },
           "gmails": {
@@ -76471,11 +76471,12 @@
         "additionalProperties": false,
         "properties": {
           "dry_run": {
-            "description": "Show the request; write nothing.",
+            "description": "Check the input and show it; send nothing.",
             "type": "boolean"
           },
           "records": {
             "items": {
+              "additionalProperties": false,
               "properties": {
                 "at": {
                   "format": "date-time",
@@ -76734,7 +76735,7 @@
       "risk_level": "read",
       "shortcut": "+get",
       "stability": "stable",
-      "summary": "Staff only: One set in full, named by its Gmail: status, next thing to do, cloud phone and IP, each step's state with its account, reason, note and number of tries, and the history of every record, newest first.",
+      "summary": "Staff only: One set in full, named by its Gmail: status, next thing to do, cloud phone and IP, each step's state with its account, reason, note and number of tries, and its history, newest first (up to 200 records).",
       "supports_dry_run": false,
       "transport": "agent_cli_api"
     },
@@ -76793,7 +76794,7 @@
         "additionalProperties": false,
         "properties": {
           "dry_run": {
-            "description": "Show the request; write nothing.",
+            "description": "Check the input and show it; send nothing.",
             "type": "boolean"
           },
           "gmail": {
@@ -77112,7 +77113,7 @@
         "additionalProperties": false,
         "properties": {
           "dry_run": {
-            "description": "Show the request; write nothing.",
+            "description": "Check the input and show it; send nothing.",
             "type": "boolean"
           },
           "gmail": {
@@ -77264,7 +77265,7 @@
         "additionalProperties": false,
         "properties": {
           "dry_run": {
-            "description": "Show the request; write nothing.",
+            "description": "Check the input and show it; send nothing.",
             "type": "boolean"
           },
           "gmail": {
@@ -77432,7 +77433,7 @@
             "type": "string"
           },
           "dry_run": {
-            "description": "Show the request; write nothing.",
+            "description": "Check the input and show it; send nothing.",
             "type": "boolean"
           },
           "name": {
@@ -77712,7 +77713,7 @@
             "type": "string"
           },
           "dry_run": {
-            "description": "Show the request; write nothing.",
+            "description": "Check the input and show it; send nothing.",
             "type": "boolean"
           },
           "name": {
