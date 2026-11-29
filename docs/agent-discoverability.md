@@ -22,7 +22,7 @@ after changing specs; `tests/test_docs_sync.py` fails CI on drift.
 
 <!-- BEGIN GENERATED COMMANDS (scripts/gen_command_docs.py) -->
 
-512 commands across 18 domains (source of truth: `museoncli schema`).
+524 commands across 18 domains (source of truth: `museoncli schema`).
 
 ### research
 
@@ -107,6 +107,18 @@ after changing specs; `tests/test_docs_sync.py` fails CI on drift.
 | `social-account tag +set` | write | yes | — | direct | Replace a social account's tags with exactly the given set (--clear removes all). Tags are the organization's own labels for filtering (social-account +list --tag). --dry-run shows before and after. Needs owner, admin or operator. |
 | `social-account tag +add` | write | yes | — | direct | Add tags to a social account, keeping its other tags. --dry-run shows before and after. No version check: a tag change made between the read and the write is overwritten. Needs owner, admin or operator. |
 | `social-account tag +remove` | write | yes | — | direct | Remove tags from a social account, keeping its other tags. --dry-run shows before and after. No version check: a tag change made between the read and the write is overwritten. Needs owner, admin or operator. |
+| `social-account registration +list` | read | — | — | direct | Staff only: The to-do list of a registration batch: each set (one Gmail and its accounts) with its status, the next thing to do, its cloud phone and IP, and every step (done / stuck + reason / given-up / not-started). By default it lists what still needs doing in the newest batch; --stuck-on narrows to one reason, --include-finished adds finished sets. |
+| `social-account registration +get` | read | — | — | direct | Staff only: One set in full, named by its Gmail: status, next thing to do, cloud phone and IP, each step's state with its account, reason, note and number of tries, and the history of every record, newest first. |
+| `social-account registration +mark-done` | write | yes | — | direct | Staff only: Record that a step succeeded for a set (Gmail signed in, or the platform account registered). It replaces the step's earlier state. The account itself shows up once it is imported (CSV or Feishu sync). |
+| `social-account registration +mark-stuck` | write | yes | — | direct | Staff only: Record that a step is stuck, with the reason (a name from registration-reason +list, which decides the to-do group) and a note on where it stopped. It replaces the step's earlier state, a success included. |
+| `social-account registration +give-up` | write | yes | — | direct | Staff only: Record that a step will not be done for this set (for example TikTok that insists on a phone number). The set leaves the to-do list once every platform is done or given up. |
+| `social-account registration +bulk-record` | write | yes | — | direct | Staff only: Record up to 500 results at once, for a registration script: --file (.jsonl, .json or .csv) with gmail, step, result (done / stuck / given-up), reason (stuck only), note and at (ISO time with timezone, default now). All-or-nothing: one bad row records nothing. |
+| `social-account registration-batch +list` | read | — | — | direct | Staff only: The registration batches, newest first, with how many sets each holds. |
+| `social-account registration-batch +get` | read | — | — | direct | Staff only: How far a batch is (default the newest): sets with Gmail signed in and with each platform done, sets per status, and what is stuck grouped by reason with what to do about it. |
+| `social-account registration-batch +create` | write | yes | — | direct | Staff only: Start a batch from Gmails already in the credential vault (they keep the order given, which becomes their set number). Gmails not in the vault are reported and left out. |
+| `social-account registration-reason +list` | read | — | — | direct | Staff only: The reasons a registration step gets stuck, which group the to-do list, with what to do about each. --include-archived also shows retired ones. |
+| `social-account registration-reason +create` | write | yes | — | direct | Staff only: Add a reason a step can get stuck on, with what to do about it. |
+| `social-account registration-reason +update` | write | yes | — | direct | Staff only: Rename a reason, change what to do or its color, or archive it (--archived): an archived reason can't be picked any more, and history keeps it. |
 | `social-account +sync` | write | yes | — | direct | Sync one Late profile's accounts from the platform: refresh each account's name, avatar and status and relink it to its creator account. Repeating it is safe. Needs owner, admin or operator. |
 | `social-account +sync-all` | write | yes | — | direct | Sync every bound profile in the caller's own landing workspace of the selected organization (not every workspace in it). Repeating it is safe. Needs owner, admin or operator. |
 | `social-account +unbind` | destructive | yes | `--yes` | direct | Unbind (disconnect) one social account: its platform authorization is revoked and the binding removed; it cannot be undone from the CLI. --account-id is the bound-account row's id, not a pool account ID. --dry-run only validates the id and echoes it: it reads nothing from the server, so confirm which account that id is (social-account +list) before asking the user to approve; then run with --yes. The account has to be connected again (social-account +create-connect-link) to publish. Needs owner, admin or operator. |

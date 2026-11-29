@@ -632,6 +632,22 @@ chapters:
           - social-account.credentials-bulk-totp-codes: "Staff: generate live 6-digit 2FA codes for up to 50 accounts without passwords or seeds."
           - social-account.credentials-bulk-get: "Staff: reveal resolved login credentials for up to 20 accounts (--reason required; seeds omitted unless --include-totp-secret)."
           - social-account.credentials-bulk-upsert: "Staff: batch-encrypt up to 200 credential rows from --file (.csv/.json) or --args-json; preview with --dry-run."
+      - id: registration-sets
+        title: Work through a batch of Gmail account registrations
+        when: ["registration", "register accounts", "gmail batch", "stuck", "注册", "账号套", "注册进度", "卡住", "失败原因", "批次"]
+        steps:
+          - social-account.registration-batch-get: "Staff: how far the newest batch is and what is stuck, grouped by reason; --id for an older batch."
+          - social-account.registration-list: "The to-do list (stuck, in progress, not started) with next step, phone and IP; --stuck-on <reason> narrows it."
+          - social-account.registration-get: "One set by --gmail, with every step and its history."
+          - social-account.registration-mark-done: "The latest record wins, so it replaces an earlier stuck."
+          - social-account.registration-mark-stuck: "--reason must be a name from registration-reason +list; never put passwords or codes in --note."
+          - social-account.registration-give-up: "A set leaves the to-do list once every platform is done or given up."
+          - social-account.registration-bulk-record: "For scripts: up to 500 rows, all-or-nothing; preview with --dry-run."
+          - social-account.registration-batch-list
+          - social-account.registration-batch-create: "Gmails must already be in the credential vault; missing ones are reported, not added."
+          - social-account.registration-reason-list
+          - social-account.registration-reason-create
+          - social-account.registration-reason-update: "--archived retires a reason; history keeps it."
       - id: cloud-phone-fleet
         title: Read the phone fleet and fix phones' IPs
         when: ["fleet", "phones", "phone health", "ip health", "attention", "set proxy", "手机列表", "设备", "换ip", "代理"]
