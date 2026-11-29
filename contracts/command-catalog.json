@@ -19709,7 +19709,7 @@
       "html-documents"
     ]
   },
-  "contract_revision": "3.5.1",
+  "contract_revision": "3.6.0",
   "package": "museoncli",
   "schema_version": 3,
   "schemas": {
