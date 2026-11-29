@@ -42,6 +42,18 @@ STAFF_COMMANDS = {
     "social-account.credentials-bulk-totp-codes",
     "social-account.credentials-bulk-get",
     "social-account.credentials-bulk-upsert",
+    "social-account.registration-list",
+    "social-account.registration-get",
+    "social-account.registration-mark-done",
+    "social-account.registration-mark-stuck",
+    "social-account.registration-give-up",
+    "social-account.registration-bulk-record",
+    "social-account.registration-batch-list",
+    "social-account.registration-batch-get",
+    "social-account.registration-batch-create",
+    "social-account.registration-reason-list",
+    "social-account.registration-reason-create",
+    "social-account.registration-reason-update",
 }
 # positional mode selectors (never IDs)
 ALLOWED_POSITIONALS = {"routines.record": ["kind"]}

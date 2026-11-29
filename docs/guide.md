@@ -552,6 +552,23 @@ See: `safe-writes`, `organizations`
 8. `museoncli social-account credentials +bulk-get --reason <reason>` (read): Staff: reveal resolved login credentials for up to 20 accounts (--reason required; seeds omitted unless --include-totp-secret).
 9. `museoncli social-account credentials +bulk-upsert --args-file input.json` (write): Staff: batch-encrypt up to 200 credential rows from --file (.csv/.json) or --args-json; preview with --dry-run.
 
+### Work through a batch of Gmail account registrations
+
+`museoncli guide registration-sets` · when: registration; register accounts; gmail batch; stuck; 注册; 账号套; 注册进度; 卡住; 失败原因; 批次
+
+1. `museoncli social-account registration-batch +get` (read): Staff: how far the newest batch is and what is stuck, grouped by reason; --id for an older batch.
+2. `museoncli social-account registration +list` (read): The to-do list (stuck, in progress, not started) with next step, phone and IP; --stuck-on <reason> narrows it.
+3. `museoncli social-account registration +get --gmail <gmail>` (read): One set by --gmail, with every step and its history.
+4. `museoncli social-account registration +mark-done --gmail <gmail> --step gmail` (write): The latest record wins, so it replaces an earlier stuck.
+5. `museoncli social-account registration +mark-stuck --gmail <gmail> --step gmail --reason <reason>` (write): --reason must be a name from registration-reason +list; never put passwords or codes in --note.
+6. `museoncli social-account registration +give-up --gmail <gmail> --step gmail` (write): A set leaves the to-do list once every platform is done or given up.
+7. `museoncli social-account registration +bulk-record --args-file input.json` (write): For scripts: up to 500 rows, all-or-nothing; preview with --dry-run.
+8. `museoncli social-account registration-batch +list` (read)
+9. `museoncli social-account registration-batch +create --name <name>` (write): Gmails must already be in the credential vault; missing ones are reported, not added.
+10. `museoncli social-account registration-reason +list` (read)
+11. `museoncli social-account registration-reason +create --name <name>` (write)
+12. `museoncli social-account registration-reason +update --name <name>` (write): --archived retires a reason; history keeps it.
+
 ### Read the phone fleet and fix phones' IPs
 
 `museoncli guide cloud-phone-fleet` · when: fleet; phones; phone health; ip health; attention; set proxy; 手机列表; 设备; 换ip; 代理
