@@ -2,6 +2,15 @@
 
 Museon CLI follows semantic versioning for its package and command contract.
 
+## 3.6.0
+
+Staff: registration sets (one Gmail and the accounts registered from it).
+
+- `registration +list` is the to-do list with next step, cloud phone and IP.
+- `+get --gmail`, `+mark-done` / `+mark-stuck --reason` / `+give-up`, and `+bulk-record --file` for scripts.
+- `registration-batch +get/+list/+create` and `registration-reason +list/+create/+update`.
+- The command contract revision moves with the package to 3.6.0. Sync the API's vendored `agent_cli_command_catalog.json` to this revision before tagging.
+
 ## 3.5.1
 
 Staff credential lookups under `social-account credentials` now resolve accounts across the full pool by `platform + handle` in addition to UUID `--id`. Other domains are unchanged.
