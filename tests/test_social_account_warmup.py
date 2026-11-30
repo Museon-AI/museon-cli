@@ -14,7 +14,7 @@ ROOT = "/api/v1/agent-cli/social-accounts"
 ACCT_ID = "11111111-1111-4111-8111-111111111111"
 DEV_ID = "22222222-2222-4222-8222-222222222222"
 LEASE = "33333333-3333-4333-8333-333333333333"
-TASK_ID = "44444444-4444-4444-8444-444444444444"
+TASK_ID = "pub-non-uuid-42"
 
 
 def _json_resp(payload: dict[str, Any], status_code: int = 200):
@@ -200,7 +200,7 @@ def test_health_report_failure_and_ready_claim_confirm_release(monkeypatch) -> N
             ACCT_ID,
             "--reason",
             "verification-required",
-            "--task-id",
+            "--for-task-id",
             TASK_ID,
         ],
     )
@@ -240,10 +240,11 @@ def test_health_report_failure_and_ready_claim_confirm_release(monkeypatch) -> N
     out = run(
         monkeypatch,
         server,
-        ["social-account", "ready", "+confirm", "--lease-token", LEASE, "--task-id", TASK_ID],
+        ["social-account", "ready", "+confirm", "--lease-token", LEASE, "--for-task-id", TASK_ID],
     )
     assert out["data"]["confirmed"] is True
     assert captured[-1][1]["lease_token"] == LEASE
+    assert captured[-1][1]["task_id"] == TASK_ID
 
     out = run(
         monkeypatch,

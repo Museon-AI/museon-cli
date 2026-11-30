@@ -273,7 +273,9 @@ async def _health_report_failure(
         "detail": a.get("detail", ""),
         "source": _snake(a.get("source", "publish-skill")),
     }
-    for key in ("task_id", "artifact_id", "evidence_uri"):
+    if a.get("for_task_id"):
+        body["task_id"] = a["for_task_id"]
+    for key in ("artifact_id", "evidence_uri"):
         if a.get(key):
             body[key] = a[key]
     data = await _call(ctx, "POST", f"/{a['id']}/health/report-failure", body=body)
@@ -335,9 +337,10 @@ async def _ready_confirm(
     ctx: CommandContext, a: dict[str, Any]
 ) -> tuple[Any, list[str], list[str]]:
     body: dict[str, Any] = {"lease_token": a["lease_token"]}
-    for key in ("from_account_id", "task_id"):
-        if a.get(key):
-            body[key] = a[key]
+    if a.get("from_account_id"):
+        body["from_account_id"] = a["from_account_id"]
+    if a.get("for_task_id"):
+        body["task_id"] = a["for_task_id"]
     data = await _call(ctx, "POST", "/ready/confirm", body=body)
     return data, [], []
 
@@ -916,7 +919,10 @@ SPECS: list[CommandSpec] = [
                 "type": "string",
                 "description": "Diagnostic note (never include credentials).",
             },
-            "task_id": {"type": "string", "description": "Publish task id that hit this failure."},
+            "for_task_id": {
+                "type": "string",
+                "description": "Publish task id or task key that hit this failure.",
+            },
             "artifact_id": {**_UUID, "description": "Optional trace artifact UUID."},
             "evidence_uri": {
                 "type": "string",
@@ -933,7 +939,7 @@ SPECS: list[CommandSpec] = [
         run=_health_report_failure,
         example=(
             f"museoncli social-account health +report-failure --id {EXAMPLE_UUID} "
-            f"--reason logged-out --task-id {EXAMPLE_TASK} --detail 'Join Instagram screen'"
+            f"--reason logged-out --for-task-id {EXAMPLE_TASK} --detail 'Join Instagram screen'"
         ),
         output="Recorded failure check, opened issue type, and updated readiness projection.",
     ),
@@ -1042,12 +1048,12 @@ SPECS: list[CommandSpec] = [
         properties={
             "lease_token": {**_UUID, "description": "Lease token returned by ready +claim."},
             "from_account_id": {**_UUID, "description": "Original broken pool account UUID."},
-            "task_id": {"type": "string", "description": "Publish task id."},
+            "for_task_id": {"type": "string", "description": "Publish task id or task key."},
         },
         required=("lease_token",),
         risk="write",
         run=_ready_confirm,
-        example=f"museoncli social-account ready +confirm --lease-token {EXAMPLE_LEASE} --task-id {EXAMPLE_TASK}",
+        example=f"museoncli social-account ready +confirm --lease-token {EXAMPLE_LEASE} --for-task-id {EXAMPLE_TASK}",
         output="Confirmed failover result and in_use status.",
     ),
     _spec(

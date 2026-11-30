@@ -77143,7 +77143,7 @@
       "cli": "museoncli social-account health +report-failure",
       "domain": "social-account",
       "examples": [
-        "museoncli social-account health +report-failure --id 00000000-0000-4000-8000-000000000001 --reason logged-out --task-id 00000000-0000-4000-8000-000000000042 --detail 'Join Instagram screen'"
+        "museoncli social-account health +report-failure --id 00000000-0000-4000-8000-000000000001 --reason logged-out --for-task-id 00000000-0000-4000-8000-000000000042 --detail 'Join Instagram screen'"
       ],
       "execution": "direct",
       "frontend_url_templates": [
@@ -77197,6 +77197,10 @@
             "description": "Redacted GCS/artifact evidence URI.",
             "type": "string"
           },
+          "for_task_id": {
+            "description": "Publish task id or task key that hit this failure.",
+            "type": "string"
+          },
           "id": {
             "description": "Pool social account UUID.",
             "format": "uuid",
@@ -77225,10 +77229,6 @@
               "health-cron",
               "staff"
             ],
-            "type": "string"
-          },
-          "task_id": {
-            "description": "Publish task id that hit this failure.",
             "type": "string"
           }
         },
@@ -77773,7 +77773,7 @@
       "cli": "museoncli social-account ready +confirm",
       "domain": "social-account",
       "examples": [
-        "museoncli social-account ready +confirm --lease-token 00000000-0000-4000-8000-000000000099 --task-id 00000000-0000-4000-8000-000000000042"
+        "museoncli social-account ready +confirm --lease-token 00000000-0000-4000-8000-000000000099 --for-task-id 00000000-0000-4000-8000-000000000042"
       ],
       "execution": "direct",
       "frontend_url_templates": [
@@ -77814,6 +77814,10 @@
             "description": "Validate the input locally without calling the server.",
             "type": "boolean"
           },
+          "for_task_id": {
+            "description": "Publish task id or task key.",
+            "type": "string"
+          },
           "from_account_id": {
             "description": "Original broken pool account UUID.",
             "format": "uuid",
@@ -77822,10 +77826,6 @@
           "lease_token": {
             "description": "Lease token returned by ready +claim.",
             "format": "uuid",
-            "type": "string"
-          },
-          "task_id": {
-            "description": "Publish task id.",
             "type": "string"
           }
         },
