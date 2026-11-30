@@ -648,6 +648,25 @@ chapters:
           - social-account.registration-reason-list
           - social-account.registration-reason-create
           - social-account.registration-reason-update: "--archived retires a reason; history keeps it."
+      - id: cloud-phone-warmup-readiness
+        title: Warm up cloud-phone accounts, check health, and claim ready backups
+        when: ["warmup", "health check", "ready account", "failover", "backup account", "养号", "健康检查", "健康度", "备号", "换号", "ready"]
+        steps:
+          - social-account.warmup-policy-get: "Read the organization's readiness thresholds and tag rules."
+          - social-account.warmup-policy-set: "Configure per-organization platform/niche warmup thresholds and health TTL."
+          - social-account.warmup-plan-queue: "Pull today's device-grouped warmup queue for the organization."
+          - social-account.warmup-record: "Record one warmup run and recompute readiness."
+          - social-account.warmup-bulk-record: "Record up to 200 warmup runs from --file (.jsonl/.json)."
+          - social-account.warmup-history
+          - social-account.warmup-summary: "Overview of warming/ready/reserved/quarantined counts."
+          - social-account.health-list: "Filter accounts by health_status, readiness_status, or niche tag."
+          - social-account.health-get: "Inspect one account's readiness projection, recent checks, and runs."
+          - social-account.health-check: "Run a passive recompute or record a live device-probe health check."
+          - social-account.health-report-failure: "Isolate a broken publishing account and open its issue."
+          - social-account.ready-list: "Preview ranked ready backup accounts and pool diagnostics."
+          - social-account.ready-claim: "Atomically reserve one ready backup account under a timed lease."
+          - social-account.ready-confirm: "Confirm failover takeover (moves backup to in-use)."
+          - social-account.ready-release: "Release a lease back to ready, or quarantine with --failure-reason."
       - id: cloud-phone-fleet
         title: Read the phone fleet and fix phones' IPs
         when: ["fleet", "phones", "phone health", "ip health", "attention", "set proxy", "手机列表", "设备", "换ip", "代理"]
