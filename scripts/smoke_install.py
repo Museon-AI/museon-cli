@@ -17,7 +17,7 @@ from smoke_auto_update import smoke_auto_update
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def reviewed_command_names() -> frozenset[str]:
+def _reviewed_catalog_entries() -> list[dict[str, object]]:
     metadata = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     document = json.loads(
         (ROOT / "contracts" / "command-catalog.json").read_text(encoding="utf-8")
@@ -28,17 +28,32 @@ def reviewed_command_names() -> frozenset[str]:
     commands = document.get("catalog", {}).get("commands")
     if not isinstance(commands, dict):
         raise RuntimeError("reviewed command contract has no command catalog")
-    names = [
-        entry["name"]
-        for entries in commands.values()
-        for entry in entries
+    entries = [
+        entry
+        for domain_entries in commands.values()
+        for entry in domain_entries
         if isinstance(entry, dict) and isinstance(entry.get("name"), str)
     ]
-    if len(names) != sum(len(entries) for entries in commands.values()):
+    if len(entries) != sum(len(domain_entries) for domain_entries in commands.values()):
         raise RuntimeError("reviewed command contract contains an invalid command")
+    names = [str(entry["name"]) for entry in entries]
     if len(names) != len(set(names)):
         raise RuntimeError("reviewed command contract contains duplicate command names")
-    return frozenset(names)
+    return entries
+
+
+def reviewed_command_names() -> frozenset[str]:
+    return frozenset(str(entry["name"]) for entry in _reviewed_catalog_entries())
+
+
+def reviewed_public_command_names() -> frozenset[str]:
+    public: list[str] = []
+    for entry in _reviewed_catalog_entries():
+        auth = entry.get("authorization")
+        roles = auth.get("required_roles", []) if isinstance(auth, dict) else []
+        if "staff" not in roles:
+            public.append(str(entry["name"]))
+    return frozenset(public)
 
 
 def _run(command: list[str], *, env: dict[str, str] | None = None) -> str:
@@ -122,12 +137,41 @@ def smoke_install(wheel: Path) -> None:
         actual_names = frozenset(actual_name_list)
         if len(actual_names) != len(actual_name_list):
             raise RuntimeError("installed command schema contains duplicate command names")
-        expected_names = reviewed_command_names()
-        if actual_names != expected_names:
-            missing = sorted(expected_names - actual_names)
-            unexpected = sorted(actual_names - expected_names)
+        expected_public_names = reviewed_public_command_names()
+        if actual_names != expected_public_names:
+            missing = sorted(expected_public_names - actual_names)
+            unexpected = sorted(actual_names - expected_public_names)
             raise RuntimeError(
-                "installed command schema differs from the reviewed contract: "
+                "unauthenticated installed command schema differs from the public contract: "
+                f"missing={missing!r} unexpected={unexpected!r}"
+            )
+
+        staff_config = root / "staff-config.json"
+        staff_config.write_text(
+            json.dumps(
+                {
+                    "auth": {
+                        "api_key": "ms_smoke_staff",
+                        "user": {"id": "staff-smoke", "is_staff": True},
+                    }
+                }
+            ),
+            encoding="utf-8",
+        )
+        staff_env = dict(env)
+        staff_env["MUSEONCLI_CONFIG"] = str(staff_config)
+        staff_schema = _parse_envelope(_run([str(command), "schema"], env=staff_env))
+        staff_commands = staff_schema.get("data", {}).get("commands", {})  # type: ignore[union-attr]
+        staff_name_list = [entry["name"] for items in staff_commands.values() for entry in items]
+        staff_names = frozenset(staff_name_list)
+        if len(staff_names) != len(staff_name_list):
+            raise RuntimeError("staff installed command schema contains duplicate command names")
+        expected_names = reviewed_command_names()
+        if staff_names != expected_names:
+            missing = sorted(expected_names - staff_names)
+            unexpected = sorted(staff_names - expected_names)
+            raise RuntimeError(
+                "staff installed command schema differs from the reviewed contract: "
                 f"missing={missing!r} unexpected={unexpected!r}"
             )
         installed_agents = installed.get("data", {}).get("agents", [])  # type: ignore[union-attr]
