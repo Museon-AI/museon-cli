@@ -103,7 +103,9 @@ def smoke_install(wheel: Path) -> None:
     if not uv:
         raise RuntimeError("uv is required for the clean-install smoke test")
 
-    with tempfile.TemporaryDirectory(prefix="museoncli-smoke-") as temporary:
+    with tempfile.TemporaryDirectory(
+        prefix="museoncli-smoke-", ignore_cleanup_errors=True
+    ) as temporary:
         root = Path(temporary)
         venv = root / "venv"
         home = root / "home"
