@@ -15945,7 +15945,7 @@
           "risk_level": "write",
           "shortcut": "+bulk-record",
           "stability": "stable",
-          "summary": "Record up to 200 cloud-phone warmup runs in one idempotent batch from --file (.jsonl or .json) or --args-json, updating issues and readiness projections.",
+          "summary": "Record up to 200 cloud-phone warmup runs in one idempotent batch from --file (.jsonl or .json) or --args-json (rows accept account/handle or account_id), updating issues and readiness projections.",
           "supports_dry_run": true,
           "transport": "agent_cli_api"
         },
@@ -16699,7 +16699,7 @@
           "risk_level": "read",
           "shortcut": "+preview",
           "stability": "stable",
-          "summary": "Staff only: preview transferring one or more social accounts to a target organization, returning blockers, live enrollments, stop impact, and a preview token.",
+          "summary": "Staff only: preview transferring one or more social accounts to a target organization (by --to-org name/UUID and --account <platform>:<handle> or --account-id), returning blockers, live enrollments, stop impact, and a preview token.",
           "supports_dry_run": false,
           "transport": "agent_cli_api"
         },
@@ -16757,7 +16757,7 @@
           "risk_level": "write",
           "shortcut": "+commit",
           "stability": "stable",
-          "summary": "Staff only: commit transferring social accounts to a target organization using a fresh preview token, releasing prior failover leases and carrying over warmup readiness.",
+          "summary": "Staff only: commit transferring social accounts to a target organization (by --to-org name/UUID and --account <platform>:<handle> or --account-id) using a fresh preview token, releasing prior failover leases and carrying over warmup readiness.",
           "supports_dry_run": true,
           "transport": "agent_cli_api"
         },
@@ -75809,10 +75809,46 @@
         }
       ],
       "input_schema": {
+        "oneOf": [
+          {
+            "required": [
+              "profile_edit",
+              "account_id"
+            ]
+          },
+          {
+            "required": [
+              "profile_edit",
+              "account"
+            ]
+          },
+          {
+            "required": [
+              "profile_edit",
+              "platform",
+              "handle"
+            ]
+          }
+        ],
         "properties": {
+          "account": {
+            "description": "Social account as '<platform>:<handle>' (e.g. 'ig:@wren.designer', 'tiktok:@demo'). Mutually exclusive with account_id and handle.",
+            "minLength": 3,
+            "type": "string"
+          },
           "account_id": {
-            "description": "Canonical UUID copied from a previous command response. Never pass placeholders ('?', 'TBD') or descriptive text; look the ID up first with the matching +list/+get command. Pool account UUID.",
+            "description": "Canonical UUID copied from a previous command response. Never pass placeholders ('?', 'TBD') or descriptive text; look the ID up first with the matching +list/+get command. Social account UUID.",
             "format": "uuid",
+            "type": "string"
+          },
+          "handle": {
+            "description": "Account handle in the selected organization (leading @ optional). Required with platform.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "platform": {
+            "description": "Account platform (e.g. tiktok, instagram, youtube, facebook, or tk/ig/yt/fb). Required with handle.",
+            "minLength": 1,
             "type": "string"
           },
           "profile_edit": {
@@ -75843,10 +75879,6 @@
             "type": "object"
           }
         },
-        "required": [
-          "account_id",
-          "profile_edit"
-        ],
         "type": "object"
       },
       "name": "social-account.draft-profile-edit",
@@ -75931,7 +75963,8 @@
       "cli": "museoncli social-account +get",
       "domain": "social-account",
       "examples": [
-        "museoncli social-account +get --id <pool_account_id>"
+        "museoncli social-account +get --account ig:@wren.designer",
+        "museoncli social-account +get --id <account_id>"
       ],
       "execution": "direct",
       "frontend_url_templates": [
@@ -75966,16 +75999,46 @@
         }
       ],
       "input_schema": {
+        "oneOf": [
+          {
+            "required": [
+              "account_id"
+            ]
+          },
+          {
+            "required": [
+              "account"
+            ]
+          },
+          {
+            "required": [
+              "platform",
+              "handle"
+            ]
+          }
+        ],
         "properties": {
+          "account": {
+            "description": "Social account as '<platform>:<handle>' (e.g. 'ig:@wren.designer', 'tiktok:@demo'). Mutually exclusive with account_id and handle.",
+            "minLength": 3,
+            "type": "string"
+          },
           "account_id": {
-            "description": "Canonical UUID copied from a previous command response. Never pass placeholders ('?', 'TBD') or descriptive text; look the ID up first with the matching +list/+get command. Pool account UUID, not a list caption.",
+            "description": "Canonical UUID copied from a previous command response. Never pass placeholders ('?', 'TBD') or descriptive text; look the ID up first with the matching +list/+get command. Social account UUID, not a list caption.",
             "format": "uuid",
+            "type": "string"
+          },
+          "handle": {
+            "description": "Account handle in the selected organization (leading @ optional). Required with platform.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "platform": {
+            "description": "Account platform (e.g. tiktok, instagram, youtube, facebook, or tk/ig/yt/fb). Required with handle.",
+            "minLength": 1,
             "type": "string"
           }
         },
-        "required": [
-          "account_id"
-        ],
         "type": "object"
       },
       "name": "social-account.get",
@@ -76370,9 +76433,32 @@
         }
       ],
       "input_schema": {
+        "oneOf": [
+          {
+            "required": [
+              "account_id"
+            ]
+          },
+          {
+            "required": [
+              "account"
+            ]
+          },
+          {
+            "required": [
+              "platform",
+              "handle"
+            ]
+          }
+        ],
         "properties": {
+          "account": {
+            "description": "Social account as '<platform>:<handle>' (e.g. 'ig:@wren.designer', 'tiktok:@demo'). Mutually exclusive with account_id and handle.",
+            "minLength": 3,
+            "type": "string"
+          },
           "account_id": {
-            "description": "Canonical UUID copied from a previous command response. Never pass placeholders ('?', 'TBD') or descriptive text; look the ID up first with the matching +list/+get command. Pool account UUID.",
+            "description": "Canonical UUID copied from a previous command response. Never pass placeholders ('?', 'TBD') or descriptive text; look the ID up first with the matching +list/+get command. Social account UUID.",
             "format": "uuid",
             "type": "string"
           },
@@ -76382,6 +76468,11 @@
               "string",
               "null"
             ]
+          },
+          "handle": {
+            "description": "Account handle in the selected organization (leading @ optional). Required with platform.",
+            "minLength": 1,
+            "type": "string"
           },
           "page_size": {
             "default": 20,
@@ -76397,11 +76488,13 @@
               "last-60d"
             ],
             "type": "string"
+          },
+          "platform": {
+            "description": "Account platform (e.g. tiktok, instagram, youtube, facebook, or tk/ig/yt/fb). Required with handle.",
+            "minLength": 1,
+            "type": "string"
           }
         },
-        "required": [
-          "account_id"
-        ],
         "type": "object"
       },
       "name": "social-account.get-performance",
@@ -76662,16 +76755,46 @@
         }
       ],
       "input_schema": {
+        "oneOf": [
+          {
+            "required": [
+              "account_id"
+            ]
+          },
+          {
+            "required": [
+              "account"
+            ]
+          },
+          {
+            "required": [
+              "platform",
+              "handle"
+            ]
+          }
+        ],
         "properties": {
+          "account": {
+            "description": "Social account as '<platform>:<handle>' (e.g. 'ig:@wren.designer', 'tiktok:@demo'). Mutually exclusive with account_id and handle.",
+            "minLength": 3,
+            "type": "string"
+          },
           "account_id": {
-            "description": "Canonical UUID copied from a previous command response. Never pass placeholders ('?', 'TBD') or descriptive text; look the ID up first with the matching +list/+get command. Pool account UUID, not a list caption.",
+            "description": "Canonical UUID copied from a previous command response. Never pass placeholders ('?', 'TBD') or descriptive text; look the ID up first with the matching +list/+get command. Social account UUID, not a list caption.",
             "format": "uuid",
+            "type": "string"
+          },
+          "handle": {
+            "description": "Account handle in the selected organization (leading @ optional). Required with platform.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "platform": {
+            "description": "Account platform (e.g. tiktok, instagram, youtube, facebook, or tk/ig/yt/fb). Required with handle.",
+            "minLength": 1,
             "type": "string"
           }
         },
-        "required": [
-          "account_id"
-        ],
         "type": "object"
       },
       "name": "social-account.get-stream-url",
@@ -76756,7 +76879,7 @@
       "cli": "museoncli social-account handover +commit",
       "domain": "social-account",
       "examples": [
-        "museoncli social-account handover +commit --to-organization-id 00000000-0000-4000-8000-000000000001 --preview-token pool-account-handover-preview:example --account-id 00000000-0000-4000-8000-000000000042 --yes"
+        "museoncli social-account handover +commit --to-org Fureverdock --preview-token pool-account-handover-preview:example --account ig:@wren.designer --yes"
       ],
       "execution": "direct",
       "frontend_url_templates": [
@@ -76792,12 +76915,65 @@
       ],
       "input_schema": {
         "additionalProperties": false,
+        "oneOf": [
+          {
+            "required": [
+              "to_organization_id",
+              "account_ids",
+              "preview_token"
+            ]
+          },
+          {
+            "required": [
+              "to_org",
+              "accounts",
+              "preview_token"
+            ]
+          },
+          {
+            "required": [
+              "to_org",
+              "account_ids",
+              "preview_token"
+            ]
+          },
+          {
+            "required": [
+              "to_organization_id",
+              "accounts",
+              "preview_token"
+            ]
+          }
+        ],
         "properties": {
           "account_ids": {
             "description": "Social account UUID to transfer (repeatable via --account-id, up to 100).",
             "items": {
               "format": "uuid",
               "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "type": "array"
+          },
+          "accounts": {
+            "description": "Social account handle targets ({platform, handle}; pass via repeatable --account <platform>:<handle> or --platform + --handle).",
+            "items": {
+              "properties": {
+                "handle": {
+                  "description": "Account handle (leading @ optional).",
+                  "type": "string"
+                },
+                "platform": {
+                  "description": "Account platform (e.g. instagram, tiktok, youtube, facebook).",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "platform",
+                "handle"
+              ],
+              "type": "object"
             },
             "maxItems": 100,
             "minItems": 1,
@@ -76817,15 +76993,19 @@
             "minLength": 1,
             "type": "string"
           },
+          "to_org": {
+            "description": "Target organization name or UUID to receive the social accounts (e.g. 'Fureverdock').",
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
           "to_organization_id": {
-            "description": "Target organization UUID to receive the social accounts.",
+            "description": "Target organization UUID (mutually exclusive with --to-org).",
             "format": "uuid",
             "type": "string"
           }
         },
         "required": [
-          "to_organization_id",
-          "account_ids",
           "preview_token"
         ],
         "type": "object"
@@ -76891,7 +77071,7 @@
       "risk_level": "write",
       "shortcut": "+commit",
       "stability": "stable",
-      "summary": "Staff only: commit transferring social accounts to a target organization using a fresh preview token, releasing prior failover leases and carrying over warmup readiness.",
+      "summary": "Staff only: commit transferring social accounts to a target organization (by --to-org name/UUID and --account <platform>:<handle> or --account-id) using a fresh preview token, releasing prior failover leases and carrying over warmup readiness.",
       "supports_dry_run": true,
       "transport": "agent_cli_api"
     },
@@ -76912,7 +77092,7 @@
       "cli": "museoncli social-account handover +preview",
       "domain": "social-account",
       "examples": [
-        "museoncli social-account handover +preview --to-organization-id 00000000-0000-4000-8000-000000000001 --account-id 00000000-0000-4000-8000-000000000042"
+        "museoncli social-account handover +preview --to-org Fureverdock --account ig:@wren.designer"
       ],
       "execution": "direct",
       "frontend_url_templates": [
@@ -76948,6 +77128,32 @@
       ],
       "input_schema": {
         "additionalProperties": false,
+        "oneOf": [
+          {
+            "required": [
+              "to_organization_id",
+              "account_ids"
+            ]
+          },
+          {
+            "required": [
+              "to_org",
+              "accounts"
+            ]
+          },
+          {
+            "required": [
+              "to_org",
+              "account_ids"
+            ]
+          },
+          {
+            "required": [
+              "to_organization_id",
+              "accounts"
+            ]
+          }
+        ],
         "properties": {
           "account_ids": {
             "description": "Social account UUID to transfer (repeatable via --account-id, up to 100).",
@@ -76959,16 +77165,42 @@
             "minItems": 1,
             "type": "array"
           },
+          "accounts": {
+            "description": "Social account handle targets ({platform, handle}; pass via repeatable --account <platform>:<handle> or --platform + --handle).",
+            "items": {
+              "properties": {
+                "handle": {
+                  "description": "Account handle (leading @ optional).",
+                  "type": "string"
+                },
+                "platform": {
+                  "description": "Account platform (e.g. instagram, tiktok, youtube, facebook).",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "platform",
+                "handle"
+              ],
+              "type": "object"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "type": "array"
+          },
+          "to_org": {
+            "description": "Target organization name or UUID to receive the social accounts (e.g. 'Fureverdock').",
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
           "to_organization_id": {
-            "description": "Target organization UUID to receive the social accounts.",
+            "description": "Target organization UUID (mutually exclusive with --to-org).",
             "format": "uuid",
             "type": "string"
           }
         },
-        "required": [
-          "to_organization_id",
-          "account_ids"
-        ],
+        "required": [],
         "type": "object"
       },
       "name": "social-account.handover-preview",
@@ -77032,7 +77264,7 @@
       "risk_level": "read",
       "shortcut": "+preview",
       "stability": "stable",
-      "summary": "Staff only: preview transferring one or more social accounts to a target organization, returning blockers, live enrollments, stop impact, and a preview token.",
+      "summary": "Staff only: preview transferring one or more social accounts to a target organization (by --to-org name/UUID and --account <platform>:<handle> or --account-id), returning blockers, live enrollments, stop impact, and a preview token.",
       "supports_dry_run": false,
       "transport": "agent_cli_api"
     },
@@ -77053,7 +77285,7 @@
       "cli": "museoncli social-account health +check",
       "domain": "social-account",
       "examples": [
-        "museoncli social-account health +check --id 00000000-0000-4000-8000-000000000001 --depth device-probe --verdict healthy --identity-verified"
+        "museoncli social-account health +check --account ig:@wren.designer --depth device-probe --verdict healthy --identity-verified"
       ],
       "execution": "direct",
       "frontend_url_templates": [
@@ -77089,7 +77321,29 @@
       ],
       "input_schema": {
         "additionalProperties": false,
+        "oneOf": [
+          {
+            "required": [
+              "id"
+            ]
+          },
+          {
+            "required": [
+              "account"
+            ]
+          },
+          {
+            "required": [
+              "platform",
+              "handle"
+            ]
+          }
+        ],
         "properties": {
+          "account": {
+            "description": "Social account as '<platform>:<handle>' (e.g. 'ig:@wren.designer', 'tk:@demo').",
+            "type": "string"
+          },
           "actual_handle": {
             "description": "Handle observed during live probe.",
             "type": "string"
@@ -77136,14 +77390,28 @@
             ],
             "type": "string"
           },
+          "handle": {
+            "description": "Social account handle (leading @ optional; requires --platform).",
+            "type": "string"
+          },
           "id": {
-            "description": "Social account UUID.",
+            "description": "Social account UUID (or pass --account / --handle).",
             "format": "uuid",
             "type": "string"
           },
           "identity_verified": {
             "description": "Whether live handle matched expected handle.",
             "type": "boolean"
+          },
+          "platform": {
+            "description": "Social platform.",
+            "enum": [
+              "instagram",
+              "youtube",
+              "facebook",
+              "tiktok"
+            ],
+            "type": "string"
           },
           "source": {
             "description": "Caller source (default health-check).",
@@ -77167,9 +77435,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "id"
-        ],
+        "required": [],
         "type": "object"
       },
       "name": "social-account.health-check",
@@ -77254,7 +77520,7 @@
       "cli": "museoncli social-account health +get",
       "domain": "social-account",
       "examples": [
-        "museoncli social-account health +get --id 00000000-0000-4000-8000-000000000001"
+        "museoncli social-account health +get --account ig:@wren.designer"
       ],
       "execution": "direct",
       "frontend_url_templates": [
@@ -77290,16 +77556,50 @@
       ],
       "input_schema": {
         "additionalProperties": false,
+        "oneOf": [
+          {
+            "required": [
+              "id"
+            ]
+          },
+          {
+            "required": [
+              "account"
+            ]
+          },
+          {
+            "required": [
+              "platform",
+              "handle"
+            ]
+          }
+        ],
         "properties": {
+          "account": {
+            "description": "Social account as '<platform>:<handle>' (e.g. 'ig:@wren.designer', 'tk:@demo').",
+            "type": "string"
+          },
+          "handle": {
+            "description": "Social account handle (leading @ optional; requires --platform).",
+            "type": "string"
+          },
           "id": {
-            "description": "Social account UUID.",
+            "description": "Social account UUID (or pass --account / --handle).",
             "format": "uuid",
+            "type": "string"
+          },
+          "platform": {
+            "description": "Social platform.",
+            "enum": [
+              "instagram",
+              "youtube",
+              "facebook",
+              "tiktok"
+            ],
             "type": "string"
           }
         },
-        "required": [
-          "id"
-        ],
+        "required": [],
         "type": "object"
       },
       "name": "social-account.health-get",
@@ -77556,7 +77856,7 @@
       "cli": "museoncli social-account health +report-failure",
       "domain": "social-account",
       "examples": [
-        "museoncli social-account health +report-failure --id 00000000-0000-4000-8000-000000000001 --reason logged-out --for-task-id 00000000-0000-4000-8000-000000000042 --detail 'Join Instagram screen'"
+        "museoncli social-account health +report-failure --account ig:@wren.designer --reason logged-out --for-task-id 00000000-0000-4000-8000-000000000042 --detail 'Join Instagram screen'"
       ],
       "execution": "direct",
       "frontend_url_templates": [
@@ -77592,7 +77892,32 @@
       ],
       "input_schema": {
         "additionalProperties": false,
+        "oneOf": [
+          {
+            "required": [
+              "id",
+              "reason"
+            ]
+          },
+          {
+            "required": [
+              "account",
+              "reason"
+            ]
+          },
+          {
+            "required": [
+              "platform",
+              "handle",
+              "reason"
+            ]
+          }
+        ],
         "properties": {
+          "account": {
+            "description": "Social account as '<platform>:<handle>' (e.g. 'ig:@wren.designer', 'tk:@demo').",
+            "type": "string"
+          },
           "artifact_id": {
             "description": "Optional trace artifact UUID.",
             "format": "uuid",
@@ -77614,9 +77939,23 @@
             "description": "Publish task id or task key that hit this failure.",
             "type": "string"
           },
+          "handle": {
+            "description": "Social account handle (leading @ optional; requires --platform).",
+            "type": "string"
+          },
           "id": {
-            "description": "Social account UUID.",
+            "description": "Social account UUID (or pass --account / --handle).",
             "format": "uuid",
+            "type": "string"
+          },
+          "platform": {
+            "description": "Social platform.",
+            "enum": [
+              "instagram",
+              "youtube",
+              "facebook",
+              "tiktok"
+            ],
             "type": "string"
           },
           "reason": {
@@ -77646,7 +77985,6 @@
           }
         },
         "required": [
-          "id",
           "reason"
         ],
         "type": "object"
@@ -78033,6 +78371,14 @@
             "description": "Validate the input locally without calling the server.",
             "type": "boolean"
           },
+          "exclude_account": {
+            "description": "Exclude specific accounts as '<platform>:<handle>' already tried (repeatable).",
+            "items": {
+              "description": "Social account as '<platform>:<handle>' (e.g. 'ig:@wren.designer', 'tk:@demo').",
+              "type": "string"
+            },
+            "type": "array"
+          },
           "exclude_account_id": {
             "description": "Exclude specific account UUIDs already tried (repeatable).",
             "items": {
@@ -78050,8 +78396,12 @@
             "description": "Publish task id requesting a replacement account.",
             "type": "string"
           },
+          "from_account": {
+            "description": "Broken social account as '<platform>:<handle>' being replaced.",
+            "type": "string"
+          },
           "from_account_id": {
-            "description": "Broken social account UUID being replaced.",
+            "description": "Broken social account UUID being replaced (or pass --from-account).",
             "format": "uuid",
             "type": "string"
           },
@@ -78231,8 +78581,12 @@
             "description": "Publish task id or task key.",
             "type": "string"
           },
+          "from_account": {
+            "description": "Original broken social account as '<platform>:<handle>'.",
+            "type": "string"
+          },
           "from_account_id": {
-            "description": "Original broken social account UUID.",
+            "description": "Original broken social account UUID (or pass --from-account).",
             "format": "uuid",
             "type": "string"
           },
@@ -80481,16 +80835,46 @@
         }
       ],
       "input_schema": {
+        "oneOf": [
+          {
+            "required": [
+              "account_id"
+            ]
+          },
+          {
+            "required": [
+              "account"
+            ]
+          },
+          {
+            "required": [
+              "platform",
+              "handle"
+            ]
+          }
+        ],
         "properties": {
+          "account": {
+            "description": "Social account as '<platform>:<handle>' (e.g. 'ig:@wren.designer', 'tiktok:@demo'). Mutually exclusive with account_id and handle.",
+            "minLength": 3,
+            "type": "string"
+          },
           "account_id": {
-            "description": "Canonical UUID copied from a previous command response. Never pass placeholders ('?', 'TBD') or descriptive text; look the ID up first with the matching +list/+get command. Pool account UUID, not a list caption.",
+            "description": "Canonical UUID copied from a previous command response. Never pass placeholders ('?', 'TBD') or descriptive text; look the ID up first with the matching +list/+get command. Social account UUID, not a list caption.",
             "format": "uuid",
+            "type": "string"
+          },
+          "handle": {
+            "description": "Account handle in the selected organization (leading @ optional). Required with platform.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "platform": {
+            "description": "Account platform (e.g. tiktok, instagram, youtube, facebook, or tk/ig/yt/fb). Required with handle.",
+            "minLength": 1,
             "type": "string"
           }
         },
-        "required": [
-          "account_id"
-        ],
         "type": "object"
       },
       "name": "social-account.renew-phone-lease",
@@ -80617,15 +81001,51 @@
         }
       ],
       "input_schema": {
+        "oneOf": [
+          {
+            "required": [
+              "profile_edit",
+              "account_id"
+            ]
+          },
+          {
+            "required": [
+              "profile_edit",
+              "account"
+            ]
+          },
+          {
+            "required": [
+              "profile_edit",
+              "platform",
+              "handle"
+            ]
+          }
+        ],
         "properties": {
+          "account": {
+            "description": "Social account as '<platform>:<handle>' (e.g. 'ig:@wren.designer', 'tiktok:@demo'). Mutually exclusive with account_id and handle.",
+            "minLength": 3,
+            "type": "string"
+          },
           "account_id": {
-            "description": "Canonical UUID copied from a previous command response. Never pass placeholders ('?', 'TBD') or descriptive text; look the ID up first with the matching +list/+get command. Pool account UUID with profile editing enabled.",
+            "description": "Canonical UUID copied from a previous command response. Never pass placeholders ('?', 'TBD') or descriptive text; look the ID up first with the matching +list/+get command. Social account UUID with profile editing enabled.",
             "format": "uuid",
             "type": "string"
           },
           "dry_run": {
             "default": false,
             "type": "boolean"
+          },
+          "handle": {
+            "description": "Account handle in the selected organization (leading @ optional). Required with platform.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "platform": {
+            "description": "Account platform (e.g. tiktok, instagram, youtube, facebook, or tk/ig/yt/fb). Required with handle.",
+            "minLength": 1,
+            "type": "string"
           },
           "poll_interval_seconds": {
             "default": 5,
@@ -80667,10 +81087,6 @@
             "type": "number"
           }
         },
-        "required": [
-          "account_id",
-          "profile_edit"
-        ],
         "type": "object"
       },
       "name": "social-account.submit-profile-edit",
@@ -81655,8 +82071,12 @@
             "description": "Warmup run objects (or load from --file).",
             "items": {
               "properties": {
+                "account": {
+                  "description": "Social account as '<platform>:<handle>' (e.g. 'ig:@wren.designer', 'tk:@demo').",
+                  "type": "string"
+                },
                 "account_id": {
-                  "description": "Social account UUID.",
+                  "description": "Social account UUID (optional if account or handle given).",
                   "format": "uuid",
                   "type": "string"
                 },
@@ -81664,6 +82084,10 @@
                   "description": "Feed views.",
                   "minimum": 0,
                   "type": "integer"
+                },
+                "handle": {
+                  "description": "Social account handle (leading @ optional; requires --platform).",
+                  "type": "string"
                 },
                 "idempotency_key": {
                   "description": "Stable run key.",
@@ -81799,7 +82223,7 @@
       "risk_level": "write",
       "shortcut": "+bulk-record",
       "stability": "stable",
-      "summary": "Record up to 200 cloud-phone warmup runs in one idempotent batch from --file (.jsonl or .json) or --args-json, updating issues and readiness projections.",
+      "summary": "Record up to 200 cloud-phone warmup runs in one idempotent batch from --file (.jsonl or .json) or --args-json (rows accept account/handle or account_id), updating issues and readiness projections.",
       "supports_dry_run": true,
       "transport": "agent_cli_api"
     },
@@ -81820,7 +82244,7 @@
       "cli": "museoncli social-account warmup +history",
       "domain": "social-account",
       "examples": [
-        "museoncli social-account warmup +history --id 00000000-0000-4000-8000-000000000001"
+        "museoncli social-account warmup +history --account ig:@wren.designer"
       ],
       "execution": "direct",
       "frontend_url_templates": [
@@ -81857,6 +82281,14 @@
       "input_schema": {
         "additionalProperties": false,
         "properties": {
+          "account": {
+            "description": "Social account as '<platform>:<handle>' (e.g. 'ig:@wren.designer', 'tk:@demo').",
+            "type": "string"
+          },
+          "handle": {
+            "description": "Social account handle (leading @ optional; requires --platform).",
+            "type": "string"
+          },
           "id": {
             "description": "Filter to one social account UUID.",
             "format": "uuid",
@@ -82483,7 +82915,7 @@
       "cli": "museoncli social-account warmup +record",
       "domain": "social-account",
       "examples": [
-        "museoncli social-account warmup +record --id 00000000-0000-4000-8000-000000000001 --platform instagram --idempotency-key ig-2026-11-30-01 --status completed --identity-verified --search-count 3 --browse-count 5 --niche-tags meshy"
+        "museoncli social-account warmup +record --account ig:@wren.designer --idempotency-key ig-2026-11-30-01 --status completed --identity-verified --search-count 3 --browse-count 5 --niche-tags meshy"
       ],
       "execution": "direct",
       "frontend_url_templates": [
@@ -82519,7 +82951,36 @@
       ],
       "input_schema": {
         "additionalProperties": false,
+        "oneOf": [
+          {
+            "required": [
+              "id",
+              "platform",
+              "idempotency_key",
+              "status"
+            ]
+          },
+          {
+            "required": [
+              "account",
+              "idempotency_key",
+              "status"
+            ]
+          },
+          {
+            "required": [
+              "platform",
+              "handle",
+              "idempotency_key",
+              "status"
+            ]
+          }
+        ],
         "properties": {
+          "account": {
+            "description": "Social account as '<platform>:<handle>' (e.g. 'ig:@wren.designer', 'tk:@demo').",
+            "type": "string"
+          },
           "actual_handle": {
             "description": "Handle observed live in the app.",
             "type": "string"
@@ -82550,8 +83011,12 @@
             "description": "Expected account handle.",
             "type": "string"
           },
+          "handle": {
+            "description": "Social account handle (leading @ optional; requires --platform).",
+            "type": "string"
+          },
           "id": {
-            "description": "Social account UUID.",
+            "description": "Social account UUID (or pass --account / --handle).",
             "format": "uuid",
             "type": "string"
           },
@@ -82640,8 +83105,6 @@
           }
         },
         "required": [
-          "id",
-          "platform",
           "idempotency_key",
           "status"
         ],

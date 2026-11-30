@@ -476,7 +476,7 @@ See: `safe-writes`, `organizations`
 `museoncli guide accounts-list` · when: accounts; social accounts; list accounts; find account; 账号; 账号列表; 找账号
 
 1. `museoncli social-account +list` (read): Repeat --search-term for several handles in one call; --tag filters.
-2. `museoncli social-account +get --id <account-id>` (read)
+2. `museoncli social-account +get` (read)
 3. `museoncli publish account +list` (read): The bound accounts it can publish to.
 
 ### Connect, sync or disconnect an account
@@ -501,14 +501,14 @@ See: `safe-writes`, `organizations`
 
 `museoncli guide accounts-performance` · when: account performance; followers; account stats; 账号数据; 粉丝; 账号表现
 
-1. `museoncli social-account +get-performance --id <account-id>` (read): Authorized channels first, public fallback otherwise; say which source the numbers came from.
+1. `museoncli social-account +get-performance` (read): Authorized channels first, public fallback otherwise; say which source the numbers came from.
 
 ### Edit TikTok profiles and avatars
 
 `museoncli guide accounts-profile` · when: profile edit; bio; display name; avatar; 改简介; 改头像; 改昵称; 主页
 
-1. `museoncli social-account +draft-profile-edit --id <account-id> --prompt <prompt> --args-file input.json` (read): Drafts only; nothing changes.
-2. `museoncli social-account +submit-profile-edit --id <account-id> --args-file input.json` (write)
+1. `museoncli social-account +draft-profile-edit --prompt <prompt>` (read): Drafts only; nothing changes.
+2. `museoncli social-account +submit-profile-edit` (write)
 3. `museoncli social-account +bulk-submit-profile-edit --account-updates <account-updates>` (write): Many accounts, one task.
 4. `museoncli social-account +get-profile-edit --id <task-id>` (read): The only proof it was applied.
 5. `museoncli social-account +bulk-generate-avatars --id <account-id> --prompt <prompt>` (read): Async; drafts per account.
@@ -529,8 +529,8 @@ See: `safe-writes`, `organizations`
 `museoncli guide cloud-phone-session` · when: adb; cloud phone; connect phone; stream; phone screen; totp; 2fa; login credentials; 云手机; 连手机; 投屏; 验证码; 账号密码
 
 1. `museoncli social-account +connect-adb --id <account-id>` (write): Waits up to two minutes for a cold phone; on CLOUD_PHONE_BOOTING run it once more.
-2. `museoncli social-account +renew-phone-lease --id <account-id>` (write): The relay renews every minute while ADB traffic flows.
-3. `museoncli social-account +get-stream-url --id <account-id>` (read)
+2. `museoncli social-account +renew-phone-lease` (write): The relay renews every minute while ADB traffic flows.
+3. `museoncli social-account +get-stream-url` (read)
 
 ### Warm up cloud-phone accounts, check health, and claim ready backups
 
@@ -539,14 +539,14 @@ See: `safe-writes`, `organizations`
 1. `museoncli social-account warmup-policy +get` (read): Read the organization's readiness thresholds and tag rules.
 2. `museoncli social-account warmup-policy +set --platform instagram` (write): Configure per-organization platform/niche warmup thresholds and health TTL.
 3. `museoncli social-account warmup +plan-queue` (read): Pull today's device-grouped warmup queue for the organization.
-4. `museoncli social-account warmup +record --id <warmup-id> --platform instagram --idempotency-key <stable-key> --status completed` (write): Record one warmup run and recompute readiness.
+4. `museoncli social-account warmup +record --idempotency-key <stable-key> --status completed` (write): Record one warmup run and recompute readiness.
 5. `museoncli social-account warmup +bulk-record --args-file input.json` (write): Record up to 200 warmup runs from --file (.jsonl/.json).
 6. `museoncli social-account warmup +history` (read)
 7. `museoncli social-account warmup +summary` (read): Overview of warming/ready/reserved/quarantined counts.
 8. `museoncli social-account health +list` (read): Filter accounts by health_status, readiness_status, or niche tag.
-9. `museoncli social-account health +get --id <health-id>` (read): Inspect one account's readiness projection, recent checks, and runs.
-10. `museoncli social-account health +check --id <health-id>` (write): Run a passive recompute or record a live device-probe health check.
-11. `museoncli social-account health +report-failure --id <health-id> --reason logged-out` (write): Isolate a broken publishing account and open its issue.
+9. `museoncli social-account health +get` (read): Inspect one account's readiness projection, recent checks, and runs.
+10. `museoncli social-account health +check` (write): Run a passive recompute or record a live device-probe health check.
+11. `museoncli social-account health +report-failure --reason logged-out` (write): Isolate a broken publishing account and open its issue.
 12. `museoncli social-account ready +list --platform instagram` (read): Preview ranked ready backup accounts and pool diagnostics.
 13. `museoncli social-account ready +claim --platform instagram --idempotency-key <stable-key>` (write): Atomically reserve one ready backup account under a timed lease.
 14. `museoncli social-account ready +confirm --lease-token <lease-token>` (write): Confirm failover takeover (moves backup to in-use).

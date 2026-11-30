@@ -276,6 +276,12 @@ def add_domain_command_parsers(
                 and "--organization-id" not in flags
             ):
                 shortcut_parser.add_argument("--organization-id", dest="organization_id")
+            if (
+                spec.organization_bound
+                and spec.transport == "agent_cli_api"
+                and "--org" not in flags
+            ):
+                shortcut_parser.add_argument("--org", dest="organization")
             if spec.risk_level == "read" and {"--page", "--page-size"} <= flags:
                 shortcut_parser.add_argument(
                     "--all",
