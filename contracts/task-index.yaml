@@ -68,6 +68,14 @@ topics:
       - There is no workspace: no `workspace` command, no `--workspace-id`, except in `agentic-campaign` and `hireaicreator`.
       - Your role in the organization (owner, admin, operator, member) and its Campaign scope decide what you see and change. UGC operations (approve, message, review, setup, client reports) belong to the Campaign's operating team: owner, admin, or an operator on that Campaign. A member reads.
       - The server decides. A refusal is `not_found` or `forbidden`: tell the user this login cannot do it; never retry under another identity or organization.
+  - id: selecting-accounts
+    title: Selecting available social accounts (unified rule)
+    body: |
+      - Scope by organization (`museoncli org current` or `--organization-id <org>`), never by workspace; pass `--all` (verify `page_info.complete: true`) or exact `--search-term` before choosing or counting.
+      - For idle/unused accounts (new assignments, campaigns, Test Groups, handover), start from `museoncli social-account +list --allocation-status available --all` (live business occupancy only; classification folders never block availability). For immediate publishing/scheduling on already-bound accounts, use `museoncli publish account +list --all`.
+      - Warmup and health are optional self-filters, NEVER a mandatory gate: many active accounts have not started warmup yet, so an empty `social-account ready +list` does not mean no accounts are available.
+      - By default, exclude only inactive accounts, blocking `open_issues`, or explicit negative health/readiness states (`unhealthy`, `blocked`, `quarantined`, `retired`, `reserved`, `in_use`); accounts with no warmup/health record yet remain eligible.
+      - When a task prefers warmed accounts, cross-reference `social-account health +list` (and `ready +list`) to rank `ready` → healthy `warming` → unwarmed active idle accounts, and report the breakdown. Use `ready +list` as a strict filter only when the user explicitly requires warmed-only accounts or during publish failover.
   - id: failures
     title: When a command fails
     body: |
@@ -114,6 +122,14 @@ topics:
         use: analytics.board-get-data
         not: [campaign.analytics-get]
         why: "A board reads the Campaigns it holds; campaign analytics +get is every UGC Campaign of the operating organization."
+      - need: "Pick idle/available accounts in an organization (for assignment, new work, or handover)"
+        use: social-account.list
+        not: [social-account.ready-list]
+        why: "social-account +list --allocation-status available returns all active idle accounts across the organization without requiring warmup; ready +list only lists accounts that already completed warmup + health probes (often 0 when warmup has not started)."
+      - need: "List accounts to publish or schedule posts on right now"
+        use: publish.account-list
+        not: [social-account.ready-list]
+        why: "publish account +list covers every reachable workspace in the organization plus operator-tier shared accounts; warmup readiness is optional, not a publish gate."
       - need: "Publish ready video files or photo sets"
         use: publish.post-schedule
         not: [ai-slideshow.publish-create-schedule, hireaicreator.delivery-share]
@@ -569,15 +585,15 @@ chapters:
     summary: >-
       The organization's own social accounts: connect, tag, read performance, edit profiles,
       publish videos and photo sets, and run the cloud phones and IPs behind them.
-    see: [safe-writes, organizations]
+    see: [selecting-accounts, safe-writes, organizations]
     tasks:
       - id: accounts-list
-        title: Find the organization's social accounts
-        when: ["accounts", "social accounts", "list accounts", "find account", "账号", "账号列表", "找账号"]
+        title: Find and select available social accounts
+        when: ["accounts", "social accounts", "list accounts", "find account", "pick account", "available accounts", "idle accounts", "账号", "账号列表", "找账号", "挑账号", "选账号", "可用账号", "空闲账号"]
         steps:
-          - social-account.list: "Repeat --search-term for several handles in one call; --tag filters."
+          - social-account.list: "Pass --allocation-status available --all to pick idle accounts (live occupancy only; folders do not block; warmup is not required). Repeat --search-term for known handles; --tag filters."
           - social-account.get
-          - publish.account-list: "The bound accounts it can publish to."
+          - publish.account-list: "All publishable accounts across reachable workspaces of the organization plus operator-tier shared accounts."
       - id: accounts-connect
         title: Connect, sync or disconnect an account
         when: ["connect account", "bind account", "authorize account", "sync account", "unbind", "disconnect", "绑定账号", "授权账号", "同步账号", "解绑"]
@@ -659,11 +675,11 @@ chapters:
           - social-account.warmup-bulk-record: "Record up to 200 warmup runs from --file (.jsonl/.json)."
           - social-account.warmup-history
           - social-account.warmup-summary: "Overview of warming/ready/reserved/quarantined counts."
-          - social-account.health-list: "Filter accounts by health_status, readiness_status, or niche tag."
+          - social-account.health-list: "Optional filter: inspect accounts by health_status, readiness_status, or niche tag (accounts with no warmup record yet are omitted here and remain eligible in social-account +list)."
           - social-account.health-get: "Inspect one account's readiness projection, recent checks, and runs."
           - social-account.health-check: "Run a passive recompute or record a live device-probe health check."
           - social-account.health-report-failure: "Isolate a broken publishing account and open its issue."
-          - social-account.ready-list: "Preview ranked ready backup accounts and pool diagnostics."
+          - social-account.ready-list: "Optional filter for warmed/ready backup accounts and pool diagnostics; do not use as a hard gate for general account selection when warmup has not started."
           - social-account.ready-claim: "Atomically reserve one ready backup account under a timed lease."
           - social-account.ready-confirm: "Confirm failover takeover (moves backup to in-use)."
           - social-account.ready-release: "Release a lease back to ready, or quarantine with --failure-reason."

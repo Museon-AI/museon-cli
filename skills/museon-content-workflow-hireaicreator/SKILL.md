@@ -42,6 +42,8 @@ A 422 validation error or a 404 response does not prove write permission or end-
 
 ## Account Actor and Persona bindings
 
+When selecting available accounts, follow the unified account-selection rule in [social-accounts.md](../museon-content-workflow-base/references/social-accounts.md): use live availability (`social-account +list --allocation-status available` / `hireaicreator account +list` plus Test Group eligibility) rather than requiring cloud-phone warmup `ready` as a hard blocker; cross-reference `social-account health +list` / `ready +list` only as an optional filter or preference when warmed accounts are desired.
+
 Find accounts with `account +list` using exact handles and inspect all matching pages. Resolve Actors with `actor +list` / `actor +get`; use the Actor's `source_persona_id` to identify its Persona and disambiguate duplicate Actor names by ID and reference image. If `source_persona_id` is null (including reference Actors), inspect the named account’s current Persona or an explicit previously authorized binding. If the mapping remains ambiguous, ask the user; do not infer it from names or appearance. Read current bindings with `account +get-assets --id <pool-account-id>`. Apply `account +set-actor --id <pool-account-id> --actor-id <actor-id>` and `account +set-persona --id <pool-account-id> --persona-id <persona-id>` in the selected or explicit organization, then read `account +get-assets` again to verify both IDs. The two writes are separate receipts; report any partial success. Only pass `--managed-operation-approved` when that additional change is explicitly authorized.
 
 ## Actor 跨组织分配与锁处理

@@ -34,6 +34,7 @@ museoncli hireaicreator account +list \
 ```
 
 - 翻完所有分页再确定账号名单：加 `--all` 一次取全，并确认 `page_info.complete` 为 true；第一页不是完整名单。
+- 挑选空闲可用账号遵循统一选号规则（见 [social-accounts.md](../../museon-content-workflow-base/references/social-accounts.md)）：以实时占用为准（`social-account +list --allocation-status available` + 本页 `hireaicreator account +list`）；养号（`social-account health +list` / `ready +list`）仅作可选筛选与优先排序条件，不作为硬卡点（未开始养号的活跃账号仍可选用）。
 - 按用户给的账号名精确查找时，用 `--search-term <handle> --search-match exact`，重复传入多个 handle。
 - 返回里的 `actor_id`、`persona_id`、`platform` 直接用于后续步骤，不要逐个账号再调用 `account +get-assets`。
 - 账号类型（云手机或真机）不影响能否上传，只决定发布方式（第 8 步之后的结果）。

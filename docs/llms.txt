@@ -23,5 +23,5 @@ Museon CLI runs MuseOn's social-media operations from an Agent: UGC Campaigns (s
 
 ## Optional
 
-- [Topics](https://www.museon.ai/cli/guide.md#topics): Which id goes where; The three creator ids; The kinds of campaign; Dry run, --yes and confirmation_required; Conflicts, retries and async work; Organizations, roles and who may do what; When a command fails; Which of two similar commands to use; Renamed commands.
+- [Topics](https://www.museon.ai/cli/guide.md#topics): Which id goes where; The three creator ids; The kinds of campaign; Dry run, --yes and confirmation_required; Conflicts, retries and async work; Organizations, roles and who may do what; Selecting available social accounts (unified rule); When a command fails; Which of two similar commands to use; Renamed commands.
 - [Source and command contract](https://github.com/Museon-AI/museon-cli): `contracts/command-catalog.json` lists every command's schema.

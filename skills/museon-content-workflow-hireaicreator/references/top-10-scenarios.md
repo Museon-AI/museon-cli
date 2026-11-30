@@ -68,7 +68,7 @@ Use `test-group +list` for a read-only organization inventory; it resolves the c
 
 **Inputs:** Exact handles or IDs, organization, requested filters, and target Test Group when applicable.
 
-**Flow:** Account list with exact terms → complete the requested pages → deterministically compare requested and returned identities → account eligibility for those IDs and the target group.
+**Flow:** Follow the unified account-selection rule in [social-accounts.md](../../museon-content-workflow-base/references/social-accounts.md) (live availability via `social-account +list --allocation-status available` when picking idle accounts; treat warmup `health +list` / `ready +list` as an optional filter/ranking rather than a hard gate) → account list with exact terms → complete the requested pages → deterministically compare requested and returned identities → account eligibility for those IDs and the target group.
 
 **Ground truth:** Account IDs and returned identity fields, actual Actor/Persona bindings, and service-provided eligibility with reasons. An exact handle shared across platforms still needs the requested platform disambiguation.
 

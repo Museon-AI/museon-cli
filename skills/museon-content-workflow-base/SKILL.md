@@ -57,7 +57,7 @@ and Business Skill boundaries. Read only the reference needed for the current ca
 
 - [media.md](references/media.md) for media upload, prompt generation, durable task status, and media collections.
 - [artifacts.md](references/artifacts.md) for artifact validation, upload, sharing, listing and reading.
-- [social-accounts.md](references/social-accounts.md) and [social-account-batch-edits.md](references/social-account-batch-edits.md) for retained account reads, tags, connection helpers, profile edits, avatars, and performance.
+- [social-accounts.md](references/social-accounts.md) and [social-account-batch-edits.md](references/social-account-batch-edits.md) for the **unified available-account selection rule** (live occupancy + optional warmup/health filtering), tags, folders, handover, connection helpers, profile edits, avatars, and performance.
 - [routines.md](references/routines.md) for recurring work and memory.
 - [content-analysis.md](references/content-analysis.md) for durable video analysis.
 
@@ -72,6 +72,7 @@ and Business Skill boundaries. Read only the reference needed for the current ca
 | Authentication failure | `museoncli auth start` |
 | Which version runs, how to upgrade | `museoncli version`; `museoncli upgrade` when the user agrees |
 | Missing organization | `museoncli org list`, then `museoncli org select --id <organization-id>` |
+| Pick available / idle social accounts | `museoncli social-account +list --allocation-status available --all` (or `publish account +list --all` for direct publishing); warmup/health is an optional filter, not a hard gate — see [social-accounts.md](references/social-accounts.md) |
 | Need every page of a read | add `--all`, then check `page_info.complete` |
 | A command failed | branch on `error.code`, `error.server_code` and `error.retryable`; a usage error's `error.hint` names the help to read |
 
