@@ -19,6 +19,7 @@ from museoncli import __version__, guide, updates
 from museoncli.auth import (
     ORGANIZATION_HEADER,
     auth_headers,
+    caller_is_staff,
     finish_pending_web_approval_login,
     run_web_approval_login,
     start_web_approval_login,
@@ -353,7 +354,14 @@ def _configure_utf8_stdout() -> None:
         pass
 
 
-def build_parser() -> argparse.ArgumentParser:
+def _current_caller_is_staff() -> bool:
+    try:
+        return caller_is_staff(load_config())
+    except Exception:  # noqa: BLE001 - fail closed when config cannot be read
+        return False
+
+
+def build_parser(*, include_staff: bool | None = None) -> argparse.ArgumentParser:
     parser = JsonArgumentParser(
         prog="museoncli",
         description=(
@@ -466,7 +474,8 @@ def build_parser() -> argparse.ArgumentParser:
     org_select_target.add_argument("--id", help="Organization ID (from `museoncli org list`).")
     org_select_target.add_argument("--name", help="Exact organization name.")
 
-    add_domain_command_parsers(sub)
+    show_staff = _current_caller_is_staff() if include_staff is None else include_staff
+    add_domain_command_parsers(sub, include_staff=show_staff)
 
     return parser
 
@@ -474,7 +483,11 @@ def build_parser() -> argparse.ArgumentParser:
 async def dispatch(args: argparse.Namespace) -> dict[str, Any] | None:
     if args.command == "guide":
         # Local and offline: the guide reads the bundled task index only.
-        return {"data": guide.guide_payload(args.task, args.search)}
+        return {
+            "data": guide.guide_payload(
+                args.task, args.search, include_staff=_current_caller_is_staff()
+            )
+        }
     cfg = load_config()
     if args.command == "version":
         update = _ACTIVE_UPDATE.get()
@@ -509,12 +522,15 @@ async def dispatch(args: argparse.Namespace) -> dict[str, Any] | None:
     if args.command == "org":
         return await dispatch_org(args, cfg)
     if args.command == "schema":
+        show_staff = caller_is_staff(cfg)
         name = " ".join([args.name, *getattr(args, "path_rest", [])]) if args.name else None
         if getattr(args, "search", None):
-            return {"data": {"commands": guide.search_commands(args.search)}}
+            return {
+                "data": {"commands": guide.search_commands(args.search, include_staff=show_staff)}
+            }
         if getattr(args, "compact", False):
-            return {"data": guide.compact_schema(name)}
-        return {"data": schema_payload(name)}
+            return {"data": guide.compact_schema(name, include_staff=show_staff)}
+        return {"data": schema_payload(name, include_staff=show_staff)}
     if getattr(args, "domain_command", None):
         return await dispatch_domain_command(args, cfg)
     raise RuntimeError(f"Unknown command: {args.command}")
@@ -649,23 +665,33 @@ async def dispatch_org(args: argparse.Namespace, cfg: Config) -> dict[str, Any]:
             f"conflict: {len(matches)} organizations are named {args.name!r}; select one with --id"
         )
     selected = matches[0]
+    next_user = safe_user(data.get("user")) if isinstance(data, dict) else None
+    if cfg.auth.persistable and next_user is not None:
+        cfg.auth.user = next_user
     cfg.organization = OrganizationState(id=selected.get("id"), name=selected.get("name"))
     save_config(cfg)
     return {"organization": organization_view(cfg), "data": selected}
 
 
 def sync_current_organization_from_whoami(cfg: Config, data: dict[str, Any]) -> bool:
-    """Refresh the selected organization's name from the server."""
-    if not cfg.organization.id:
+    """Refresh the selected organization's name and cached user profile (including is_staff)."""
+    changed = False
+    if cfg.auth.persistable and isinstance(data, dict):
+        next_user = safe_user(data.get("user"))
+        if next_user is not None and next_user != cfg.auth.user:
+            cfg.auth.user = next_user
+            changed = True
+    if cfg.organization.id:
+        organizations, _ = organizations_from_whoami(data)
+        row = next((row for row in organizations if row["id"] == cfg.organization.id), None)
+        next_organization = (
+            OrganizationState(id=row["id"], name=row.get("name")) if row is not None else None
+        )
+        if next_organization is not None and next_organization != cfg.organization:
+            cfg.organization = next_organization
+            changed = True
+    if not changed:
         return False
-    organizations, _ = organizations_from_whoami(data)
-    row = next((row for row in organizations if row["id"] == cfg.organization.id), None)
-    next_organization = (
-        OrganizationState(id=row["id"], name=row.get("name")) if row is not None else None
-    )
-    if next_organization is None or next_organization == cfg.organization:
-        return False
-    cfg.organization = next_organization
     save_config(cfg)
     return True
 
@@ -1114,7 +1140,10 @@ def api_root(cfg: Config) -> str:
 def safe_user(user: dict[str, Any] | None) -> dict[str, Any] | None:
     if not isinstance(user, dict):
         return None
-    return {"id": user.get("id"), "email": user.get("email")}
+    safe: dict[str, Any] = {"id": user.get("id"), "email": user.get("email")}
+    if isinstance(user.get("is_staff"), bool):
+        safe["is_staff"] = user["is_staff"]
+    return safe
 
 
 def auth_method(cfg: Config) -> str:

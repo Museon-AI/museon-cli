@@ -27,6 +27,9 @@ Stability = Literal["stable", "preview"]
 Transport = Literal["agent_cli_api", "local_process"]
 
 
+Audience = Literal["tenant", "staff"]
+
+
 ROUTINES_DOMAIN = "routines"
 
 
@@ -122,3 +125,15 @@ class CommandSpec:
         """Stable capability identifier shared by discovery and API contracts."""
 
         return self.schema_name
+
+    @property
+    def is_staff_only(self) -> bool:
+        """True when only platform staff may see or invoke this command."""
+
+        return self.required_roles == ("staff",)
+
+    @property
+    def audience(self) -> Audience:
+        """Target capability audience for CLI visibility and future MCP dispatch."""
+
+        return "staff" if self.is_staff_only else "tenant"

@@ -22,7 +22,7 @@ after changing specs; `tests/test_docs_sync.py` fails CI on drift.
 
 <!-- BEGIN GENERATED COMMANDS (scripts/gen_command_docs.py) -->
 
-539 commands across 18 domains (source of truth: `museoncli schema`).
+541 commands across 18 domains (source of truth: `museoncli schema`).
 
 ### research
 
@@ -129,11 +129,13 @@ after changing specs; `tests/test_docs_sync.py` fails CI on drift.
 | `social-account health +list` | read | — | — | direct | List materialized account health and readiness projections in the selected organization. |
 | `social-account health +get` | read | — | — | direct | Recompute and inspect one account's readiness projection, recent health checks, and recent warmup runs. |
 | `social-account health +check` | write | yes | — | direct | Run a passive DB health recompute or record a live device-probe health check for one account. |
-| `social-account health +report-failure` | write | yes | — | direct | Report that a publishing account is unusable (logged out, verification wall, banned, etc.): opens the matching pool account issue and immediately quarantines or retires the account. |
+| `social-account health +report-failure` | write | yes | — | direct | Report that a publishing account is unusable (logged out, verification wall, banned, etc.): opens the matching account issue and immediately quarantines or retires the account. |
 | `social-account ready +list` | read | — | — | direct | List ready backup accounts in the selected organization for a platform, ranked by niche match, health score, and probe freshness, with pool diagnostics. |
 | `social-account ready +claim` | write | yes | — | direct | Atomically claim one ready backup account in the selected organization under a timed lease (FOR UPDATE SKIP LOCKED + idempotency key) for cloud-phone publish failover. |
 | `social-account ready +confirm` | write | yes | — | direct | Confirm a claimed failover lease after the backup account takes over publishing (moves to in-use). |
 | `social-account ready +release` | write | yes | — | direct | Release a claimed failover lease back to ready, or quarantine the backup account when --failure-reason is passed. |
+| `social-account handover +preview` | read | — | — | direct | Staff only: preview transferring one or more social accounts to a target organization, returning blockers, live enrollments, stop impact, and a preview token. |
+| `social-account handover +commit` | write | yes | `--yes` | direct | Staff only: commit transferring social accounts to a target organization using a fresh preview token, releasing prior failover leases and carrying over warmup readiness. |
 | `social-account +sync` | write | yes | — | direct | Sync one Late profile's accounts from the platform: refresh each account's name, avatar and status and relink it to its creator account. Repeating it is safe. Needs owner, admin or operator. |
 | `social-account +sync-all` | write | yes | — | direct | Sync every bound profile in the caller's own landing workspace of the selected organization (not every workspace in it). Repeating it is safe. Needs owner, admin or operator. |
 | `social-account +unbind` | destructive | yes | `--yes` | direct | Unbind (disconnect) one social account: its platform authorization is revoked and the binding removed; it cannot be undone from the CLI. --account-id is the bound-account row's id, not a pool account ID. --dry-run only validates the id and echoes it: it reads nothing from the server, so confirm which account that id is (social-account +list) before asking the user to approve; then run with --yes. The account has to be connected again (social-account +create-connect-link) to publish. Needs owner, admin or operator. |

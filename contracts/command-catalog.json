@@ -16409,7 +16409,7 @@
           "risk_level": "write",
           "shortcut": "+report-failure",
           "stability": "stable",
-          "summary": "Report that a publishing account is unusable (logged out, verification wall, banned, etc.): opens the matching pool account issue and immediately quarantines or retires the account.",
+          "summary": "Report that a publishing account is unusable (logged out, verification wall, banned, etc.): opens the matching account issue and immediately quarantines or retires the account.",
           "supports_dry_run": true,
           "transport": "agent_cli_api"
         },
@@ -16642,6 +16642,122 @@
           "shortcut": "+release",
           "stability": "stable",
           "summary": "Release a claimed failover lease back to ready, or quarantine the backup account when --failure-reason is passed.",
+          "supports_dry_run": true,
+          "transport": "agent_cli_api"
+        },
+        {
+          "authorization": {
+            "authentication_required": true,
+            "enforcement": "museon_server",
+            "organization_bound": true,
+            "required_roles": [
+              "staff"
+            ],
+            "required_scopes": [
+              "agent_cli.access"
+            ],
+            "resource_policy": "server_evaluated_organization_and_resource_access"
+          },
+          "capability_key": "social-account.handover-preview",
+          "cli": "museoncli social-account handover +preview",
+          "domain": "social-account",
+          "execution": "direct",
+          "frontend_url_templates": [
+            {
+              "applies_when": {},
+              "description": "Open the social accounts page.",
+              "label": "Social accounts",
+              "path_template": "/social-accounts",
+              "required_fields": [],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts"
+            },
+            {
+              "applies_when": {},
+              "description": "Open one pool account performance page.",
+              "label": "Pool account performance",
+              "path_template": "/social-accounts/pool-accounts/{account_id}/performance",
+              "required_fields": [
+                "account_id"
+              ],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts/pool-accounts/{account_id}/performance"
+            },
+            {
+              "applies_when": {},
+              "description": "Open the account publish calendar.",
+              "label": "Account publish calendar",
+              "path_template": "/social-accounts/calendar",
+              "required_fields": [],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts/calendar"
+            }
+          ],
+          "name": "social-account.handover-preview",
+          "requires_confirmation": false,
+          "resource": "handover",
+          "risk_level": "read",
+          "shortcut": "+preview",
+          "stability": "stable",
+          "summary": "Staff only: preview transferring one or more social accounts to a target organization, returning blockers, live enrollments, stop impact, and a preview token.",
+          "supports_dry_run": false,
+          "transport": "agent_cli_api"
+        },
+        {
+          "authorization": {
+            "authentication_required": true,
+            "enforcement": "museon_server",
+            "organization_bound": true,
+            "required_roles": [
+              "staff"
+            ],
+            "required_scopes": [
+              "agent_cli.access"
+            ],
+            "resource_policy": "server_evaluated_organization_and_resource_access"
+          },
+          "capability_key": "social-account.handover-commit",
+          "cli": "museoncli social-account handover +commit",
+          "domain": "social-account",
+          "execution": "direct",
+          "frontend_url_templates": [
+            {
+              "applies_when": {},
+              "description": "Open the social accounts page.",
+              "label": "Social accounts",
+              "path_template": "/social-accounts",
+              "required_fields": [],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts"
+            },
+            {
+              "applies_when": {},
+              "description": "Open one pool account performance page.",
+              "label": "Pool account performance",
+              "path_template": "/social-accounts/pool-accounts/{account_id}/performance",
+              "required_fields": [
+                "account_id"
+              ],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts/pool-accounts/{account_id}/performance"
+            },
+            {
+              "applies_when": {},
+              "description": "Open the account publish calendar.",
+              "label": "Account publish calendar",
+              "path_template": "/social-accounts/calendar",
+              "required_fields": [],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts/calendar"
+            }
+          ],
+          "name": "social-account.handover-commit",
+          "requires_confirmation": true,
+          "resource": "handover",
+          "risk_level": "write",
+          "shortcut": "+commit",
+          "stability": "stable",
+          "summary": "Staff only: commit transferring social accounts to a target organization using a fresh preview token, releasing prior failover leases and carrying over warmup readiness.",
           "supports_dry_run": true,
           "transport": "agent_cli_api"
         },
@@ -76623,6 +76739,303 @@
       "supports_dry_run": false,
       "transport": "agent_cli_api"
     },
+    "social-account.handover-commit": {
+      "authorization": {
+        "authentication_required": true,
+        "enforcement": "museon_server",
+        "organization_bound": true,
+        "required_roles": [
+          "staff"
+        ],
+        "required_scopes": [
+          "agent_cli.access"
+        ],
+        "resource_policy": "server_evaluated_organization_and_resource_access"
+      },
+      "capability_key": "social-account.handover-commit",
+      "cli": "museoncli social-account handover +commit",
+      "domain": "social-account",
+      "examples": [
+        "museoncli social-account handover +commit --to-organization-id 00000000-0000-4000-8000-000000000001 --preview-token pool-account-handover-preview:example --account-id 00000000-0000-4000-8000-000000000042 --yes"
+      ],
+      "execution": "direct",
+      "frontend_url_templates": [
+        {
+          "applies_when": {},
+          "description": "Open the social accounts page.",
+          "label": "Social accounts",
+          "path_template": "/social-accounts",
+          "required_fields": [],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts"
+        },
+        {
+          "applies_when": {},
+          "description": "Open one pool account performance page.",
+          "label": "Pool account performance",
+          "path_template": "/social-accounts/pool-accounts/{account_id}/performance",
+          "required_fields": [
+            "account_id"
+          ],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts/pool-accounts/{account_id}/performance"
+        },
+        {
+          "applies_when": {},
+          "description": "Open the account publish calendar.",
+          "label": "Account publish calendar",
+          "path_template": "/social-accounts/calendar",
+          "required_fields": [],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts/calendar"
+        }
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "account_ids": {
+            "description": "Social account UUID to transfer (repeatable via --account-id, up to 100).",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "type": "array"
+          },
+          "carry_warmup_readiness": {
+            "description": "Carry warmup runs and health checks to the target organization and recompute readiness immediately (default true).",
+            "type": "boolean"
+          },
+          "dry_run": {
+            "description": "Validate the input locally without calling the server.",
+            "type": "boolean"
+          },
+          "preview_token": {
+            "description": "Preview token returned by social-account handover +preview.",
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          "to_organization_id": {
+            "description": "Target organization UUID to receive the social accounts.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "to_organization_id",
+          "account_ids",
+          "preview_token"
+        ],
+        "type": "object"
+      },
+      "name": "social-account.handover-commit",
+      "output_schema": {
+        "description": "Committed organization handover counts and recomputed target-organization readiness.",
+        "properties": {
+          "command": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "next_steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "organization": {
+            "description": "The organization this command addressed (id, name).",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "run": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "ok",
+          "command",
+          "data",
+          "run",
+          "warnings",
+          "next_steps"
+        ],
+        "type": "object"
+      },
+      "requires_confirmation": true,
+      "resource": "handover",
+      "risk_level": "write",
+      "shortcut": "+commit",
+      "stability": "stable",
+      "summary": "Staff only: commit transferring social accounts to a target organization using a fresh preview token, releasing prior failover leases and carrying over warmup readiness.",
+      "supports_dry_run": true,
+      "transport": "agent_cli_api"
+    },
+    "social-account.handover-preview": {
+      "authorization": {
+        "authentication_required": true,
+        "enforcement": "museon_server",
+        "organization_bound": true,
+        "required_roles": [
+          "staff"
+        ],
+        "required_scopes": [
+          "agent_cli.access"
+        ],
+        "resource_policy": "server_evaluated_organization_and_resource_access"
+      },
+      "capability_key": "social-account.handover-preview",
+      "cli": "museoncli social-account handover +preview",
+      "domain": "social-account",
+      "examples": [
+        "museoncli social-account handover +preview --to-organization-id 00000000-0000-4000-8000-000000000001 --account-id 00000000-0000-4000-8000-000000000042"
+      ],
+      "execution": "direct",
+      "frontend_url_templates": [
+        {
+          "applies_when": {},
+          "description": "Open the social accounts page.",
+          "label": "Social accounts",
+          "path_template": "/social-accounts",
+          "required_fields": [],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts"
+        },
+        {
+          "applies_when": {},
+          "description": "Open one pool account performance page.",
+          "label": "Pool account performance",
+          "path_template": "/social-accounts/pool-accounts/{account_id}/performance",
+          "required_fields": [
+            "account_id"
+          ],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts/pool-accounts/{account_id}/performance"
+        },
+        {
+          "applies_when": {},
+          "description": "Open the account publish calendar.",
+          "label": "Account publish calendar",
+          "path_template": "/social-accounts/calendar",
+          "required_fields": [],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts/calendar"
+        }
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "account_ids": {
+            "description": "Social account UUID to transfer (repeatable via --account-id, up to 100).",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "type": "array"
+          },
+          "to_organization_id": {
+            "description": "Target organization UUID to receive the social accounts.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "to_organization_id",
+          "account_ids"
+        ],
+        "type": "object"
+      },
+      "name": "social-account.handover-preview",
+      "output_schema": {
+        "description": "Organization handover preview, blockers, impact counts, and preview_token.",
+        "properties": {
+          "command": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "next_steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "organization": {
+            "description": "The organization this command addressed (id, name).",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "run": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "ok",
+          "command",
+          "data",
+          "run",
+          "warnings",
+          "next_steps"
+        ],
+        "type": "object"
+      },
+      "requires_confirmation": false,
+      "resource": "handover",
+      "risk_level": "read",
+      "shortcut": "+preview",
+      "stability": "stable",
+      "summary": "Staff only: preview transferring one or more social accounts to a target organization, returning blockers, live enrollments, stop impact, and a preview token.",
+      "supports_dry_run": false,
+      "transport": "agent_cli_api"
+    },
     "social-account.health-check": {
       "authorization": {
         "authentication_required": true,
@@ -76724,7 +77137,7 @@
             "type": "string"
           },
           "id": {
-            "description": "Pool social account UUID.",
+            "description": "Social account UUID.",
             "format": "uuid",
             "type": "string"
           },
@@ -76879,7 +77292,7 @@
         "additionalProperties": false,
         "properties": {
           "id": {
-            "description": "Pool social account UUID.",
+            "description": "Social account UUID.",
             "format": "uuid",
             "type": "string"
           }
@@ -77202,7 +77615,7 @@
             "type": "string"
           },
           "id": {
-            "description": "Pool social account UUID.",
+            "description": "Social account UUID.",
             "format": "uuid",
             "type": "string"
           },
@@ -77299,7 +77712,7 @@
       "risk_level": "write",
       "shortcut": "+report-failure",
       "stability": "stable",
-      "summary": "Report that a publishing account is unusable (logged out, verification wall, banned, etc.): opens the matching pool account issue and immediately quarantines or retires the account.",
+      "summary": "Report that a publishing account is unusable (logged out, verification wall, banned, etc.): opens the matching account issue and immediately quarantines or retires the account.",
       "supports_dry_run": true,
       "transport": "agent_cli_api"
     },
@@ -77638,7 +78051,7 @@
             "type": "string"
           },
           "from_account_id": {
-            "description": "Broken pool account UUID being replaced.",
+            "description": "Broken social account UUID being replaced.",
             "format": "uuid",
             "type": "string"
           },
@@ -77819,7 +78232,7 @@
             "type": "string"
           },
           "from_account_id": {
-            "description": "Original broken pool account UUID.",
+            "description": "Original broken social account UUID.",
             "format": "uuid",
             "type": "string"
           },
@@ -81242,6 +81655,11 @@
             "description": "Warmup run objects (or load from --file).",
             "items": {
               "properties": {
+                "account_id": {
+                  "description": "Social account UUID.",
+                  "format": "uuid",
+                  "type": "string"
+                },
                 "browse_count": {
                   "description": "Feed views.",
                   "minimum": 0,
@@ -81274,11 +81692,6 @@
                   ],
                   "type": "string"
                 },
-                "pool_account_id": {
-                  "description": "Pool social account UUID.",
-                  "format": "uuid",
-                  "type": "string"
-                },
                 "search_count": {
                   "description": "Niche searches.",
                   "minimum": 0,
@@ -81301,7 +81714,7 @@
                 }
               },
               "required": [
-                "pool_account_id",
+                "account_id",
                 "platform",
                 "idempotency_key",
                 "status"
@@ -81445,7 +81858,7 @@
         "additionalProperties": false,
         "properties": {
           "id": {
-            "description": "Filter to one pool account UUID.",
+            "description": "Filter to one social account UUID.",
             "format": "uuid",
             "type": "string"
           },
@@ -82138,7 +82551,7 @@
             "type": "string"
           },
           "id": {
-            "description": "Pool social account UUID.",
+            "description": "Social account UUID.",
             "format": "uuid",
             "type": "string"
           },

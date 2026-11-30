@@ -41,6 +41,8 @@ RETAINED = {
     "ready-claim",
     "ready-confirm",
     "ready-release",
+    "handover-preview",
+    "handover-commit",
     "connect-adb",
     "get-stream-url",
     "renew-phone-lease",

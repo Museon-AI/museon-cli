@@ -287,10 +287,21 @@ def _usage_context_headers(config: Config) -> dict[str, str]:
     return headers
 
 
+def caller_is_staff(config: Config | None) -> bool:
+    """Fail-closed check: True only when an active local credential is verified staff."""
+    if config is None or not auth_headers(config):
+        return False
+    user = config.auth.user
+    return isinstance(user, dict) and user.get("is_staff") is True
+
+
 def _safe_user(user: dict[str, Any] | None) -> dict[str, Any] | None:
     if not isinstance(user, dict):
         return None
-    return {"id": user.get("id"), "email": user.get("email")}
+    safe: dict[str, Any] = {"id": user.get("id"), "email": user.get("email")}
+    if isinstance(user.get("is_staff"), bool):
+        safe["is_staff"] = user["is_staff"]
+    return safe
 
 
 def _verification_url(start: dict[str, Any]) -> str:

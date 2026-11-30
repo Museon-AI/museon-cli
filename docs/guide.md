@@ -350,19 +350,6 @@ A report goes draft → request review → approve → send, or skip. Editing an
 
 See: `creator-ids`
 
-### Find creators for a new project (MuseOn staff)
-
-`museoncli guide ugc-creator-sourcing` · when: creator sourcing; source creators; find creators for a project; creator forms; creator works; form answers; 创作者寻源; 找创作者; 报名表; 大群注册表; 表单回答; 作品
-
-MuseOn staff only, as the Creator Sourcing page; the team's notes are edited in the web.
-
-1. `museoncli ugc sourcing +questions` (read): The form questions people answered and each choice's count: the labels and values for --answer.
-2. `museoncli ugc sourcing +list` (read): Everyone who joined the community or applied, with their latest form answers; filter by country, language, topic, platform, views, --answer 'QUESTION::VALUE'; --search also matches answers; --sort avg-views.
-3. `museoncli ugc sourcing +forms --id <sourcing-id>` (read): Every form one person filled in: the community registration and each project application.
-4. `museoncli ugc sourcing +works --id <sourcing-id>` (read): Their newest works in our projects with views, stills and media links.
-
-See: `creator-ids`
-
 ### Read settlement, payouts and payments (reads only)
 
 `museoncli guide ugc-settlement-reads` · when: settlement; payout; payments; how much to pay; 结算; 打款; 付款; 支付
@@ -536,7 +523,6 @@ See: `safe-writes`, `organizations`
 3. `museoncli publish job +list` (read): --task-id: the batch's jobs.
 4. `museoncli publish job +get --id <job-id>` (read): delivery.stage says where the post stands; accepted is not published.
 5. `museoncli publish job +cancel --id <job-id>` (write): Not yet published and scheduled no more than an hour ago.
-6. `museoncli publish job +verify-manual --id <job-id>` (write): Staff, after posting a failed job by hand: pass --posted-at (and --post-url when known); it only verifies, never republishes.
 
 ### Drive an account's cloud phone
 
@@ -545,29 +531,6 @@ See: `safe-writes`, `organizations`
 1. `museoncli social-account +connect-adb --id <account-id>` (write): Waits up to two minutes for a cold phone; on CLOUD_PHONE_BOOTING run it once more.
 2. `museoncli social-account +renew-phone-lease --id <account-id>` (write): The relay renews every minute while ADB traffic flows.
 3. `museoncli social-account +get-stream-url --id <account-id>` (read)
-4. `museoncli social-account credentials +totp-code` (read): Staff: generate a live 6-digit 2FA code without exposing passwords or permanent TOTP seeds.
-5. `museoncli social-account credentials +get` (read): Staff: reveal resolved login password, shared mailbox/Google SSO, FB parent inheritance, and live 6-digit TOTP code (permanent seed omitted unless --include-totp-secret).
-6. `museoncli social-account credentials +bulk-status` (read): Staff: inspect non-secret credential coverage and login types for up to 200 accounts.
-7. `museoncli social-account credentials +bulk-totp-codes` (read): Staff: generate live 6-digit 2FA codes for up to 50 accounts without passwords or seeds.
-8. `museoncli social-account credentials +bulk-get --reason <reason>` (read): Staff: reveal resolved login credentials for up to 20 accounts (--reason required; seeds omitted unless --include-totp-secret).
-9. `museoncli social-account credentials +bulk-upsert --args-file input.json` (write): Staff: batch-encrypt up to 200 credential rows from --file (.csv/.json) or --args-json; preview with --dry-run.
-
-### Work through a batch of Gmail account registrations
-
-`museoncli guide registration-sets` · when: registration; register accounts; gmail batch; stuck; 注册; 账号套; 注册进度; 卡住; 失败原因; 批次
-
-1. `museoncli social-account registration-batch +get` (read): Staff: how far the newest batch is and what is stuck, grouped by reason; --id for an older batch.
-2. `museoncli social-account registration +list` (read): The to-do list (stuck, in progress, not started) with next step, phone and IP; --stuck-on <reason> narrows it.
-3. `museoncli social-account registration +get --gmail <gmail>` (read): One set by --gmail, with every step and its history.
-4. `museoncli social-account registration +mark-done --gmail <gmail> --step gmail` (write): The latest record wins, so it replaces an earlier stuck.
-5. `museoncli social-account registration +mark-stuck --gmail <gmail> --step gmail --reason <reason>` (write): --reason must be a name from registration-reason +list; never put passwords or codes in --note.
-6. `museoncli social-account registration +give-up --gmail <gmail> --step gmail` (write): A set leaves the to-do list once every platform is done or given up.
-7. `museoncli social-account registration +bulk-record --args-file input.json` (write): For scripts: up to 500 rows, all-or-nothing; preview with --dry-run.
-8. `museoncli social-account registration-batch +list` (read)
-9. `museoncli social-account registration-batch +create --name <name>` (write): Gmails must already be in the credential vault; missing ones are reported, not added.
-10. `museoncli social-account registration-reason +list` (read)
-11. `museoncli social-account registration-reason +create --name <name>` (write)
-12. `museoncli social-account registration-reason +update --name <name>` (write): --archived retires a reason; history keeps it.
 
 ### Warm up cloud-phone accounts, check health, and claim ready backups
 
@@ -588,56 +551,6 @@ See: `safe-writes`, `organizations`
 13. `museoncli social-account ready +claim --platform instagram --idempotency-key <stable-key>` (write): Atomically reserve one ready backup account under a timed lease.
 14. `museoncli social-account ready +confirm --lease-token <lease-token>` (write): Confirm failover takeover (moves backup to in-use).
 15. `museoncli social-account ready +release --lease-token <lease-token>` (write): Release a lease back to ready, or quarantine with --failure-reason.
-
-### Read the phone fleet and fix phones' IPs
-
-`museoncli guide cloud-phone-fleet` · when: fleet; phones; phone health; ip health; attention; set proxy; 手机列表; 设备; 换ip; 代理
-
-1. `museoncli cloud-phone fleet +get` (read): Timestamps and stale say how fresh it is.
-2. `museoncli cloud-phone summary +get` (read)
-3. `museoncli cloud-phone attention +list` (read): What needs attention: down IPs, failed changes, reclaimable phones.
-4. `museoncli cloud-phone phone +list` (read)
-5. `museoncli cloud-phone phone +get --id <phone-id>` (read)
-6. `museoncli cloud-phone phone +set-proxy` (write, needs --yes): Explicit IPs for up to 10 phones, at most 5 phones per IP; read-back verifies.
-
-### Check and upgrade apps on phones
-
-`museoncli guide cloud-phone-apps` · when: app version; upgrade tiktok; upgrade apps; app upgrade; 升级app; 应用版本
-
-1. `museoncli cloud-phone app +list` (read): Installed and pinned versions, live from up to 50 phones.
-2. `museoncli cloud-phone app-upgrade +preview --app youtube` (read): Which phones would move; changes nothing.
-3. `museoncli cloud-phone app-upgrade +create --app youtube --idempotency-key <stable-key>` (write, needs --yes): Background job with an idempotency key.
-
-### Manage IPs, IP groups and suppliers
-
-`museoncli guide cloud-phone-proxies` · when: proxy; ip; add ips; check ips; ip group; supplier; 代理ip; ip分组; 供应商
-
-1. `museoncli cloud-phone proxy +list` (read)
-2. `museoncli cloud-phone proxy +get --id <proxy-id>` (read): One IP and every phone on it.
-3. `museoncli cloud-phone proxy +add` (write): Up to 5000 from entries or a JSON/CSV file; new IPs are checked.
-4. `museoncli cloud-phone proxy +check --id <proxy-id>` (write): Accepted is not healthy; inspect each result (--wait for fresh checks).
-5. `museoncli cloud-phone proxy +move --id <proxy-id> --group-id <group-id>` (write)
-6. `museoncli cloud-phone proxy +delete --id <proxy-id>` (destructive, needs --yes): Unused IPs only.
-7. `museoncli cloud-phone proxy +export-credentials --id <proxy-id> --output <output>` (read, needs --yes): To a new mode-0600 file; never print the password.
-8. `museoncli cloud-phone group +list` (read)
-9. `museoncli cloud-phone group +create --name <name>` (write)
-10. `museoncli cloud-phone group +delete --id <group-id>` (destructive, needs --yes): Empty groups only.
-11. `museoncli cloud-phone supplier +list` (read)
-12. `museoncli cloud-phone supplier +create --name <name>` (write): Password from --password-file.
-13. `museoncli cloud-phone supplier +update --id <supplier-id> --name <name>` (write)
-14. `museoncli cloud-phone supplier +delete --id <supplier-id>` (destructive, needs --yes)
-15. `museoncli cloud-phone supplier +export-credentials --id <supplier-id> --output <output>` (read, needs --yes)
-
-### Reclaim devices of disabled accounts
-
-`museoncli guide cloud-phone-recovery` · when: recovery; reclaim phone; disabled accounts; 回收设备; 回收手机; 封号
-
-1. `museoncli cloud-phone recovery +preview --account-ids <account-id>` (read): Live inspection; pick devices from it.
-2. `museoncli cloud-phone recovery-job +create --account-ids <account-id> --device-ids <device-id> --idempotency-key <stable-key>` (destructive, needs --yes): Only devices from a fresh preview; retry with the same key.
-3. `museoncli cloud-phone recovery-job +list` (read)
-4. `museoncli cloud-phone recovery-job +get --id <recovery-job-id>` (read): Every device's outcome and blockers.
-5. `museoncli cloud-phone recovery-job +retry --id <recovery-job-id> --idempotency-key <stable-key>` (destructive, needs --yes)
-6. `museoncli cloud-phone recovery-job +export --output <output>` (read): To a new local CSV file.
 
 ## 5. Make and publish AI image posts (slideshows)
 
@@ -853,17 +766,6 @@ See: `organizations`
 1. `museoncli organization member +list` (read): Role and Campaign scope per member (owner, admin, operator).
 2. `museoncli organization billing +get` (read): Plan, AI credits and usage (owner, admin).
 
-### Upload and share HTML pages with customers
-
-`museoncli guide html-documents` · when: html document; html library; upload html; html folder; share html; HTML 文档; 文档库; 客户分享; 网页分享
-
-1. `museoncli html-documents +list` (read): Museon staff only, plus asset read; the server decides. folder is omitted, root, or a folder id; q searches titles.
-2. `museoncli html-documents folder +create --name <name>` (write): One level only. The body is the name. No idempotency key: after an unknown outcome, list first.
-3. `museoncli html-documents +upload --file <file> --title <title>` (write): Public by default: give the customer share_url. --share-slug chooses a custom link name; --private keeps the document internal, even when a name is reserved. A second upload creates a second document; after an unknown result, list before retrying.
-4. `museoncli html-documents +share --id <html-documents-id>` (write): Enable sharing for an existing document. Omit link options to keep the custom name, --share-slug to rename, or --random-link to clear it. Old names stay reserved to this document.
-5. `museoncli html-documents +unshare --id <html-documents-id>` (write): Stop new visits through the current link. Sharing again restores the reserved custom name, or creates a new random link.
-6. `museoncli html-documents +install-defaults` (write): Copies the three built-in guides into this organization. A second call does not duplicate them.
-
 ### Use or write the organization's Business Skills
 
 `museoncli guide business-skills` · when: business skill; methodology; playbook; 业务技能; 方法论; sop
@@ -1069,13 +971,8 @@ Old command names keep answering, print a deprecation warning and will be remove
 | `ai-slideshow publish +schedule-delete` | `museoncli ai-slideshow publish +delete-schedule` |
 | `agentic-campaign proposal +proposal-withdraw` | `museoncli agentic-campaign proposal +withdraw` |
 | `agentic-campaign proposal +proposal-get` | `museoncli agentic-campaign proposal +get` |
-| `staff-ops +code-read` | `museoncli staff-ops +read-code` |
-| `staff-ops +code-search` | `museoncli staff-ops +search-code` |
-| `staff-ops +supabase-read` | `museoncli staff-ops +read-supabase` |
-| `staff-ops +log-search` | `museoncli staff-ops +search-logs` |
 | `routines +memory-get` | `museoncli routines +get-memory` |
 
 ## Not in this guide
 
 - `hireaicreator.*`: HireAICreator (AI creators, video plans, test groups, warmup, delivery) has its own workflow; follow the museon-content-workflow-hireaicreator Skill and `museoncli schema hireaicreator`.
-- `staff-ops.*`: MuseOn staff diagnostics (deployed code, logs, read-only tables); not for customer work.

@@ -359,6 +359,47 @@ async def _ready_release(
     return data, [], []
 
 
+async def _handover_preview(
+    ctx: CommandContext, a: dict[str, Any]
+) -> tuple[Any, list[str], list[str]]:
+    body = {
+        "target_organization_id": a["to_organization_id"],
+        "account_ids": list(a["account_ids"]),
+    }
+    data = await _call(ctx, "POST", "/handover/preview", body=body)
+    steps: list[str] = []
+    if data.get("can_commit") and data.get("preview_token"):
+        ids_flags = " ".join(f"--account-id {aid}" for aid in a["account_ids"])
+        steps.append(
+            "Commit with: museoncli social-account handover +commit "
+            f"--to-organization-id {a['to_organization_id']} "
+            f"--preview-token {data['preview_token']} {ids_flags} --yes"
+        )
+    else:
+        steps.append("Resolve blockers or live_enrollments in data before committing the handover.")
+    return data, [], steps
+
+
+async def _handover_commit(
+    ctx: CommandContext, a: dict[str, Any]
+) -> tuple[Any, list[str], list[str]]:
+    body = {
+        "target_organization_id": a["to_organization_id"],
+        "account_ids": list(a["account_ids"]),
+        "preview_token": a["preview_token"],
+        "carry_warmup_readiness": bool(a.get("carry_warmup_readiness", True)),
+    }
+    data = await _call(ctx, "POST", "/handover/commit", body=body)
+    return (
+        data,
+        [],
+        [
+            "Verify transferred accounts in the target organization with "
+            f"museoncli social-account ready +list --organization-id {a['to_organization_id']} --platform <platform>."
+        ],
+    )
+
+
 # -- loaders & spec builder ----------------------------------------------------------------
 
 
@@ -392,8 +433,8 @@ def _check_bulk_runs(payload: dict[str, Any]) -> dict[str, Any]:
     for idx, row in enumerate(runs, start=1):
         if not isinstance(row, dict):
             raise ValueError(f"Run {idx} is not an object.")
-        if not (row.get("pool_account_id") or row.get("id") or row.get("account_id")):
-            raise ValueError(f"Run {idx} is missing pool_account_id.")
+        if not (row.get("account_id") or row.get("id") or row.get("pool_account_id")):
+            raise ValueError(f"Run {idx} is missing account_id.")
         for field in ("platform", "idempotency_key", "status"):
             if not row.get(field):
                 raise ValueError(f"Run {idx} is missing {field}.")
@@ -411,6 +452,8 @@ def _spec(
     output: str,
     required: tuple[str, ...] = (),
     risk: RiskLevel = "read",
+    requires_confirmation: bool = False,
+    required_roles: tuple[str, ...] = ("organization_member",),
     check: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
 ) -> CommandSpec:
     props = dict(properties)
@@ -430,6 +473,12 @@ def _spec(
     def add_arguments(parser: argparse.ArgumentParser) -> None:
         parser.add_argument("--args-json")
         parser.add_argument("--args-file")
+        if requires_confirmation:
+            parser.add_argument(
+                "--yes",
+                action="store_true",
+                help="Confirm and execute this write.",
+            )
         for key, prop in props.items():
             if key == "dry_run":
                 parser.add_argument("--dry-run", action="store_true", help=prop["description"])
@@ -447,7 +496,8 @@ def _spec(
             if "enum" in item:
                 kwargs["choices"] = item["enum"]
             kwargs["help"] = prop.get("description")
-            parser.add_argument("--" + key.replace("_", "-"), **kwargs)
+            flag_key = key[:-1] if prop["type"] == "array" and key.endswith("_ids") else key
+            parser.add_argument("--" + flag_key.replace("_", "-"), **kwargs)
         if "runs" in props:
             parser.add_argument("--file", dest="runs_file", help="Warmup runs as .jsonl or .json.")
 
@@ -471,9 +521,14 @@ def _spec(
             raise ValueError(f"Unknown input field(s): {', '.join(unknown)}.")
         missing = [k for k in required if payload.get(k) in (None, "", [])]
         if missing:
-            raise ValueError(
-                "Missing required input: " + ", ".join("--" + m.replace("_", "-") for m in missing)
-            )
+            flag_labels = [
+                "--"
+                + (
+                    m[:-1] if props.get(m, {}).get("type") == "array" and m.endswith("_ids") else m
+                ).replace("_", "-")
+                for m in missing
+            ]
+            raise ValueError("Missing required input: " + ", ".join(flag_labels))
         return check(payload) if check else payload
 
     async def execute(ctx: CommandContext) -> dict[str, Any]:
@@ -499,6 +554,8 @@ def _spec(
         add_arguments=add_arguments,
         build_arguments=build,
         supports_dry_run=risk != "read",
+        requires_confirmation=requires_confirmation,
+        required_roles=required_roles,
     )
 
 
@@ -548,7 +605,7 @@ SPECS: list[CommandSpec] = [
             "syncing logged-out/safety issues and recomputing its readiness state."
         ),
         properties={
-            "id": {**_UUID, "description": "Pool social account UUID."},
+            "id": {**_UUID, "description": "Social account UUID."},
             "platform": _PLATFORM,
             "idempotency_key": {
                 "type": "string",
@@ -636,7 +693,7 @@ SPECS: list[CommandSpec] = [
                 "items": {
                     "type": "object",
                     "properties": {
-                        "pool_account_id": {**_UUID, "description": "Pool social account UUID."},
+                        "account_id": {**_UUID, "description": "Social account UUID."},
                         "platform": _PLATFORM,
                         "idempotency_key": {"type": "string", "description": "Stable run key."},
                         "status": {
@@ -664,7 +721,7 @@ SPECS: list[CommandSpec] = [
                             "description": "Feed views.",
                         },
                     },
-                    "required": ["pool_account_id", "platform", "idempotency_key", "status"],
+                    "required": ["account_id", "platform", "idempotency_key", "status"],
                 },
                 "description": "Warmup run objects (or load from --file).",
             },
@@ -686,7 +743,7 @@ SPECS: list[CommandSpec] = [
         "history",
         summary="List recorded cloud-phone warmup runs in the selected organization.",
         properties={
-            "id": {**_UUID, "description": "Filter to one pool account UUID."},
+            "id": {**_UUID, "description": "Filter to one social account UUID."},
             "platform": _PLATFORM,
             "status": {
                 "type": "string",
@@ -841,7 +898,7 @@ SPECS: list[CommandSpec] = [
         "health",
         "get",
         summary="Recompute and inspect one account's readiness projection, recent health checks, and recent warmup runs.",
-        properties={"id": {**_UUID, "description": "Pool social account UUID."}},
+        properties={"id": {**_UUID, "description": "Social account UUID."}},
         required=("id",),
         run=_health_get,
         example=f"museoncli social-account health +get --id {EXAMPLE_UUID}",
@@ -852,7 +909,7 @@ SPECS: list[CommandSpec] = [
         "check",
         summary="Run a passive DB health recompute or record a live device-probe health check for one account.",
         properties={
-            "id": {**_UUID, "description": "Pool social account UUID."},
+            "id": {**_UUID, "description": "Social account UUID."},
             "depth": {
                 "type": "string",
                 "enum": list(HEALTH_DEPTHS),
@@ -906,10 +963,10 @@ SPECS: list[CommandSpec] = [
         "report-failure",
         summary=(
             "Report that a publishing account is unusable (logged out, verification wall, banned, etc.): "
-            "opens the matching pool account issue and immediately quarantines or retires the account."
+            "opens the matching account issue and immediately quarantines or retires the account."
         ),
         properties={
-            "id": {**_UUID, "description": "Pool social account UUID."},
+            "id": {**_UUID, "description": "Social account UUID."},
             "reason": {
                 "type": "string",
                 "enum": list(FAILURE_REASONS),
@@ -996,7 +1053,10 @@ SPECS: list[CommandSpec] = [
                 "type": "string",
                 "description": "Publish task id requesting a replacement account.",
             },
-            "from_account_id": {**_UUID, "description": "Broken pool account UUID being replaced."},
+            "from_account_id": {
+                **_UUID,
+                "description": "Broken social account UUID being replaced.",
+            },
             "niche_tag": {
                 "type": "string",
                 "description": "Prefer backup accounts matching this tag.",
@@ -1047,7 +1107,7 @@ SPECS: list[CommandSpec] = [
         summary="Confirm a claimed failover lease after the backup account takes over publishing (moves to in-use).",
         properties={
             "lease_token": {**_UUID, "description": "Lease token returned by ready +claim."},
-            "from_account_id": {**_UUID, "description": "Original broken pool account UUID."},
+            "from_account_id": {**_UUID, "description": "Original broken social account UUID."},
             "for_task_id": {"type": "string", "description": "Publish task id or task key."},
         },
         required=("lease_token",),
@@ -1084,6 +1144,79 @@ SPECS: list[CommandSpec] = [
         run=_ready_release,
         example=f"museoncli social-account ready +release --lease-token {EXAMPLE_LEASE} --failure-reason logged-out",
         output="Released lease result and updated account readiness status.",
+    ),
+    _spec(
+        "handover",
+        "preview",
+        summary=(
+            "Staff only: preview transferring one or more social accounts to a target organization, "
+            "returning blockers, live enrollments, stop impact, and a preview token."
+        ),
+        properties={
+            "to_organization_id": {
+                **_UUID,
+                "description": "Target organization UUID to receive the social accounts.",
+            },
+            "account_ids": {
+                "type": "array",
+                "items": _UUID,
+                "minItems": 1,
+                "maxItems": 100,
+                "description": "Social account UUID to transfer (repeatable via --account-id, up to 100).",
+            },
+        },
+        required=("to_organization_id", "account_ids"),
+        required_roles=("staff",),
+        run=_handover_preview,
+        example=(
+            f"museoncli social-account handover +preview --to-organization-id {EXAMPLE_UUID} "
+            f"--account-id {EXAMPLE_TASK}"
+        ),
+        output="Organization handover preview, blockers, impact counts, and preview_token.",
+    ),
+    _spec(
+        "handover",
+        "commit",
+        summary=(
+            "Staff only: commit transferring social accounts to a target organization using a "
+            "fresh preview token, releasing prior failover leases and carrying over warmup readiness."
+        ),
+        properties={
+            "to_organization_id": {
+                **_UUID,
+                "description": "Target organization UUID to receive the social accounts.",
+            },
+            "account_ids": {
+                "type": "array",
+                "items": _UUID,
+                "minItems": 1,
+                "maxItems": 100,
+                "description": "Social account UUID to transfer (repeatable via --account-id, up to 100).",
+            },
+            "preview_token": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256,
+                "description": "Preview token returned by social-account handover +preview.",
+            },
+            "carry_warmup_readiness": {
+                "type": "boolean",
+                "description": (
+                    "Carry warmup runs and health checks to the target organization and recompute "
+                    "readiness immediately (default true)."
+                ),
+            },
+        },
+        required=("to_organization_id", "account_ids", "preview_token"),
+        risk="write",
+        requires_confirmation=True,
+        required_roles=("staff",),
+        run=_handover_commit,
+        example=(
+            f"museoncli social-account handover +commit --to-organization-id {EXAMPLE_UUID} "
+            f"--preview-token pool-account-handover-preview:example --account-id {EXAMPLE_TASK} --yes"
+        ),
+        output="Committed organization handover counts and recomputed target-organization readiness.",
     ),
 ]
 
