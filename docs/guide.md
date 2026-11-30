@@ -469,15 +469,15 @@ Report the unassigned and awaiting-review buckets before any per-brief number; c
 
 The organization's own social accounts: connect, tag, read performance, edit profiles, publish videos and photo sets, and run the cloud phones and IPs behind them.
 
-See: `safe-writes`, `organizations`
+See: `selecting-accounts`, `safe-writes`, `organizations`
 
-### Find the organization's social accounts
+### Find and select available social accounts
 
-`museoncli guide accounts-list` · when: accounts; social accounts; list accounts; find account; 账号; 账号列表; 找账号
+`museoncli guide accounts-list` · when: accounts; social accounts; list accounts; find account; pick account; available accounts; idle accounts; 账号; 账号列表; 找账号; 挑账号; 选账号; 可用账号; 空闲账号
 
-1. `museoncli social-account +list` (read): Repeat --search-term for several handles in one call; --tag filters.
+1. `museoncli social-account +list` (read): Pass --allocation-status available --all to pick idle accounts (live occupancy only; folders do not block; warmup is not required). Repeat --search-term for known handles; --tag filters.
 2. `museoncli social-account +get` (read)
-3. `museoncli publish account +list` (read): The bound accounts it can publish to.
+3. `museoncli publish account +list` (read): All publishable accounts across reachable workspaces of the organization plus operator-tier shared accounts.
 
 ### Connect, sync or disconnect an account
 
@@ -543,11 +543,11 @@ See: `safe-writes`, `organizations`
 5. `museoncli social-account warmup +bulk-record --args-file input.json` (write): Record up to 200 warmup runs from --file (.jsonl/.json).
 6. `museoncli social-account warmup +history` (read)
 7. `museoncli social-account warmup +summary` (read): Overview of warming/ready/reserved/quarantined counts.
-8. `museoncli social-account health +list` (read): Filter accounts by health_status, readiness_status, or niche tag.
+8. `museoncli social-account health +list` (read): Optional filter: inspect accounts by health_status, readiness_status, or niche tag (accounts with no warmup record yet are omitted here and remain eligible in social-account +list).
 9. `museoncli social-account health +get` (read): Inspect one account's readiness projection, recent checks, and runs.
 10. `museoncli social-account health +check` (write): Run a passive recompute or record a live device-probe health check.
 11. `museoncli social-account health +report-failure --reason logged-out` (write): Isolate a broken publishing account and open its issue.
-12. `museoncli social-account ready +list --platform instagram` (read): Preview ranked ready backup accounts and pool diagnostics.
+12. `museoncli social-account ready +list --platform instagram` (read): Optional filter for warmed/ready backup accounts and pool diagnostics; do not use as a hard gate for general account selection when warmup has not started.
 13. `museoncli social-account ready +claim --platform instagram --idempotency-key <stable-key>` (write): Atomically reserve one ready backup account under a timed lease.
 14. `museoncli social-account ready +confirm --lease-token <lease-token>` (write): Confirm failover takeover (moves backup to in-use).
 15. `museoncli social-account ready +release --lease-token <lease-token>` (write): Release a lease back to ready, or quarantine with --failure-reason.
@@ -837,6 +837,14 @@ See: `organizations`
 - Your role in the organization (owner, admin, operator, member) and its Campaign scope decide what you see and change. UGC operations (approve, message, review, setup, client reports) belong to the Campaign's operating team: owner, admin, or an operator on that Campaign. A member reads.
 - The server decides. A refusal is `not_found` or `forbidden`: tell the user this login cannot do it; never retry under another identity or organization.
 
+### Selecting available social accounts (unified rule)
+
+- Scope by organization (`museoncli org current` or `--organization-id <org>`), never by workspace; pass `--all` (verify `page_info.complete: true`) or exact `--search-term` before choosing or counting.
+- For idle/unused accounts (new assignments, campaigns, Test Groups, handover), start from `museoncli social-account +list --allocation-status available --all` (live business occupancy only; classification folders never block availability). For immediate publishing/scheduling on already-bound accounts, use `museoncli publish account +list --all`.
+- Warmup and health are optional self-filters, NEVER a mandatory gate: many active accounts have not started warmup yet, so an empty `social-account ready +list` does not mean no accounts are available.
+- By default, exclude only inactive accounts, blocking `open_issues`, or explicit negative health/readiness states (`unhealthy`, `blocked`, `quarantined`, `retired`, `reserved`, `in_use`); accounts with no warmup/health record yet remain eligible.
+- When a task prefers warmed accounts, cross-reference `social-account health +list` (and `ready +list`) to rank `ready` → healthy `warming` → unwarmed active idle accounts, and report the breakdown. Use `ready +list` as a strict filter only when the user explicitly requires warmed-only accounts or during publish failover.
+
 ### When a command fails
 
 - Branch on `error.code` (same as `reason`), `error.server_code` and `error.retryable`; `error.hint` names the help to read on a usage error.
@@ -857,6 +865,8 @@ See: `organizations`
 | Write to one creator | `museoncli ugc message +send` | `museoncli ugc broadcast +create`, `museoncli ugc enrollment +nudge` | A broadcast goes to many on Discord; a nudge is the fixed reminder for one check. |
 | Daily trend and KPI tiles | `museoncli campaign +get-summary` | `museoncli campaign +get-period-performance` | +get-period-performance compares a period with the one before it. |
 | Figures over several Campaigns | `museoncli analytics board +get-data` | `museoncli campaign analytics +get` | A board reads the Campaigns it holds; campaign analytics +get is every UGC Campaign of the operating organization. |
+| Pick idle/available accounts in an organization (for assignment, new work, or handover) | `museoncli social-account +list` | `museoncli social-account ready +list` | social-account +list --allocation-status available returns all active idle accounts across the organization without requiring warmup; ready +list only lists accounts that already completed warmup + health probes (often 0 when warmup has not started). |
+| List accounts to publish or schedule posts on right now | `museoncli publish account +list` | `museoncli social-account ready +list` | publish account +list covers every reachable workspace in the organization plus operator-tier shared accounts; warmup readiness is optional, not a publish gate. |
 | Publish ready video files or photo sets | `museoncli publish post +schedule` | `museoncli ai-slideshow publish +create-schedule`, `museoncli hireaicreator delivery +share` | ai-slideshow publish schedules slideshow accounts; hireaicreator delivery shares HireAICreator videos. |
 | A UGC Format (脚本) | `museoncli ugc brief +list` | `museoncli ai-slideshow asset +list`, `museoncli hireaicreator format +list` | ai-slideshow asset --type format and hireaicreator format are different products' formats. |
 | A UGC persona (creator type) | `museoncli ugc persona +list` | `museoncli ai-slideshow asset +list`, `museoncli hireaicreator persona +list` | ai-slideshow asset --type persona is a slideshow voice; hireaicreator persona an AI creator. |
