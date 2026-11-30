@@ -19,6 +19,14 @@ from typing import Any
 
 from museoncli.domains._model import CommandSpec, Domain, RiskLevel
 from museoncli.domains._shared import _direct_output_schema, _load_structured_args
+from museoncli.domains._social_account_ref import (
+    is_uuid,
+    normalize_handle,
+    normalize_platform,
+    parse_account_ref,
+    resolve_org_account_id,
+    resolve_org_account_ids_batch,
+)
 from museoncli.envelopes import direct_api_envelope
 from museoncli.execution import CommandContext, agent_domain_result
 
@@ -152,7 +160,19 @@ async def _plan_queue(ctx: CommandContext, a: dict[str, Any]) -> tuple[Any, list
 async def _warmup_record(
     ctx: CommandContext, a: dict[str, Any]
 ) -> tuple[Any, list[str], list[str]]:
-    run_body = _normalize_run_payload(a)
+    row = dict(a)
+    if not row.get("id") and not row.get("account_id") and not row.get("pool_account_id"):
+        if row.get("account"):
+            ref = parse_account_ref(str(row["account"]))
+            row.setdefault("platform", ref["platform"])
+            row["id"] = await resolve_org_account_id(ctx, account=str(row["account"]))
+        else:
+            row["id"] = await resolve_org_account_id(
+                ctx,
+                platform=row.get("platform"),
+                handle=row.get("handle"),
+            )
+    run_body = _normalize_run_payload(row)
     data = await _call(
         ctx,
         "POST",
@@ -162,33 +182,75 @@ async def _warmup_record(
     return (
         data,
         [],
-        ["Inspect updated readiness with social-account health +get --id <account-id>."],
+        [
+            "Inspect updated readiness with social-account health +get --account <platform>:<handle>."
+        ],
     )
 
 
 async def _warmup_bulk_record(
     ctx: CommandContext, a: dict[str, Any]
 ) -> tuple[Any, list[str], list[str]]:
-    runs = [_normalize_run_payload(row) for row in a["runs"]]
+    raw_rows = [dict(row) for row in a["runs"]]
+    pending_refs: list[tuple[str, str]] = []
+    parsed_refs: list[tuple[str, str] | None] = []
+    for row in raw_rows:
+        if row.get("pool_account_id") or row.get("id") or row.get("account_id"):
+            parsed_refs.append(None)
+            continue
+        if row.get("account"):
+            ref = parse_account_ref(str(row["account"]))
+            row.setdefault("platform", ref["platform"])
+            pair = (ref["platform"], ref["handle"].casefold())
+            pending_refs.append((ref["platform"], ref["handle"]))
+            parsed_refs.append(pair)
+        elif row.get("platform") and row.get("handle"):
+            plat = normalize_platform(str(row["platform"]))
+            handle = normalize_handle(str(row["handle"]))
+            row["platform"] = plat
+            pair = (plat, handle.casefold())
+            pending_refs.append((plat, handle))
+            parsed_refs.append(pair)
+        else:
+            parsed_refs.append(None)
+
+    if pending_refs:
+        resolved = await resolve_org_account_ids_batch(ctx, pending_refs)
+        for row, pair in zip(raw_rows, parsed_refs):
+            if pair is not None:
+                row["account_id"] = resolved[pair]
+
+    runs = [_normalize_run_payload(row) for row in raw_rows]
     data = await _call(
         ctx,
         "POST",
         "/warmup/runs",
         body={"runs": runs, "source": _snake(a.get("source", "skill-warmup"))},
     )
-    return data, [], ["Check pool readiness summary with social-account warmup +summary."]
+    return data, [], ["Check readiness summary with social-account warmup +summary."]
 
 
 async def _warmup_history(
     ctx: CommandContext, a: dict[str, Any]
 ) -> tuple[Any, list[str], list[str]]:
+    account_id = a.get("id")
+    platform = a.get("platform")
+    if not account_id and (a.get("account") or a.get("handle")):
+        if a.get("account"):
+            ref = parse_account_ref(str(a["account"]))
+            platform = platform or ref["platform"]
+            account_id = await resolve_org_account_id(ctx, account=str(a["account"]))
+        else:
+            account_id = await resolve_org_account_id(
+                ctx, platform=platform, handle=a.get("handle")
+            )
     data = await _call(
         ctx,
         "GET",
         "/warmup/runs",
         params={
-            "account_id": a.get("id"),
-            "platform": a.get("platform"),
+            "account_id": account_id,
+            "platform": platform,
             "status": _snake(a.get("status")),
             "page": a.get("page", 1),
             "page_size": a.get("page_size", 50),
@@ -238,11 +300,25 @@ async def _health_list(ctx: CommandContext, a: dict[str, Any]) -> tuple[Any, lis
 
 
 async def _health_get(ctx: CommandContext, a: dict[str, Any]) -> tuple[Any, list[str], list[str]]:
-    data = await _call(ctx, "GET", f"/{a['id']}/health")
+    account_id = await resolve_org_account_id(
+        ctx,
+        account_id=a.get("id"),
+        account=a.get("account"),
+        platform=a.get("platform"),
+        handle=a.get("handle"),
+    )
+    data = await _call(ctx, "GET", f"/{account_id}/health")
     return data, [], []
 
 
 async def _health_check(ctx: CommandContext, a: dict[str, Any]) -> tuple[Any, list[str], list[str]]:
+    account_id = await resolve_org_account_id(
+        ctx,
+        account_id=a.get("id"),
+        account=a.get("account"),
+        platform=a.get("platform"),
+        handle=a.get("handle"),
+    )
     body: dict[str, Any] = {
         "check_depth": _snake(a.get("depth", "passive")),
         "source": _snake(a.get("source", "health-check")),
@@ -261,13 +337,20 @@ async def _health_check(ctx: CommandContext, a: dict[str, Any]) -> tuple[Any, li
         body["evidence_uri"] = a["evidence_uri"]
     if a.get("artifact_id"):
         body["artifact_id"] = a["artifact_id"]
-    data = await _call(ctx, "POST", f"/{a['id']}/health/check", body=body)
+    data = await _call(ctx, "POST", f"/{account_id}/health/check", body=body)
     return data, [], []
 
 
 async def _health_report_failure(
     ctx: CommandContext, a: dict[str, Any]
 ) -> tuple[Any, list[str], list[str]]:
+    account_id = await resolve_org_account_id(
+        ctx,
+        account_id=a.get("id"),
+        account=a.get("account"),
+        platform=a.get("platform"),
+        handle=a.get("handle"),
+    )
     body: dict[str, Any] = {
         "reason": _snake(a["reason"]),
         "detail": a.get("detail", ""),
@@ -278,7 +361,7 @@ async def _health_report_failure(
     for key in ("artifact_id", "evidence_uri"):
         if a.get(key):
             body[key] = a[key]
-    data = await _call(ctx, "POST", f"/{a['id']}/health/report-failure", body=body)
+    data = await _call(ctx, "POST", f"/{account_id}/health/report-failure", body=body)
     return (
         data,
         [],
@@ -317,8 +400,20 @@ async def _ready_claim(ctx: CommandContext, a: dict[str, Any]) -> tuple[Any, lis
     for key in ("for_task_id", "from_account_id", "niche_tag", "tier", "exclude_device_id"):
         if a.get(key):
             body[key] = a[key]
-    if a.get("exclude_account_id"):
-        body["exclude_account_ids"] = list(a["exclude_account_id"])
+    if not body.get("from_account_id") and a.get("from_account"):
+        body["from_account_id"] = await resolve_org_account_id(ctx, account=str(a["from_account"]))
+    excluded: list[str] = list(a.get("exclude_account_id") or [])
+    if a.get("exclude_account") and not a.get("exclude_account_id"):
+        refs = [
+            parse_account_ref(str(item), flag="--exclude-account") for item in a["exclude_account"]
+        ]
+        resolved = await resolve_org_account_ids_batch(
+            ctx, [(r["platform"], r["handle"]) for r in refs]
+        )
+        for ref in refs:
+            excluded.append(resolved[(ref["platform"], ref["handle"].casefold())])
+    if excluded:
+        body["exclude_account_ids"] = excluded
     data = await _call(ctx, "POST", "/ready/claim", body=body)
     steps: list[str] = []
     if data.get("claimed") and data.get("lease_token"):
@@ -339,6 +434,8 @@ async def _ready_confirm(
     body: dict[str, Any] = {"lease_token": a["lease_token"]}
     if a.get("from_account_id"):
         body["from_account_id"] = a["from_account_id"]
+    elif a.get("from_account"):
+        body["from_account_id"] = await resolve_org_account_id(ctx, account=str(a["from_account"]))
     if a.get("for_task_id"):
         body["task_id"] = a["for_task_id"]
     data = await _call(ctx, "POST", "/ready/confirm", body=body)
@@ -359,21 +456,53 @@ async def _ready_release(
     return data, [], []
 
 
+def _handover_request_body(a: dict[str, Any]) -> dict[str, Any]:
+    body: dict[str, Any] = {}
+    if a.get("to_organization_id"):
+        body["target_organization_id"] = str(a["to_organization_id"])
+    elif a.get("to_org"):
+        raw_org = str(a["to_org"]).strip()
+        if is_uuid(raw_org):
+            body["target_organization_id"] = raw_org
+        else:
+            body["target_organization_name"] = raw_org
+    if a.get("account_ids"):
+        body["account_ids"] = list(a["account_ids"])
+    if a.get("accounts"):
+        body["accounts"] = [
+            {
+                "platform": normalize_platform(str(item["platform"])),
+                "handle": normalize_handle(str(item["handle"])),
+            }
+            for item in a["accounts"]
+        ]
+    return body
+
+
+def _handover_target_flags(a: dict[str, Any]) -> tuple[str, str]:
+    if a.get("to_org"):
+        org_flag = f"--to-org {json.dumps(str(a['to_org']))}"
+    else:
+        org_flag = f"--to-organization-id {a['to_organization_id']}"
+    acct_parts: list[str] = []
+    for item in a.get("accounts") or []:
+        acct_parts.append(f"--account {item['platform']}:@{item['handle']}")
+    for aid in a.get("account_ids") or []:
+        acct_parts.append(f"--account-id {aid}")
+    return org_flag, " ".join(acct_parts)
+
+
 async def _handover_preview(
     ctx: CommandContext, a: dict[str, Any]
 ) -> tuple[Any, list[str], list[str]]:
-    body = {
-        "target_organization_id": a["to_organization_id"],
-        "account_ids": list(a["account_ids"]),
-    }
+    body = _handover_request_body(a)
     data = await _call(ctx, "POST", "/handover/preview", body=body)
     steps: list[str] = []
     if data.get("can_commit") and data.get("preview_token"):
-        ids_flags = " ".join(f"--account-id {aid}" for aid in a["account_ids"])
+        org_flag, acct_flags = _handover_target_flags(a)
         steps.append(
             "Commit with: museoncli social-account handover +commit "
-            f"--to-organization-id {a['to_organization_id']} "
-            f"--preview-token {data['preview_token']} {ids_flags} --yes"
+            f"{org_flag} --preview-token {data['preview_token']} {acct_flags} --yes"
         )
     else:
         steps.append("Resolve blockers or live_enrollments in data before committing the handover.")
@@ -384,18 +513,22 @@ async def _handover_commit(
     ctx: CommandContext, a: dict[str, Any]
 ) -> tuple[Any, list[str], list[str]]:
     body = {
-        "target_organization_id": a["to_organization_id"],
-        "account_ids": list(a["account_ids"]),
+        **_handover_request_body(a),
         "preview_token": a["preview_token"],
         "carry_warmup_readiness": bool(a.get("carry_warmup_readiness", True)),
     }
     data = await _call(ctx, "POST", "/handover/commit", body=body)
+    target_ref = (
+        f"--org {json.dumps(str(data['target_organization_name']))}"
+        if isinstance(data, dict) and data.get("target_organization_name")
+        else f"--organization-id {a.get('to_organization_id') or a.get('to_org')}"
+    )
     return (
         data,
         [],
         [
             "Verify transferred accounts in the target organization with "
-            f"museoncli social-account ready +list --organization-id {a['to_organization_id']} --platform <platform>."
+            f"museoncli social-account ready +list {target_ref} --platform <platform>."
         ],
     )
 
@@ -433,11 +566,160 @@ def _check_bulk_runs(payload: dict[str, Any]) -> dict[str, Any]:
     for idx, row in enumerate(runs, start=1):
         if not isinstance(row, dict):
             raise ValueError(f"Run {idx} is not an object.")
-        if not (row.get("account_id") or row.get("id") or row.get("pool_account_id")):
-            raise ValueError(f"Run {idx} is missing account_id.")
+        has_id = bool(row.get("account_id") or row.get("id") or row.get("pool_account_id"))
+        has_account = bool(row.get("account"))
+        has_handle = bool(row.get("handle"))
+        if not (has_id or has_account or has_handle):
+            raise ValueError(
+                f"Run {idx} is missing account_id, account ('<platform>:<handle>'), or handle."
+            )
+        if has_account:
+            ref = parse_account_ref(str(row["account"]), flag=f"runs[{idx}].account")
+            row.setdefault("platform", ref["platform"])
+        if has_handle and not row.get("platform"):
+            raise ValueError(f"Run {idx} specifies handle without platform.")
         for field in ("platform", "idempotency_key", "status"):
             if not row.get(field):
                 raise ValueError(f"Run {idx} is missing {field}.")
+    return payload
+
+
+def _make_account_target_checker(
+    *, require_target: bool = True, require_platform: bool = False
+) -> Callable[[dict[str, Any]], dict[str, Any]]:
+    def _check(payload: dict[str, Any]) -> dict[str, Any]:
+        has_id = bool(str(payload.get("id") or "").strip())
+        has_account = bool(str(payload.get("account") or "").strip())
+        has_handle = bool(str(payload.get("handle") or "").strip())
+        if has_id and (has_account or has_handle):
+            raise ValueError("Use only one of --account, (--platform and --handle), or --id.")
+        if has_account and has_handle:
+            raise ValueError("Use either --account or --handle, not both.")
+        if has_account:
+            ref = parse_account_ref(str(payload["account"]))
+            if payload.get("platform"):
+                given_plat = normalize_platform(str(payload["platform"]))
+                if given_plat != ref["platform"]:
+                    raise ValueError(
+                        f"--platform {given_plat!r} does not match --account platform {ref['platform']!r}."
+                    )
+            if require_platform or "platform" in payload:
+                payload["platform"] = ref["platform"]
+            payload["account"] = f"{ref['platform']}:@{ref['handle']}"
+        elif has_handle:
+            if not payload.get("platform"):
+                raise ValueError("Both --platform and --handle are required together.")
+            payload["platform"] = normalize_platform(str(payload["platform"]))
+            payload["handle"] = normalize_handle(str(payload["handle"]))
+        elif require_target and not has_id:
+            raise ValueError(
+                "Specify an account via --account <platform>:<handle>, "
+                "(--platform and --handle), or --id <uuid>."
+            )
+        if require_platform and not payload.get("platform"):
+            raise ValueError(
+                "Missing required input: --platform (or pass --account <platform>:<handle>)."
+            )
+        return payload
+
+    return _check
+
+
+def _check_ready_claim(payload: dict[str, Any]) -> dict[str, Any]:
+    if payload.get("from_account_id") and payload.get("from_account"):
+        raise ValueError("Use either --from-account or --from-account-id, not both.")
+    if payload.get("from_account"):
+        ref = parse_account_ref(str(payload["from_account"]), flag="--from-account")
+        payload["from_account"] = f"{ref['platform']}:@{ref['handle']}"
+    if payload.get("exclude_account"):
+        parsed = []
+        for raw in payload["exclude_account"]:
+            ref = parse_account_ref(str(raw), flag="--exclude-account")
+            parsed.append(f"{ref['platform']}:@{ref['handle']}")
+        payload["exclude_account"] = parsed
+    return payload
+
+
+def _check_ready_confirm(payload: dict[str, Any]) -> dict[str, Any]:
+    if payload.get("from_account_id") and payload.get("from_account"):
+        raise ValueError("Use either --from-account or --from-account-id, not both.")
+    if payload.get("from_account"):
+        ref = parse_account_ref(str(payload["from_account"]), flag="--from-account")
+        payload["from_account"] = f"{ref['platform']}:@{ref['handle']}"
+    return payload
+
+
+def _add_handover_handle_args(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--account",
+        action="append",
+        dest="handover_accounts",
+        help="Social account as '<platform>:<handle>' (e.g. 'ig:@wren.designer'); repeatable.",
+    )
+    parser.add_argument(
+        "--platform",
+        dest="handover_platform",
+        help="Shared platform for repeated --handle values (e.g. instagram, tiktok, or ig/tk/yt/fb).",
+    )
+    parser.add_argument(
+        "--handle",
+        action="append",
+        dest="handover_handles",
+        help="Account handle (requires --platform); repeatable.",
+    )
+
+
+def _merge_handover_handle_args(args: argparse.Namespace, payload: dict[str, Any]) -> None:
+    accounts: list[dict[str, str]] = []
+    for existing in payload.get("accounts") or []:
+        if not isinstance(existing, dict):
+            raise ValueError("Each accounts entry must be an object with platform and handle.")
+        plat = str(existing.get("platform") or "").strip()
+        handle = str(existing.get("handle") or existing.get("username") or "").strip()
+        if not plat or not handle:
+            raise ValueError("Each accounts entry requires both platform and handle.")
+        accounts.append({"platform": normalize_platform(plat), "handle": normalize_handle(handle)})
+
+    for raw in getattr(args, "handover_accounts", None) or []:
+        accounts.append(parse_account_ref(str(raw), flag="--account"))
+
+    handles = getattr(args, "handover_handles", None) or []
+    platform = getattr(args, "handover_platform", None)
+    if handles:
+        if not platform:
+            raise ValueError("handover requires --platform when using --handle.")
+        norm_plat = normalize_platform(str(platform))
+        for raw_handle in handles:
+            accounts.append({"platform": norm_plat, "handle": normalize_handle(str(raw_handle))})
+    elif platform:
+        raise ValueError("handover received --platform without any --handle.")
+
+    if accounts:
+        payload["accounts"] = accounts
+
+
+def _check_handover(payload: dict[str, Any]) -> dict[str, Any]:
+    has_org_id = bool(str(payload.get("to_organization_id") or "").strip())
+    has_org_name = bool(str(payload.get("to_org") or "").strip())
+    if has_org_id and has_org_name:
+        raise ValueError("Use either --to-org or --to-organization-id, not both.")
+    if not has_org_id and not has_org_name:
+        raise ValueError(
+            "Missing required target organization: pass --to-org <name-or-uuid> or --to-organization-id <uuid>."
+        )
+    if has_org_id and not is_uuid(str(payload["to_organization_id"])):
+        raise ValueError(
+            f"to_organization_id must be a canonical UUID, got {payload['to_organization_id']!r}; "
+            "pass --to-org <name> to look up by organization name."
+        )
+    total = len(payload.get("account_ids") or []) + len(payload.get("accounts") or [])
+    if total < 1:
+        raise ValueError(
+            "Specify at least one account via --account <platform>:<handle>, "
+            "(--platform and --handle), or --account-id <uuid>."
+        )
+    if total > 100:
+        raise ValueError("At most 100 accounts per handover.")
     return payload
 
 
@@ -451,10 +733,13 @@ def _spec(
     example: str,
     output: str,
     required: tuple[str, ...] = (),
+    one_of: list[dict[str, Any]] | None = None,
     risk: RiskLevel = "read",
     requires_confirmation: bool = False,
     required_roles: tuple[str, ...] = ("organization_member",),
     check: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
+    extra_args: Callable[[argparse.ArgumentParser], None] | None = None,
+    pre_build: Callable[[argparse.Namespace, dict[str, Any]], None] | None = None,
 ) -> CommandSpec:
     props = dict(properties)
     if risk != "read":
@@ -462,12 +747,14 @@ def _spec(
             "type": "boolean",
             "description": "Validate the input locally without calling the server.",
         }
-    schema = {
+    schema: dict[str, Any] = {
         "type": "object",
         "properties": props,
         "required": list(required),
         "additionalProperties": False,
     }
+    if one_of:
+        schema["oneOf"] = one_of
     name = f"{Domain.SOCIAL_ACCOUNT.value}.{resource}-{action}"
 
     def add_arguments(parser: argparse.ArgumentParser) -> None:
@@ -500,6 +787,8 @@ def _spec(
             parser.add_argument("--" + flag_key.replace("_", "-"), **kwargs)
         if "runs" in props:
             parser.add_argument("--file", dest="runs_file", help="Warmup runs as .jsonl or .json.")
+        if extra_args is not None:
+            extra_args(parser)
 
     def build(args: argparse.Namespace) -> dict[str, Any]:
         if getattr(args, "args_json", None) and getattr(args, "args_file", None):
@@ -516,7 +805,9 @@ def _spec(
             if "runs" in payload:
                 raise ValueError("Give runs with --file or in --args-json, not both.")
             payload["runs"] = _load_runs_file(args.runs_file)
-        unknown = sorted(set(payload) - set(props) - {"organization_id"})
+        if pre_build is not None:
+            pre_build(args, payload)
+        unknown = sorted(set(payload) - set(props) - {"organization_id", "org"})
         if unknown:
             raise ValueError(f"Unknown input field(s): {', '.join(unknown)}.")
         missing = [k for k in required if payload.get(k) in (None, "", [])]
@@ -560,6 +851,25 @@ def _spec(
 
 
 _UUID = {"type": "string", "format": "uuid"}
+_ACCOUNT_REF = {
+    "type": "string",
+    "description": "Social account as '<platform>:<handle>' (e.g. 'ig:@wren.designer', 'tk:@demo').",
+}
+_HANDLE = {
+    "type": "string",
+    "description": "Social account handle (leading @ optional; requires --platform).",
+}
+_HANDOVER_ACCOUNT_OBJ = {
+    "type": "object",
+    "properties": {
+        "platform": {
+            "type": "string",
+            "description": "Account platform (e.g. instagram, tiktok, youtube, facebook).",
+        },
+        "handle": {"type": "string", "description": "Account handle (leading @ optional)."},
+    },
+    "required": ["platform", "handle"],
+}
 _PLATFORM = {"type": "string", "enum": list(PLATFORMS), "description": "Social platform."}
 _PAGE = {"type": "integer", "minimum": 1, "description": "Page number (default 1)."}
 _PAGE_SIZE = {
@@ -605,7 +915,9 @@ SPECS: list[CommandSpec] = [
             "syncing logged-out/safety issues and recomputing its readiness state."
         ),
         properties={
-            "id": {**_UUID, "description": "Social account UUID."},
+            "id": {**_UUID, "description": "Social account UUID (or pass --account / --handle)."},
+            "account": _ACCOUNT_REF,
+            "handle": _HANDLE,
             "platform": _PLATFORM,
             "idempotency_key": {
                 "type": "string",
@@ -670,11 +982,17 @@ SPECS: list[CommandSpec] = [
                 "description": "Caller source (default skill-warmup).",
             },
         },
-        required=("id", "platform", "idempotency_key", "status"),
+        required=("idempotency_key", "status"),
+        one_of=[
+            {"required": ["id", "platform", "idempotency_key", "status"]},
+            {"required": ["account", "idempotency_key", "status"]},
+            {"required": ["platform", "handle", "idempotency_key", "status"]},
+        ],
         risk="write",
+        check=_make_account_target_checker(require_target=True, require_platform=True),
         run=_warmup_record,
         example=(
-            f"museoncli social-account warmup +record --id {EXAMPLE_UUID} --platform instagram "
+            "museoncli social-account warmup +record --account ig:@wren.designer "
             "--idempotency-key ig-2026-11-30-01 --status completed --identity-verified "
             "--search-count 3 --browse-count 5 --niche-tags meshy"
         ),
@@ -685,7 +1003,8 @@ SPECS: list[CommandSpec] = [
         "bulk-record",
         summary=(
             "Record up to 200 cloud-phone warmup runs in one idempotent batch from --file "
-            "(.jsonl or .json) or --args-json, updating issues and readiness projections."
+            "(.jsonl or .json) or --args-json (rows accept account/handle or account_id), "
+            "updating issues and readiness projections."
         ),
         properties={
             "runs": {
@@ -693,7 +1012,12 @@ SPECS: list[CommandSpec] = [
                 "items": {
                     "type": "object",
                     "properties": {
-                        "account_id": {**_UUID, "description": "Social account UUID."},
+                        "account_id": {
+                            **_UUID,
+                            "description": "Social account UUID (optional if account or handle given).",
+                        },
+                        "account": _ACCOUNT_REF,
+                        "handle": _HANDLE,
                         "platform": _PLATFORM,
                         "idempotency_key": {"type": "string", "description": "Stable run key."},
                         "status": {
@@ -744,6 +1068,8 @@ SPECS: list[CommandSpec] = [
         summary="List recorded cloud-phone warmup runs in the selected organization.",
         properties={
             "id": {**_UUID, "description": "Filter to one social account UUID."},
+            "account": _ACCOUNT_REF,
+            "handle": _HANDLE,
             "platform": _PLATFORM,
             "status": {
                 "type": "string",
@@ -753,8 +1079,9 @@ SPECS: list[CommandSpec] = [
             "page": _PAGE,
             "page_size": _PAGE_SIZE,
         },
+        check=_make_account_target_checker(require_target=False, require_platform=False),
         run=_warmup_history,
-        example=f"museoncli social-account warmup +history --id {EXAMPLE_UUID}",
+        example="museoncli social-account warmup +history --account ig:@wren.designer",
         output="Paginated warmup run history.",
     ),
     _spec(
@@ -898,10 +1225,20 @@ SPECS: list[CommandSpec] = [
         "health",
         "get",
         summary="Recompute and inspect one account's readiness projection, recent health checks, and recent warmup runs.",
-        properties={"id": {**_UUID, "description": "Social account UUID."}},
-        required=("id",),
+        properties={
+            "id": {**_UUID, "description": "Social account UUID (or pass --account / --handle)."},
+            "account": _ACCOUNT_REF,
+            "platform": _PLATFORM,
+            "handle": _HANDLE,
+        },
+        one_of=[
+            {"required": ["id"]},
+            {"required": ["account"]},
+            {"required": ["platform", "handle"]},
+        ],
+        check=_make_account_target_checker(require_target=True, require_platform=False),
         run=_health_get,
-        example=f"museoncli social-account health +get --id {EXAMPLE_UUID}",
+        example="museoncli social-account health +get --account ig:@wren.designer",
         output="Account readiness projection with recent checks and warmup runs.",
     ),
     _spec(
@@ -909,7 +1246,10 @@ SPECS: list[CommandSpec] = [
         "check",
         summary="Run a passive DB health recompute or record a live device-probe health check for one account.",
         properties={
-            "id": {**_UUID, "description": "Social account UUID."},
+            "id": {**_UUID, "description": "Social account UUID (or pass --account / --handle)."},
+            "account": _ACCOUNT_REF,
+            "platform": _PLATFORM,
+            "handle": _HANDLE,
             "depth": {
                 "type": "string",
                 "enum": list(HEALTH_DEPTHS),
@@ -949,11 +1289,16 @@ SPECS: list[CommandSpec] = [
                 "description": "Caller source (default health-check).",
             },
         },
-        required=("id",),
+        one_of=[
+            {"required": ["id"]},
+            {"required": ["account"]},
+            {"required": ["platform", "handle"]},
+        ],
         risk="write",
+        check=_make_account_target_checker(require_target=True, require_platform=False),
         run=_health_check,
         example=(
-            f"museoncli social-account health +check --id {EXAMPLE_UUID} "
+            "museoncli social-account health +check --account ig:@wren.designer "
             "--depth device-probe --verdict healthy --identity-verified"
         ),
         output="Recorded health check id and recomputed readiness projection.",
@@ -966,7 +1311,10 @@ SPECS: list[CommandSpec] = [
             "opens the matching account issue and immediately quarantines or retires the account."
         ),
         properties={
-            "id": {**_UUID, "description": "Social account UUID."},
+            "id": {**_UUID, "description": "Social account UUID (or pass --account / --handle)."},
+            "account": _ACCOUNT_REF,
+            "platform": _PLATFORM,
+            "handle": _HANDLE,
             "reason": {
                 "type": "string",
                 "enum": list(FAILURE_REASONS),
@@ -991,11 +1339,17 @@ SPECS: list[CommandSpec] = [
                 "description": "Caller source (default publish-skill).",
             },
         },
-        required=("id", "reason"),
+        required=("reason",),
+        one_of=[
+            {"required": ["id", "reason"]},
+            {"required": ["account", "reason"]},
+            {"required": ["platform", "handle", "reason"]},
+        ],
         risk="write",
+        check=_make_account_target_checker(require_target=True, require_platform=False),
         run=_health_report_failure,
         example=(
-            f"museoncli social-account health +report-failure --id {EXAMPLE_UUID} "
+            "museoncli social-account health +report-failure --account ig:@wren.designer "
             f"--reason logged-out --for-task-id {EXAMPLE_TASK} --detail 'Join Instagram screen'"
         ),
         output="Recorded failure check, opened issue type, and updated readiness projection.",
@@ -1055,7 +1409,11 @@ SPECS: list[CommandSpec] = [
             },
             "from_account_id": {
                 **_UUID,
-                "description": "Broken social account UUID being replaced.",
+                "description": "Broken social account UUID being replaced (or pass --from-account).",
+            },
+            "from_account": {
+                "type": "string",
+                "description": "Broken social account as '<platform>:<handle>' being replaced.",
             },
             "niche_tag": {
                 "type": "string",
@@ -1081,6 +1439,11 @@ SPECS: list[CommandSpec] = [
                 "items": _UUID,
                 "description": "Exclude specific account UUIDs already tried (repeatable).",
             },
+            "exclude_account": {
+                "type": "array",
+                "items": _ACCOUNT_REF,
+                "description": "Exclude specific accounts as '<platform>:<handle>' already tried (repeatable).",
+            },
             "lease_minutes": {
                 "type": "integer",
                 "minimum": 1,
@@ -1094,6 +1457,7 @@ SPECS: list[CommandSpec] = [
         },
         required=("platform", "idempotency_key"),
         risk="write",
+        check=_check_ready_claim,
         run=_ready_claim,
         example=(
             "museoncli social-account ready +claim --platform instagram "
@@ -1107,11 +1471,19 @@ SPECS: list[CommandSpec] = [
         summary="Confirm a claimed failover lease after the backup account takes over publishing (moves to in-use).",
         properties={
             "lease_token": {**_UUID, "description": "Lease token returned by ready +claim."},
-            "from_account_id": {**_UUID, "description": "Original broken social account UUID."},
+            "from_account_id": {
+                **_UUID,
+                "description": "Original broken social account UUID (or pass --from-account).",
+            },
+            "from_account": {
+                "type": "string",
+                "description": "Original broken social account as '<platform>:<handle>'.",
+            },
             "for_task_id": {"type": "string", "description": "Publish task id or task key."},
         },
         required=("lease_token",),
         risk="write",
+        check=_check_ready_confirm,
         run=_ready_confirm,
         example=f"museoncli social-account ready +confirm --lease-token {EXAMPLE_LEASE} --for-task-id {EXAMPLE_TASK}",
         output="Confirmed failover result and in_use status.",
@@ -1149,13 +1521,20 @@ SPECS: list[CommandSpec] = [
         "handover",
         "preview",
         summary=(
-            "Staff only: preview transferring one or more social accounts to a target organization, "
+            "Staff only: preview transferring one or more social accounts to a target organization "
+            "(by --to-org name/UUID and --account <platform>:<handle> or --account-id), "
             "returning blockers, live enrollments, stop impact, and a preview token."
         ),
         properties={
+            "to_org": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "description": "Target organization name or UUID to receive the social accounts (e.g. 'Fureverdock').",
+            },
             "to_organization_id": {
                 **_UUID,
-                "description": "Target organization UUID to receive the social accounts.",
+                "description": "Target organization UUID (mutually exclusive with --to-org).",
             },
             "account_ids": {
                 "type": "array",
@@ -1164,13 +1543,28 @@ SPECS: list[CommandSpec] = [
                 "maxItems": 100,
                 "description": "Social account UUID to transfer (repeatable via --account-id, up to 100).",
             },
+            "accounts": {
+                "type": "array",
+                "items": _HANDOVER_ACCOUNT_OBJ,
+                "minItems": 1,
+                "maxItems": 100,
+                "description": "Social account handle targets ({platform, handle}; pass via repeatable --account <platform>:<handle> or --platform + --handle).",
+            },
         },
-        required=("to_organization_id", "account_ids"),
+        one_of=[
+            {"required": ["to_organization_id", "account_ids"]},
+            {"required": ["to_org", "accounts"]},
+            {"required": ["to_org", "account_ids"]},
+            {"required": ["to_organization_id", "accounts"]},
+        ],
         required_roles=("staff",),
+        check=_check_handover,
+        extra_args=_add_handover_handle_args,
+        pre_build=_merge_handover_handle_args,
         run=_handover_preview,
         example=(
-            f"museoncli social-account handover +preview --to-organization-id {EXAMPLE_UUID} "
-            f"--account-id {EXAMPLE_TASK}"
+            "museoncli social-account handover +preview --to-org Fureverdock "
+            "--account ig:@wren.designer"
         ),
         output="Organization handover preview, blockers, impact counts, and preview_token.",
     ),
@@ -1178,13 +1572,20 @@ SPECS: list[CommandSpec] = [
         "handover",
         "commit",
         summary=(
-            "Staff only: commit transferring social accounts to a target organization using a "
-            "fresh preview token, releasing prior failover leases and carrying over warmup readiness."
+            "Staff only: commit transferring social accounts to a target organization (by --to-org "
+            "name/UUID and --account <platform>:<handle> or --account-id) using a fresh preview token, "
+            "releasing prior failover leases and carrying over warmup readiness."
         ),
         properties={
+            "to_org": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "description": "Target organization name or UUID to receive the social accounts (e.g. 'Fureverdock').",
+            },
             "to_organization_id": {
                 **_UUID,
-                "description": "Target organization UUID to receive the social accounts.",
+                "description": "Target organization UUID (mutually exclusive with --to-org).",
             },
             "account_ids": {
                 "type": "array",
@@ -1192,6 +1593,13 @@ SPECS: list[CommandSpec] = [
                 "minItems": 1,
                 "maxItems": 100,
                 "description": "Social account UUID to transfer (repeatable via --account-id, up to 100).",
+            },
+            "accounts": {
+                "type": "array",
+                "items": _HANDOVER_ACCOUNT_OBJ,
+                "minItems": 1,
+                "maxItems": 100,
+                "description": "Social account handle targets ({platform, handle}; pass via repeatable --account <platform>:<handle> or --platform + --handle).",
             },
             "preview_token": {
                 "type": "string",
@@ -1207,14 +1615,24 @@ SPECS: list[CommandSpec] = [
                 ),
             },
         },
-        required=("to_organization_id", "account_ids", "preview_token"),
+        required=("preview_token",),
+        one_of=[
+            {"required": ["to_organization_id", "account_ids", "preview_token"]},
+            {"required": ["to_org", "accounts", "preview_token"]},
+            {"required": ["to_org", "account_ids", "preview_token"]},
+            {"required": ["to_organization_id", "accounts", "preview_token"]},
+        ],
         risk="write",
         requires_confirmation=True,
         required_roles=("staff",),
+        check=_check_handover,
+        extra_args=_add_handover_handle_args,
+        pre_build=_merge_handover_handle_args,
         run=_handover_commit,
         example=(
-            f"museoncli social-account handover +commit --to-organization-id {EXAMPLE_UUID} "
-            f"--preview-token pool-account-handover-preview:example --account-id {EXAMPLE_TASK} --yes"
+            "museoncli social-account handover +commit --to-org Fureverdock "
+            "--preview-token pool-account-handover-preview:example "
+            "--account ig:@wren.designer --yes"
         ),
         output="Committed organization handover counts and recomputed target-organization readiness.",
     ),

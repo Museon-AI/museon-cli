@@ -25,6 +25,12 @@ from museoncli.domains._shared import (
     dekebab,
     kebab_choices,
 )
+from museoncli.domains._social_account_ref import (
+    normalize_handle,
+    normalize_platform,
+    parse_account_ref,
+    resolve_org_account_id,
+)
 from museoncli.envelopes import _profile_edit_task_id
 from museoncli.execution import (
     CommandContext,
@@ -163,13 +169,123 @@ def _build_social_account_list_arguments(args: argparse.Namespace) -> dict[str, 
 
 def _add_social_account_id_arguments(parser: argparse.ArgumentParser) -> None:
     _add_common_adapter_arguments(parser)
-    parser.add_argument("--id", required=True, dest="account_id")
+    parser.add_argument(
+        "--account",
+        dest="account",
+        help="Social account as '<platform>:<handle>' (e.g. 'ig:@wren.designer' or 'tk:@demo').",
+    )
+    parser.add_argument(
+        "--platform",
+        dest="platform",
+        help="Account platform (e.g. tiktok, instagram, youtube, facebook, or tk/ig/yt/fb); required with --handle.",
+    )
+    parser.add_argument(
+        "--handle",
+        dest="handle",
+        help="Account handle in the selected organization (leading @ optional); requires --platform.",
+    )
+    parser.add_argument(
+        "--id",
+        dest="account_id",
+        help="Social account UUID (mutually exclusive with --account / --handle).",
+    )
 
 
 def _build_social_account_id_arguments(args: argparse.Namespace) -> dict[str, Any]:
     payload = _load_structured_args(args)
-    payload["account_id"] = args.account_id
+    if getattr(args, "account_id", None) is not None:
+        payload["account_id"] = args.account_id
+    if getattr(args, "account", None) is not None:
+        payload["account"] = args.account
+    if getattr(args, "platform", None) is not None:
+        payload["platform"] = args.platform
+    if getattr(args, "handle", None) is not None:
+        payload["handle"] = args.handle
+
+    account_id = str(payload.get("account_id") or "").strip()
+    account = str(payload.get("account") or "").strip()
+    platform = str(payload.get("platform") or "").strip()
+    handle = str(payload.get("handle") or "").strip()
+
+    modes = sum([bool(account_id), bool(account), bool(platform or handle)])
+    if modes == 0:
+        raise ValueError(
+            "Specify a social account via --account <platform>:<handle>, "
+            "(--platform and --handle), or --id <uuid>."
+        )
+    if modes > 1:
+        raise ValueError("Use only one of --account, (--platform and --handle), or --id.")
+    if account:
+        ref = parse_account_ref(account)
+        payload["account"] = f"{ref['platform']}:@{ref['handle']}"
+        payload.pop("account_id", None)
+        payload.pop("platform", None)
+        payload.pop("handle", None)
+        return payload
+    if platform or handle:
+        if not (platform and handle):
+            raise ValueError("Both --platform and --handle are required together.")
+        payload["platform"] = normalize_platform(platform)
+        payload["handle"] = normalize_handle(handle)
+        payload.pop("account_id", None)
+        payload.pop("account", None)
+        return payload
+    payload["account_id"] = account_id
     return payload
+
+
+def _social_account_single_target_properties(id_description: str) -> dict[str, Any]:
+    return {
+        "account_id": _uuid_id_schema(id_description),
+        "account": {
+            "type": "string",
+            "minLength": 3,
+            "description": (
+                "Social account as '<platform>:<handle>' (e.g. 'ig:@wren.designer', "
+                "'tiktok:@demo'). Mutually exclusive with account_id and handle."
+            ),
+        },
+        "platform": {
+            "type": "string",
+            "minLength": 1,
+            "description": (
+                "Account platform (e.g. tiktok, instagram, youtube, facebook, or tk/ig/yt/fb). "
+                "Required with handle."
+            ),
+        },
+        "handle": {
+            "type": "string",
+            "minLength": 1,
+            "description": (
+                "Account handle in the selected organization (leading @ optional). "
+                "Required with platform."
+            ),
+        },
+    }
+
+
+def _social_account_single_target_one_of(
+    extra_required: list[str] | None = None,
+) -> list[dict[str, Any]]:
+    base = list(extra_required or [])
+    return [
+        {"required": [*base, "account_id"]},
+        {"required": [*base, "account"]},
+        {"required": [*base, "platform", "handle"]},
+    ]
+
+
+async def _resolve_single_account_id(ctx: CommandContext) -> str:
+    arguments = ctx.arguments
+    raw_id = str(arguments.get("account_id") or "").strip()
+    if raw_id:
+        return raw_id
+    return await resolve_org_account_id(
+        ctx,
+        account=str(arguments.get("account") or "").strip() or None,
+        platform=str(arguments.get("platform") or "").strip() or None,
+        handle=str(arguments.get("handle") or "").strip() or None,
+    )
 
 
 def _add_social_account_credential_target_arguments(parser: argparse.ArgumentParser) -> None:
@@ -967,8 +1083,10 @@ def _social_account_list_input_schema() -> dict[str, Any]:
 def _social_account_get_input_schema() -> dict[str, Any]:
     return {
         "type": "object",
-        "properties": {"account_id": _uuid_id_schema("Pool account UUID, not a list caption.")},
-        "required": ["account_id"],
+        "properties": _social_account_single_target_properties(
+            "Social account UUID, not a list caption."
+        ),
+        "oneOf": _social_account_single_target_one_of(),
     }
 
 
@@ -1011,7 +1129,7 @@ def _social_account_profile_edit_draft_input_schema() -> dict[str, Any]:
     return {
         "type": "object",
         "properties": {
-            "account_id": _uuid_id_schema("Pool account UUID."),
+            **_social_account_single_target_properties("Social account UUID."),
             "profile_edit": {
                 "type": "object",
                 "properties": {
@@ -1028,7 +1146,7 @@ def _social_account_profile_edit_draft_input_schema() -> dict[str, Any]:
                 "required": ["prompt"],
             },
         },
-        "required": ["account_id", "profile_edit"],
+        "oneOf": _social_account_single_target_one_of(["profile_edit"]),
     }
 
 
@@ -1036,7 +1154,9 @@ def _social_account_profile_edit_submit_input_schema() -> dict[str, Any]:
     return {
         "type": "object",
         "properties": {
-            "account_id": _uuid_id_schema("Pool account UUID with profile editing enabled."),
+            **_social_account_single_target_properties(
+                "Social account UUID with profile editing enabled."
+            ),
             "profile_edit": {
                 "type": "object",
                 "description": (
@@ -1058,7 +1178,7 @@ def _social_account_profile_edit_submit_input_schema() -> dict[str, Any]:
             "poll_interval_seconds": {"type": "number", "default": 5},
             "dry_run": {"type": "boolean", "default": False},
         },
-        "required": ["account_id", "profile_edit"],
+        "oneOf": _social_account_single_target_one_of(["profile_edit"]),
     }
 
 
@@ -1297,7 +1417,7 @@ def _social_account_performance_get_input_schema() -> dict[str, Any]:
     return {
         "type": "object",
         "properties": {
-            "account_id": _uuid_id_schema("Pool account UUID."),
+            **_social_account_single_target_properties("Social account UUID."),
             "period": {
                 "type": "string",
                 "enum": ["last-7d", "last-30d", "last-60d"],
@@ -1318,7 +1438,7 @@ def _social_account_performance_get_input_schema() -> dict[str, Any]:
                 "default": 20,
             },
         },
-        "required": ["account_id"],
+        "oneOf": _social_account_single_target_one_of(),
     }
 
 
@@ -1363,7 +1483,10 @@ def specs() -> list[CommandSpec]:
             output_schema=_direct_output_schema(
                 "Social account detail payload returned by Museon API."
             ),
-            examples=["museoncli social-account +get --id <pool_account_id>"],
+            examples=[
+                "museoncli social-account +get --account ig:@wren.designer",
+                "museoncli social-account +get --id <account_id>",
+            ],
             add_arguments=_add_social_account_id_arguments,
             build_arguments=_build_social_account_id_arguments,
         ),
@@ -1880,11 +2003,8 @@ async def _execute_connect_link_status(ctx: CommandContext) -> Any:
 async def _execute_performance_get(ctx: CommandContext) -> Any:
     cfg = ctx.cfg
     arguments = ctx.arguments
-    command_name = ctx.spec.schema_name
     api_data = ctx.api_data
-    account_id = str(arguments.get("account_id") or "")
-    if not account_id:
-        raise RuntimeError(f"{command_name} requires account_id")
+    account_id = await _resolve_single_account_id(ctx)
     return agent_domain_result(
         await api_data(
             cfg,
@@ -1903,12 +2023,8 @@ async def _execute_performance_get(ctx: CommandContext) -> Any:
 
 async def _execute_get(ctx: CommandContext) -> Any:
     cfg = ctx.cfg
-    arguments = ctx.arguments
-    command_name = ctx.spec.schema_name
     api_data = ctx.api_data
-    account_id = str(arguments.get("account_id") or "")
-    if not account_id:
-        raise RuntimeError(f"{command_name} requires account_id")
+    account_id = await _resolve_single_account_id(ctx)
     return agent_domain_result(
         await api_data(
             cfg,
@@ -2007,9 +2123,7 @@ def _adb_boot_retry_after(detail: dict[str, Any]) -> float:
 
 
 async def _execute_renew_phone_lease(ctx: CommandContext) -> Any:
-    account_id = str(ctx.arguments.get("account_id") or "")
-    if not account_id:
-        raise RuntimeError(f"{ctx.spec.schema_name} requires account_id")
+    account_id = await _resolve_single_account_id(ctx)
     return agent_domain_result(
         await ctx.api_data(
             ctx.cfg,
@@ -2021,12 +2135,8 @@ async def _execute_renew_phone_lease(ctx: CommandContext) -> Any:
 
 async def _execute_stream_url(ctx: CommandContext) -> Any:
     cfg = ctx.cfg
-    arguments = ctx.arguments
-    command_name = ctx.spec.schema_name
     api_data = ctx.api_data
-    account_id = str(arguments.get("account_id") or "")
-    if not account_id:
-        raise RuntimeError(f"{command_name} requires account_id")
+    account_id = await _resolve_single_account_id(ctx)
     return agent_domain_result(
         await api_data(
             cfg,
@@ -2135,11 +2245,8 @@ async def _execute_list(ctx: CommandContext) -> Any:
 async def _execute_profile_edit_draft(ctx: CommandContext) -> Any:
     cfg = ctx.cfg
     arguments = ctx.arguments
-    command_name = ctx.spec.schema_name
     api_data = ctx.api_data
-    account_id = str(arguments.get("account_id") or "")
-    if not account_id:
-        raise RuntimeError(f"{command_name} requires account_id")
+    account_id = await _resolve_single_account_id(ctx)
     return agent_domain_result(
         await api_data(
             cfg,
@@ -2224,11 +2331,8 @@ async def _execute_profile_edit_status(ctx: CommandContext) -> Any:
 async def _execute_profile_edit_submit(ctx: CommandContext) -> Any:
     cfg = ctx.cfg
     arguments = ctx.arguments
-    command_name = ctx.spec.schema_name
     api_data = ctx.api_data
-    account_id = str(arguments.get("account_id") or "")
-    if not account_id:
-        raise RuntimeError(f"{command_name} requires account_id")
+    account_id = await _resolve_single_account_id(ctx)
     result = agent_domain_result(
         await api_data(
             cfg,

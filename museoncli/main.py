@@ -654,7 +654,14 @@ async def dispatch_org(args: argparse.Namespace, cfg: Config) -> dict[str, Any]:
     if args.id:
         matches = [row for row in organizations if row.get("id") == args.id]
     else:
-        matches = [row for row in organizations if row.get("name") == args.name]
+        wanted = str(args.name or "").strip()
+        matches = [row for row in organizations if str(row.get("name") or "").strip() == wanted]
+        if not matches:
+            matches = [
+                row
+                for row in organizations
+                if str(row.get("name") or "").strip().casefold() == wanted.casefold()
+            ]
     if not matches:
         raise RuntimeError(
             "not_found: organization is not available to the current credential; "
@@ -900,10 +907,78 @@ def organization_id_arg(args: argparse.Namespace, arguments: dict[str, Any]) -> 
     return str(value)
 
 
-def envelope_organization(cfg: Config, organization_id: str | None) -> dict[str, Any] | None:
+def _match_organization_by_name(organizations: list[dict[str, Any]], wanted: str) -> dict[str, Any]:
+    clean = wanted.strip()
+    exact = [row for row in organizations if str(row.get("name") or "").strip() == clean]
+    if len(exact) == 1:
+        return exact[0]
+    matches = exact or [
+        row
+        for row in organizations
+        if str(row.get("name") or "").strip().casefold() == clean.casefold()
+    ]
+    if not matches:
+        available = ", ".join(
+            str(row["name"]) for row in organizations if isinstance(row.get("name"), str)
+        )
+        suffix = f" (available: {available})" if available else ""
+        raise RuntimeError(
+            f"not_found: organization {clean!r} is not available to the current credential"
+            f"{suffix}; run `museoncli org list`"
+        )
+    if len(matches) > 1:
+        candidates = ", ".join(f"{row.get('name')} ({row.get('id')})" for row in matches[:10])
+        raise RuntimeError(
+            f"conflict: {len(matches)} organizations match {clean!r} ({candidates}); "
+            "pass --organization-id <uuid>"
+        )
+    return matches[0]
+
+
+async def resolve_organization_arg(
+    cfg: Config, args: argparse.Namespace, arguments: dict[str, Any]
+) -> tuple[str | None, str | None]:
+    """Resolve ``--org`` (name or UUID) or ``--organization-id`` (UUID) to ``(id, name)``."""
+    org_ref = getattr(args, "organization", None) or arguments.pop("org", None)
+    org_id_raw = getattr(args, "organization_id", None) or arguments.pop("organization_id", None)
+    if org_ref is not None and org_id_raw is not None:
+        raise ValueError("Use either --org or --organization-id, not both.")
+    if org_id_raw is not None:
+        _validate_uuid_value("organization_id", org_id_raw)
+        return str(org_id_raw), None
+    if org_ref is None:
+        return None, None
+    clean = str(org_ref).strip()
+    if not clean:
+        raise ValueError("--org cannot be empty.")
+    try:
+        resolved_uuid = str(UUID(clean))
+    except ValueError:
+        resolved_uuid = None
+    if resolved_uuid is not None:
+        matched_name = cfg.organization.name if resolved_uuid == cfg.organization.id else None
+        return resolved_uuid, matched_name
+    if (
+        cfg.organization.id
+        and cfg.organization.name
+        and cfg.organization.name.strip().casefold() == clean.casefold()
+    ):
+        return cfg.organization.id, cfg.organization.name
+    data = await api_data(cfg, "GET", "/agent-cli/whoami")
+    organizations, _ = organizations_from_whoami(data)
+    selected = _match_organization_by_name(organizations, clean)
+    return str(selected["id"]), selected.get("name")
+
+
+def envelope_organization(
+    cfg: Config,
+    organization_id: str | None,
+    *,
+    organization_name: str | None = None,
+) -> dict[str, Any] | None:
     """The organization a command addressed, for the envelope's ``organization`` key."""
     if organization_id and organization_id != cfg.organization.id:
-        return {"id": organization_id, "name": None}
+        return {"id": organization_id, "name": organization_name}
     return organization_view(cfg)
 
 
@@ -1428,18 +1503,18 @@ def emit(payload: dict[str, Any], *, command_hint: str | None = None) -> bool:
 async def dispatch_domain_command(args: argparse.Namespace, cfg: Config) -> dict[str, Any]:
     spec = get_command_spec(args.domain_command)
     arguments = command_payload(args)
-    organization_id = organization_id_arg(args, arguments)
+    organization_id, organization_name = await resolve_organization_arg(cfg, args, arguments)
     if not keeps_workspace(spec.domain) and "workspace_id" in arguments:
         raise ValueError(
             "workspace_id is not an input: MuseOn addresses organizations. Drop it, and pass "
-            "--organization-id (or select one with `museoncli org select`) to act in another "
-            "organization."
+            "--org <name> or --organization-id (or select one with `museoncli org select`) "
+            "to act in another organization."
         )
     # HireAICreator validates declared UUID fields in its strict recursive schema.
     # Its account_id is an API string, and public collection tokens are not UUIDs.
     if spec.domain.value not in {"hireaicreator", "cloud-phone"}:
         validate_uuid_arguments(arguments)
-    organization = envelope_organization(cfg, organization_id)
+    organization = envelope_organization(cfg, organization_id, organization_name=organization_name)
 
     def envelope(result: Any) -> Any:
         return with_workspace_key(spec, with_organization_key(result, organization), arguments)

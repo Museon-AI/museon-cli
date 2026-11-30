@@ -16,8 +16,12 @@ from museoncli.domains._model import CommandSpec
 _COMMON_FLAG_HELP = {
     "--workspace-id": WORKSPACE_FLAG_HELP,
     "--organization-id": (
-        "Organization to act in (sent as X-Organization-Id); defaults to the selected "
-        "organization (`museoncli org select`)."
+        "Organization UUID to act in (sent as X-Organization-Id); defaults to the selected "
+        "organization (`museoncli org select`). Prefer `--org <name>` for human/LLM callers."
+    ),
+    "--org": (
+        "Organization name or UUID to act in (e.g. `--org 'MuseOn Official'`); overrides the "
+        "selected organization (`museoncli org select`)."
     ),
     "--page": "Page number, starting at 1.",
     "--page-size": "Records per page.",
