@@ -512,11 +512,13 @@ async def _handover_preview(
 async def _handover_commit(
     ctx: CommandContext, a: dict[str, Any]
 ) -> tuple[Any, list[str], list[str]]:
-    body = {
+    body: dict[str, Any] = {
         **_handover_request_body(a),
         "preview_token": a["preview_token"],
         "carry_warmup_readiness": bool(a.get("carry_warmup_readiness", True)),
     }
+    if a.get("folder"):
+        body["folder"] = str(a["folder"]).strip()
     data = await _call(ctx, "POST", "/handover/commit", body=body)
     target_ref = (
         f"--org {json.dumps(str(data['target_organization_name']))}"
@@ -531,6 +533,45 @@ async def _handover_commit(
             f"museoncli social-account ready +list {target_ref} --platform <platform>."
         ],
     )
+
+
+async def _folder_list(
+    ctx: CommandContext, _a: dict[str, Any]
+) -> tuple[Any, list[str], list[str]]:
+    data = await _call(ctx, "GET", "/folders")
+    return (
+        data,
+        [],
+        [
+            "Classify accounts into a folder with: museoncli social-account folder +assign "
+            "--account ig:@handle --folder 'Business / Project / Group'."
+        ],
+    )
+
+
+async def _folder_create(
+    ctx: CommandContext, a: dict[str, Any]
+) -> tuple[Any, list[str], list[str]]:
+    kind = str(a["kind"]).replace("-", "_")
+    body: dict[str, Any] = {"name": str(a["name"]).strip(), "kind": kind}
+    if a.get("parent_id"):
+        body["parent_id"] = str(a["parent_id"]).strip()
+    data = await _call(ctx, "POST", "/folders", body=body)
+    return data, [], ["Inspect updated folders with: museoncli social-account folder +list."]
+
+
+async def _folder_assign(
+    ctx: CommandContext, a: dict[str, Any]
+) -> tuple[Any, list[str], list[str]]:
+    body: dict[str, Any] = {
+        "account_ids": list(a.get("account_ids") or []),
+        "accounts": list(a.get("accounts") or []),
+        "clear": bool(a.get("clear", False)),
+    }
+    if a.get("folder"):
+        body["folder"] = str(a["folder"]).strip()
+    data = await _call(ctx, "POST", "/folders/assign", body=body)
+    return data, [], ["Verify folder counts with: museoncli social-account folder +list."]
 
 
 # -- loaders & spec builder ----------------------------------------------------------------
@@ -720,6 +761,24 @@ def _check_handover(payload: dict[str, Any]) -> dict[str, Any]:
         )
     if total > 100:
         raise ValueError("At most 100 accounts per handover.")
+    return payload
+
+
+def _check_folder_assign(payload: dict[str, Any]) -> dict[str, Any]:
+    total = len(payload.get("account_ids") or []) + len(payload.get("accounts") or [])
+    if total < 1:
+        raise ValueError(
+            "Specify at least one account via --account <platform>:<handle>, "
+            "(--platform and --handle), or --account-id <uuid>."
+        )
+    if total > 100:
+        raise ValueError("At most 100 accounts per folder assignment.")
+    has_folder = bool(str(payload.get("folder") or "").strip())
+    is_clear = bool(payload.get("clear", False))
+    if is_clear and has_folder:
+        raise ValueError("Use either --folder or --clear, not both.")
+    if not is_clear and not has_folder:
+        raise ValueError("Specify --folder <path-or-id> or --clear.")
     return payload
 
 
@@ -1614,6 +1673,15 @@ SPECS: list[CommandSpec] = [
                     "readiness immediately (default true)."
                 ),
             },
+            "folder": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "description": (
+                    "Optional classification folder path (e.g. 'Sales / Fureverdock / Batch 1') or "
+                    "group id to file the transferred accounts into after commit."
+                ),
+            },
         },
         required=("preview_token",),
         one_of=[
@@ -1635,6 +1703,100 @@ SPECS: list[CommandSpec] = [
             "--account ig:@wren.designer --yes"
         ),
         output="Committed organization handover counts and recomputed target-organization readiness.",
+    ),
+    _spec(
+        "folder",
+        "list",
+        summary=(
+            "Staff only: list live ownership/occupancy directory counts alongside editable "
+            "classification folders."
+        ),
+        properties={},
+        required_roles=("staff",),
+        run=_folder_list,
+        example="museoncli social-account folder +list",
+        output="Live ownership/occupancy tree, classification folder tree, and live pool totals.",
+    ),
+    _spec(
+        "folder",
+        "create",
+        summary="Staff only: create a classification folder node (business-type, project, or group).",
+        properties={
+            "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "description": "Display name of the classification folder.",
+            },
+            "kind": {
+                "type": "string",
+                "enum": ["business-type", "project", "group"],
+                "description": "Hierarchy level: business-type (root), project, or group (leaf).",
+            },
+            "parent_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "description": "Parent folder id (required for project and group).",
+            },
+        },
+        required=("name", "kind"),
+        risk="write",
+        required_roles=("staff",),
+        run=_folder_create,
+        example="museoncli social-account folder +create --kind business-type --name 'Inhouse'",
+        output="Created classification folder node metadata.",
+    ),
+    _spec(
+        "folder",
+        "assign",
+        summary=(
+            "Staff only: file social accounts into a classification folder (or clear their folder) "
+            "by --account <platform>:<handle> or --account-id without affecting occupancy or tasks."
+        ),
+        properties={
+            "account_ids": {
+                "type": "array",
+                "items": _UUID,
+                "minItems": 1,
+                "maxItems": 100,
+                "description": "Social account UUID to classify (repeatable via --account-id).",
+            },
+            "accounts": {
+                "type": "array",
+                "items": _HANDOVER_ACCOUNT_OBJ,
+                "minItems": 1,
+                "maxItems": 100,
+                "description": "Social account handle targets (pass via repeatable --account <platform>:<handle> or --platform + --handle).",
+            },
+            "folder": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "description": "Target classification folder path ('Business / Project / Group') or leaf group id.",
+            },
+            "clear": {
+                "type": "boolean",
+                "description": "Remove accounts from their classification folder instead of filing them.",
+            },
+        },
+        one_of=[
+            {"required": ["accounts", "folder"]},
+            {"required": ["account_ids", "folder"]},
+            {"required": ["accounts", "clear"]},
+            {"required": ["account_ids", "clear"]},
+        ],
+        risk="write",
+        required_roles=("staff",),
+        check=_check_folder_assign,
+        extra_args=_add_handover_handle_args,
+        pre_build=_merge_handover_handle_args,
+        run=_folder_assign,
+        example=(
+            "museoncli social-account folder +assign --account ig:@wren.designer "
+            "--folder 'Sales / Fureverdock / Batch 1'"
+        ),
+        output="Updated classification count and resolved target folder metadata.",
     ),
 ]
 

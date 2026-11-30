@@ -61,6 +61,9 @@ RETAINED = {
     "sync",
     "sync-all",
     "unbind",
+    "folder-list",
+    "folder-create",
+    "folder-assign",
 }
 
 REMOVED = {

@@ -366,3 +366,107 @@ def test_handover_preview_and_commit_by_org_name_and_handle(monkeypatch) -> None
         },
     )
     assert '--org "Fureverdock"' in committed["next_steps"][0]
+
+
+def test_folder_commands_and_handover_optional_folder(monkeypatch) -> None:
+    captured: list[tuple[str, Any]] = []
+
+    def handle_list(_request: httpx.Request) -> httpx.Response:
+        captured.append(("list", None))
+        return httpx.Response(
+            200,
+            json={
+                "items": [],
+                "live_items": [{"id": "live:shared", "name": "Shared", "kind": "live_section", "count": 1}],
+                "totals": {"all": 1, "owned": 1, "claimed": 0, "unclaimed": 1, "unknown": 0},
+                "scope": "all_accounts",
+            },
+        )
+
+    def handle_create(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        captured.append(("create", body))
+        return httpx.Response(201, json={"id": "folder:abc", **body})
+
+    def handle_assign(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        captured.append(("assign", body))
+        return httpx.Response(200, json={"updated_count": 1, "group_id": "folder:abc"})
+
+    def handle_commit(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        captured.append(("commit", body))
+        return httpx.Response(
+            200,
+            json={
+                "target_organization_id": "70000000-0000-4000-8000-000000000002",
+                "target_organization_name": "Fureverdock",
+                "transferred_count": 1,
+                "folder": {"updated_count": 1, "group_id": "folder:abc"},
+            },
+        )
+
+    server = Server(
+        {
+            ("GET", "/api/v1/agent-cli/social-accounts/folders"): handle_list,
+            ("POST", "/api/v1/agent-cli/social-accounts/folders"): handle_create,
+            ("POST", "/api/v1/agent-cli/social-accounts/folders/assign"): handle_assign,
+            ("POST", "/api/v1/agent-cli/social-accounts/handover/commit"): handle_commit,
+        }
+    )
+
+    listed = run(monkeypatch, server, ["social-account", "folder", "+list"])
+    assert listed["data"]["live_items"][0]["id"] == "live:shared"
+
+    created = run(
+        monkeypatch,
+        server,
+        ["social-account", "folder", "+create", "--kind", "business-type", "--name", "Sales"],
+    )
+    assert created["data"]["id"] == "folder:abc"
+    assert captured[-1] == ("create", {"name": "Sales", "kind": "business_type"})
+
+    assigned = run(
+        monkeypatch,
+        server,
+        [
+            "social-account",
+            "folder",
+            "+assign",
+            "--account",
+            "ig:@wren.designer",
+            "--folder",
+            "Sales / Fureverdock / Batch 1",
+        ],
+    )
+    assert assigned["data"]["updated_count"] == 1
+    assert captured[-1] == (
+        "assign",
+        {
+            "account_ids": [],
+            "accounts": [{"platform": "instagram", "handle": "wren.designer"}],
+            "clear": False,
+            "folder": "Sales / Fureverdock / Batch 1",
+        },
+    )
+
+    committed = run(
+        monkeypatch,
+        server,
+        [
+            "social-account",
+            "handover",
+            "+commit",
+            "--to-org",
+            "Fureverdock",
+            "--preview-token",
+            "tok-123",
+            "--account",
+            "ig:@wren.designer",
+            "--folder",
+            "Sales / Fureverdock / Batch 1",
+            "--yes",
+        ],
+    )
+    assert committed["data"]["folder"]["updated_count"] == 1
+    assert captured[-1][1]["folder"] == "Sales / Fureverdock / Batch 1"

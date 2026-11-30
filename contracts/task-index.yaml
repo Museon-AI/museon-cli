@@ -672,8 +672,15 @@ chapters:
         when: ["handover", "transfer account", "assign account to organization", "划号", "账号划转", "分配账号给客户"]
         before: Preview first to inspect blockers, live enrollments and stop impact, then commit with the returned --preview-token.
         steps:
-          - social-account.handover-preview: "Staff: preview transferring social accounts to --to-organization-id and obtain a preview_token."
-          - social-account.handover-commit: "Staff: commit the transfer with --preview-token; carries over warmup history and readiness by default."
+          - social-account.handover-preview: "Staff: preview transferring social accounts to --to-org and obtain a preview_token."
+          - social-account.handover-commit: "Staff: commit the transfer with --preview-token; optionally pass --folder to file accounts."
+      - id: social-account-folders
+        title: Organize social accounts into classification folders and inspect live directory (MuseOn staff)
+        when: ["folder", "classification", "usage directory", "台账", "分类", "文件夹", "目录"]
+        steps:
+          - social-account.folder-list: "Staff: inspect live ownership/occupancy directory counts and classification folders."
+          - social-account.folder-create: "Staff: create a classification folder node (business_type, project, or group)."
+          - social-account.folder-assign: "Staff: file accounts into a classification folder (or --clear) without affecting occupancy."
       - id: cloud-phone-fleet
         title: Read the phone fleet and fix phones' IPs
         when: ["fleet", "phones", "phone health", "ip health", "attention", "set proxy", "手机列表", "设备", "换ip", "代理"]
