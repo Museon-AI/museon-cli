@@ -667,6 +667,13 @@ chapters:
           - social-account.ready-claim: "Atomically reserve one ready backup account under a timed lease."
           - social-account.ready-confirm: "Confirm failover takeover (moves backup to in-use)."
           - social-account.ready-release: "Release a lease back to ready, or quarantine with --failure-reason."
+      - id: social-account-handover
+        title: Transfer social accounts to a customer organization (MuseOn staff)
+        when: ["handover", "transfer account", "assign account to organization", "划号", "账号划转", "分配账号给客户"]
+        before: Preview first to inspect blockers, live enrollments and stop impact, then commit with the returned --preview-token.
+        steps:
+          - social-account.handover-preview: "Staff: preview transferring social accounts to --to-organization-id and obtain a preview_token."
+          - social-account.handover-commit: "Staff: commit the transfer with --preview-token; carries over warmup history and readiness by default."
       - id: cloud-phone-fleet
         title: Read the phone fleet and fix phones' IPs
         when: ["fleet", "phones", "phone health", "ip health", "attention", "set proxy", "手机列表", "设备", "换ip", "代理"]

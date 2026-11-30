@@ -7,7 +7,9 @@ from pathlib import Path
 from typing import Any
 
 import httpx
+import pytest
 
+from museoncli.main import ConfirmationRequired
 from tests.test_org_housekeeping_commands import Server, assert_organization_only, run
 
 ROOT = "/api/v1/agent-cli/social-accounts"
@@ -261,4 +263,198 @@ def test_health_report_failure_and_ready_claim_confirm_release(monkeypatch) -> N
     )
     assert out["data"]["released"] is True
     assert captured[-1][1]["failure_reason"] == "logged_out"
+    assert_organization_only(server)
+
+
+def test_warmup_bulk_record_accepts_account_id_and_legacy_pool_account_id(
+    monkeypatch, tmp_path: Path
+) -> None:
+    captured: list[dict[str, Any]] = []
+
+    def handle_post(request: httpx.Request) -> httpx.Response:
+        captured.append(json.loads(request.content))
+        return httpx.Response(
+            201,
+            json={
+                "recorded": 2,
+                "deduplicated": 0,
+                "run_ids": ["run-1", "run-2"],
+                "deduplicated_keys": [],
+                "readiness": [],
+            },
+        )
+
+    acct_2 = "44444444-4444-4444-8444-444444444444"
+    f = tmp_path / "runs.jsonl"
+    f.write_text(
+        "\n".join(
+            [
+                json.dumps(
+                    {
+                        "account_id": ACCT_ID,
+                        "platform": "instagram",
+                        "idempotency_key": "ig-1",
+                        "status": "completed",
+                    }
+                ),
+                json.dumps(
+                    {
+                        "pool_account_id": acct_2,
+                        "platform": "tiktok",
+                        "idempotency_key": "tt-1",
+                        "status": "completed",
+                    }
+                ),
+            ]
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    server = Server({("POST", f"{ROOT}/warmup/runs"): handle_post})
+    out = run(monkeypatch, server, ["social-account", "warmup", "+bulk-record", "--file", str(f)])
+    assert out["data"]["recorded"] == 2
+    assert [row["pool_account_id"] for row in captured[0]["runs"]] == [ACCT_ID, acct_2]
+    assert_organization_only(server)
+
+
+def test_handover_preview_and_commit_flow(monkeypatch) -> None:
+    target_org = "55555555-5555-4555-8555-555555555555"
+    captured: list[tuple[str, dict[str, Any]]] = []
+
+    def capture(path_tag: str, response_payload: dict[str, Any]):
+        def handler(request: httpx.Request) -> httpx.Response:
+            captured.append((path_tag, json.loads(request.content)))
+            return httpx.Response(200, json=response_payload)
+
+        return handler
+
+    server = Server(
+        {
+            ("POST", f"{ROOT}/handover/preview"): capture(
+                "preview",
+                {
+                    "target_organization_id": target_org,
+                    "target_organization_name": "Customer Org",
+                    "preview_token": "pool-account-handover-preview:abc123",
+                    "can_commit": True,
+                    "transfer_count": 1,
+                    "skipped_count": 0,
+                    "accounts": [],
+                    "impact": {
+                        "managed_operations_to_stop": 0,
+                        "publish_schedules_to_cancel": 0,
+                        "manual_publish_tasks_to_cancel": 0,
+                        "nurture_accounts_to_stop": 0,
+                        "active_failover_leases_to_release": 0,
+                    },
+                    "blockers": [],
+                    "live_enrollments": [],
+                },
+            ),
+            ("POST", f"{ROOT}/handover/commit"): capture(
+                "commit",
+                {
+                    "target_organization_id": target_org,
+                    "target_organization_name": "Customer Org",
+                    "transferred_count": 1,
+                    "skipped_count": 0,
+                    "stopped_operations": 0,
+                    "cancelled_schedules": 0,
+                    "released_failover_leases": 0,
+                    "migrated_warmup_runs": 3,
+                    "migrated_health_checks": 1,
+                    "carry_warmup_readiness": False,
+                    "readiness": [],
+                },
+            ),
+        }
+    )
+
+    preview = run(
+        monkeypatch,
+        server,
+        [
+            "social-account",
+            "handover",
+            "+preview",
+            "--to-organization-id",
+            target_org,
+            "--account-id",
+            ACCT_ID,
+        ],
+    )
+    assert preview["data"]["can_commit"] is True
+    assert captured[-1] == (
+        "preview",
+        {"target_organization_id": target_org, "account_ids": [ACCT_ID]},
+    )
+
+    # Without --yes, commit raises ConfirmationRequired and does not call server.
+    before_calls = len(captured)
+    with pytest.raises(ConfirmationRequired):
+        run(
+            monkeypatch,
+            server,
+            [
+                "social-account",
+                "handover",
+                "+commit",
+                "--to-organization-id",
+                target_org,
+                "--preview-token",
+                "pool-account-handover-preview:abc123",
+                "--account-id",
+                ACCT_ID,
+            ],
+        )
+    assert len(captured) == before_calls
+
+    # --dry-run validates locally without calling server.
+    dry = run(
+        monkeypatch,
+        server,
+        [
+            "social-account",
+            "handover",
+            "+commit",
+            "--to-organization-id",
+            target_org,
+            "--preview-token",
+            "pool-account-handover-preview:abc123",
+            "--account-id",
+            ACCT_ID,
+            "--dry-run",
+        ],
+    )
+    assert dry["data"]["dry_run"] is True
+    assert len(captured) == before_calls
+
+    # --yes commits and forwards --no-carry-warmup-readiness cleanly.
+    committed = run(
+        monkeypatch,
+        server,
+        [
+            "social-account",
+            "handover",
+            "+commit",
+            "--to-organization-id",
+            target_org,
+            "--preview-token",
+            "pool-account-handover-preview:abc123",
+            "--account-id",
+            ACCT_ID,
+            "--no-carry-warmup-readiness",
+            "--yes",
+        ],
+    )
+    assert committed["data"]["transferred_count"] == 1
+    assert captured[-1] == (
+        "commit",
+        {
+            "target_organization_id": target_org,
+            "account_ids": [ACCT_ID],
+            "preview_token": "pool-account-handover-preview:abc123",
+            "carry_warmup_readiness": False,
+        },
+    )
     assert_organization_only(server)

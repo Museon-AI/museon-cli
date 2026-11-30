@@ -9,6 +9,7 @@ from museoncli.cli_commands import CLI_COMMANDS, cli_command, cli_command_summar
 from museoncli.domains._model import (
     ROUTINES_DOMAIN,
     AdapterType,
+    Audience,
     CommandSpec,
     Domain,
     ExecutionMode,
@@ -142,8 +143,12 @@ def command_specs() -> list[CommandSpec]:
     return specs
 
 
-def discoverable_command_specs() -> list[CommandSpec]:
-    return [spec for spec in command_specs() if spec.discoverable]
+def discoverable_command_specs(*, include_staff: bool = True) -> list[CommandSpec]:
+    return [
+        spec
+        for spec in command_specs()
+        if spec.discoverable and (include_staff or not spec.is_staff_only)
+    ]
 
 
 def command_executors() -> "dict[str, Any]":
@@ -160,18 +165,20 @@ def command_executor(schema_name: str):
     return executor
 
 
-def fixed_domain_values() -> list[str]:
-    return [*specs_by_domain()]
+def fixed_domain_values(*, include_staff: bool = True) -> list[str]:
+    return [*specs_by_domain(include_staff=include_staff)]
 
 
-def specs_by_domain() -> dict[str, list[CommandSpec]]:
+def specs_by_domain(*, include_staff: bool = True) -> dict[str, list[CommandSpec]]:
     grouped: dict[str, list[CommandSpec]] = {}
     for spec in command_specs():
+        if not include_staff and spec.is_staff_only:
+            continue
         grouped.setdefault(spec.domain.value, []).append(spec)
     return grouped
 
 
-def get_command_spec(schema_name: str) -> CommandSpec:
+def get_command_spec(schema_name: str, *, include_staff: bool = True) -> CommandSpec:
     tokens = schema_name.split()
     if tokens and tokens[0] == "museoncli":
         tokens = tokens[1:]
@@ -180,6 +187,8 @@ def get_command_spec(schema_name: str) -> CommandSpec:
         domain, *resource, action = tokens
         shortcut = action if action.startswith("+") else f"+{action}"
         for spec in command_specs():
+            if not include_staff and spec.is_staff_only:
+                continue
             if (
                 spec.domain.value == domain
                 and shortcut in (spec.shortcut, *spec.legacy_shortcuts)
@@ -192,37 +201,50 @@ def get_command_spec(schema_name: str) -> CommandSpec:
         )
     normalized = schema_name.replace(".+", ".")
     for spec in command_specs():
+        if not include_staff and spec.is_staff_only:
+            continue
         if spec.schema_name == normalized:
             return spec
     for spec in command_specs():
+        if not include_staff and spec.is_staff_only:
+            continue
         if normalized in spec.legacy_schema_names:
             return spec
     raise removed_schema_name(schema_name) or ValueError(f"Unknown command schema: {schema_name}")
 
 
-def _hide_legacy_choices(
+def _hide_choices(
     subparsers: argparse._SubParsersAction[argparse.ArgumentParser],
-    legacy: set[str],
+    hidden: set[str],
 ) -> None:
-    """Keep deprecated aliases callable but out of usage lines and help listings."""
-    if not legacy:
+    """Keep deprecated or staff-only choices callable while hiding them from help/usage."""
+    if not hidden:
         return
     subparsers._choices_actions = [
-        action for action in subparsers._choices_actions if action.dest not in legacy
+        action for action in subparsers._choices_actions if action.dest not in hidden
     ]
-    visible = [name for name in subparsers.choices if name not in legacy]
+    visible = [name for name in subparsers.choices if name not in hidden]
     subparsers.metavar = "{" + ",".join(visible) + "}"
+
+
+_hide_legacy_choices = _hide_choices
 
 
 def add_domain_command_parsers(
     subparsers: argparse._SubParsersAction[argparse.ArgumentParser],
+    *,
+    include_staff: bool = True,
 ) -> None:
-    for domain, specs in specs_by_domain().items():
+    hidden_domains: set[str] = set()
+    for domain, specs in specs_by_domain(include_staff=True).items():
         if not specs:
             continue
+        domain_hidden = not include_staff and all(spec.is_staff_only for spec in specs)
+        if domain_hidden:
+            hidden_domains.add(domain)
         domain_parser = subparsers.add_parser(
             domain,
-            help=DOMAIN_HELP.get(domain),
+            help=argparse.SUPPRESS if domain_hidden else DOMAIN_HELP.get(domain),
             description=DOMAIN_HELP.get(domain),
             epilog="Which command for a task: museoncli guide --search <words>",
         )
@@ -270,12 +292,15 @@ def add_domain_command_parsers(
             )
 
         resource_specs: dict[str, list[CommandSpec]] = {}
-        domain_legacy = {
+        domain_hidden_choices: set[str] = {
             legacy for spec in specs if spec.resource is None for legacy in spec.legacy_shortcuts
         }
         for spec in specs:
             if spec.resource is None:
-                add_command_parser(shortcut_subparsers, spec, spec.shortcut)
+                is_hidden = not include_staff and spec.is_staff_only
+                if is_hidden:
+                    domain_hidden_choices.add(spec.shortcut)
+                add_command_parser(shortcut_subparsers, spec, spec.shortcut, hidden=is_hidden)
                 # A renamed command keeps answering to its old name, hidden from help.
                 for legacy_shortcut in spec.legacy_shortcuts:
                     add_command_parser(
@@ -285,44 +310,54 @@ def add_domain_command_parsers(
             resource_specs.setdefault(spec.resource, []).append(spec)
 
         for resource, grouped_specs in resource_specs.items():
+            resource_hidden = not include_staff and all(
+                spec.is_staff_only for spec in grouped_specs
+            )
+            if resource_hidden:
+                domain_hidden_choices.add(resource)
             resource_parser = shortcut_subparsers.add_parser(
-                resource, help=resource_help(grouped_specs)
+                resource,
+                help=argparse.SUPPRESS if resource_hidden else resource_help(grouped_specs),
             )
             action_subparsers = resource_parser.add_subparsers(
                 dest="resource_action", required=True
             )
+            action_hidden_choices: set[str] = {
+                legacy for spec in grouped_specs for legacy in spec.legacy_shortcuts
+            }
             for spec in grouped_specs:
-                add_command_parser(action_subparsers, spec, spec.shortcut)
+                is_hidden = not include_staff and spec.is_staff_only
+                if is_hidden:
+                    action_hidden_choices.add(spec.shortcut)
+                add_command_parser(action_subparsers, spec, spec.shortcut, hidden=is_hidden)
             for spec in grouped_specs:
                 for legacy_shortcut in spec.legacy_shortcuts:
                     add_command_parser(
                         action_subparsers, spec, legacy_shortcut, hidden=True, legacy=True
                     )
-            _hide_legacy_choices(
-                action_subparsers,
-                {legacy for spec in grouped_specs for legacy in spec.legacy_shortcuts},
-            )
-        _hide_legacy_choices(shortcut_subparsers, domain_legacy)
+            _hide_choices(action_subparsers, action_hidden_choices)
+        _hide_choices(shortcut_subparsers, domain_hidden_choices)
+    _hide_choices(subparsers, hidden_domains)
 
 
-def schema_payload(schema_name: str | None = None) -> dict[str, Any]:
+def schema_payload(schema_name: str | None = None, *, include_staff: bool = True) -> dict[str, Any]:
     if schema_name:
         normalized = schema_name.replace(".+", ".").strip()
         normalized = normalized.removeprefix("museoncli ").strip()
         cli_entry = cli_command(normalized)
         if cli_entry is not None:
             return cli_entry
-        domain_specs = specs_by_domain().get(normalized)
+        domain_specs = specs_by_domain(include_staff=include_staff).get(normalized)
         if domain_specs is not None:
             return _domain_schema_payload(normalized, domain_specs)
-        return _spec_schema_payload(get_command_spec(schema_name))
+        return _spec_schema_payload(get_command_spec(schema_name, include_staff=include_staff))
     commands = {}
-    for domain, specs in specs_by_domain().items():
+    for domain, specs in specs_by_domain(include_staff=include_staff).items():
         visible = [spec for spec in specs if spec.discoverable]
         if visible:
             commands[domain] = [_spec_summary_payload(spec) for spec in visible]
     return {
-        "domains": fixed_domain_values(),
+        "domains": fixed_domain_values(include_staff=include_staff),
         "commands": commands,
         # Commands about the CLI installation itself (no domain, no login).
         "cli": [cli_command_summary(entry) for entry in CLI_COMMANDS],
@@ -345,6 +380,7 @@ __all__ = [
     "command_executors",
     "ROUTINES_DOMAIN",
     "AdapterType",
+    "Audience",
     "CommandSpec",
     "Domain",
     "ExecutionMode",

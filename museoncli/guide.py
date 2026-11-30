@@ -321,12 +321,82 @@ def uncovered_commands() -> list[str]:
 # -- what `museoncli guide` prints ----------------------------------------------
 
 
+def _is_visible_command(command: str, *, include_staff: bool) -> bool:
+    if include_staff or command in BUILTINS:
+        return True
+    spec = _specs_by_key().get(command)
+    return spec is not None and not spec.is_staff_only
+
+
+def _visible_steps(task: dict[str, Any], *, include_staff: bool) -> list[tuple[str, str]]:
+    return [
+        (command, note)
+        for command, note in _steps(task)
+        if _is_visible_command(command, include_staff=include_staff)
+    ]
+
+
+def _visible_chapters(*, include_staff: bool) -> list[dict[str, Any]]:
+    if include_staff:
+        return chapters()
+    visible: list[dict[str, Any]] = []
+    for chapter in chapters():
+        kept_tasks = [
+            task for task in chapter.get("tasks") or [] if _visible_steps(task, include_staff=False)
+        ]
+        if kept_tasks:
+            visible.append({**chapter, "tasks": kept_tasks})
+    return visible
+
+
+def _visible_tasks(*, include_staff: bool) -> list[tuple[dict[str, Any], dict[str, Any]]]:
+    return [
+        (chapter, task)
+        for chapter in _visible_chapters(include_staff=include_staff)
+        for task in chapter.get("tasks") or []
+    ]
+
+
+def _visible_unlisted(*, include_staff: bool) -> list[dict[str, Any]]:
+    if include_staff:
+        return unlisted()
+    visible_keys = [spec.schema_name for spec in discoverable_command_specs(include_staff=False)]
+    return [
+        entry
+        for entry in unlisted()
+        if any(fnmatch.fnmatchcase(key, str(entry.get("match", ""))) for key in visible_keys)
+    ]
+
+
+def _visible_topic_rows(topic: dict[str, Any], *, include_staff: bool) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    for row in topic.get("rows") or []:
+        if not _is_visible_command(str(row.get("use", "")), include_staff=include_staff):
+            continue
+        not_list = [
+            key
+            for key in row.get("not") or []
+            if _is_visible_command(str(key), include_staff=include_staff)
+        ]
+        rows.append(
+            {
+                "need": row["need"],
+                "use": row["use"],
+                **({"not": not_list} if not_list else {}),
+                **({"why": row["why"]} if row.get("why") else {}),
+            }
+        )
+    return rows
+
+
 def _task_line(task: dict[str, Any]) -> dict[str, str]:
     return {"id": task["id"], "title": task["title"]}
 
 
-def overview() -> dict[str, Any]:
+def overview(*, include_staff: bool = True) -> dict[str, Any]:
     index = load_index()
+    visible_chapters = _visible_chapters(include_staff=include_staff)
+    visible_unlisted = _visible_unlisted(include_staff=include_staff)
     return {
         "intro": index["intro"].strip(),
         "next": [
@@ -341,22 +411,31 @@ def overview() -> dict[str, Any]:
                 "title": chapter["title"],
                 "tasks": [_task_line(task) for task in chapter.get("tasks") or []],
             }
-            for chapter in chapters()
+            for chapter in visible_chapters
         ],
-        "unlisted": [{"match": entry["match"], "reason": entry["reason"]} for entry in unlisted()],
+        "unlisted": [
+            {"match": entry["match"], "reason": entry["reason"]} for entry in visible_unlisted
+        ],
     }
 
 
-def _see(refs: list[str]) -> list[dict[str, str]]:
+def _see(refs: list[str], *, include_staff: bool = True) -> list[dict[str, str]]:
+    visible_chapters = _visible_chapters(include_staff=include_staff)
     titles = {topic["id"]: topic["title"] for topic in topics()}
-    titles.update({chapter["id"]: chapter["title"] for chapter in chapters()})
-    titles.update({task["id"]: task["title"] for _chapter, task in tasks()})
+    titles.update({chapter["id"]: chapter["title"] for chapter in visible_chapters})
+    titles.update(
+        {task["id"]: task["title"] for chapter in visible_chapters for task in chapter["tasks"]}
+    )
     return [{"id": ref, "title": titles[ref]} for ref in refs if ref in titles]
 
 
-def task_detail(task: dict[str, Any], chapter: dict[str, Any]) -> dict[str, Any]:
+def task_detail(
+    task: dict[str, Any], chapter: dict[str, Any], *, include_staff: bool = True
+) -> dict[str, Any]:
     steps = []
-    for number, (command, note) in enumerate(_steps(task), start=1):
+    for number, (command, note) in enumerate(
+        _visible_steps(task, include_staff=include_staff), start=1
+    ):
         card = command_card(command)
         steps.append({"step": number, **card, **({"note": note} if note else {})})
     return {
@@ -367,11 +446,11 @@ def task_detail(task: dict[str, Any], chapter: dict[str, Any]) -> dict[str, Any]
         "when": list(task.get("when") or []),
         **({"before": task["before"].strip()} if task.get("before") else {}),
         "steps": steps,
-        "see": _see(list(task.get("see") or [])),
+        "see": _see(list(task.get("see") or []), include_staff=include_staff),
     }
 
 
-def chapter_detail(chapter: dict[str, Any]) -> dict[str, Any]:
+def chapter_detail(chapter: dict[str, Any], *, include_staff: bool = True) -> dict[str, Any]:
     return {
         "kind": "chapter",
         "id": chapter["id"],
@@ -381,50 +460,44 @@ def chapter_detail(chapter: dict[str, Any]) -> dict[str, Any]:
             {**_task_line(task), "when": list(task.get("when") or [])}
             for task in chapter.get("tasks") or []
         ],
-        "see": _see(list(chapter.get("see") or [])),
+        "see": _see(list(chapter.get("see") or []), include_staff=include_staff),
     }
 
 
-def topic_detail(topic: dict[str, Any]) -> dict[str, Any]:
+def topic_detail(topic: dict[str, Any], *, include_staff: bool = True) -> dict[str, Any]:
     result: dict[str, Any] = {"kind": "topic", "id": topic["id"], "title": topic["title"]}
     if topic.get("body"):
         result["body"] = topic["body"].strip()
     if topic.get("rows"):
-        result["rows"] = [
-            {
-                "need": row["need"],
-                "use": row["use"],
-                **({"not": list(row["not"])} if row.get("not") else {}),
-                **({"why": row["why"]} if row.get("why") else {}),
-            }
-            for row in topic["rows"]
-        ]
+        result["rows"] = _visible_topic_rows(topic, include_staff=include_staff)
     if topic.get("aliases"):
-        result["renamed"] = renamed_commands()
+        result["renamed"] = renamed_commands(include_staff=include_staff)
     return result
 
 
-def renamed_commands() -> list[dict[str, str]]:
+def renamed_commands(*, include_staff: bool = True) -> list[dict[str, str]]:
     """Old command paths that still answer, and the name to use instead."""
     return [
         {"old": spec.legacy_cli_path(legacy), "use": spec.cli_path}
-        for spec in discoverable_command_specs()
+        for spec in discoverable_command_specs(include_staff=include_staff)
         for legacy in spec.legacy_shortcuts
     ]
 
 
-def lookup(identifier: str) -> dict[str, Any]:
+def lookup(identifier: str, *, include_staff: bool = True) -> dict[str, Any]:
     wanted = identifier.strip()
-    for chapter, task in tasks():
+    visible_chapters = _visible_chapters(include_staff=include_staff)
+    visible_tasks = _visible_tasks(include_staff=include_staff)
+    for chapter, task in visible_tasks:
         if task["id"] == wanted:
-            return task_detail(task, chapter)
-    for chapter in chapters():
+            return task_detail(task, chapter, include_staff=include_staff)
+    for chapter in visible_chapters:
         if chapter["id"] == wanted:
-            return chapter_detail(chapter)
+            return chapter_detail(chapter, include_staff=include_staff)
     for topic in topics():
         if topic["id"] == wanted:
-            return topic_detail(topic)
-    ids = [task["id"] for _c, task in tasks()] + [c["id"] for c in chapters()]
+            return topic_detail(topic, include_staff=include_staff)
+    ids = [task["id"] for _c, task in visible_tasks] + [c["id"] for c in visible_chapters]
     ids += [t["id"] for t in topics()]
     close = difflib.get_close_matches(wanted, ids, n=3, cutoff=0.5)
     hint = f" Did you mean {', '.join(close)}?" if close else ""
@@ -470,15 +543,21 @@ def _score(terms: list[str], weighted: list[tuple[int, str]]) -> int:
     return score + (10 if matched == len(terms) else 0) * matched
 
 
-def search(words: list[str], *, task_limit: int = 8, command_limit: int = 10) -> dict[str, Any]:
+def search(
+    words: list[str],
+    *,
+    task_limit: int = 8,
+    command_limit: int = 10,
+    include_staff: bool = True,
+) -> dict[str, Any]:
     terms = _terms(words)
     if not terms:
         raise ValueError("guide --search needs at least one word")
     phrase = " ".join(terms)
     ranked_tasks = []
-    for chapter, task in tasks():
+    for chapter, task in _visible_tasks(include_staff=include_staff):
         when = " | ".join(task.get("when") or []).lower()
-        steps = _steps(task)
+        steps = _visible_steps(task, include_staff=include_staff)
         commands = " ".join(command for command, _ in steps).lower()
         notes = " ".join(note for _, note in steps).lower()
         weighted = [(6, when), (5, task["title"].lower()), (3, commands), (2, notes)]
@@ -488,10 +567,12 @@ def search(words: list[str], *, task_limit: int = 8, command_limit: int = 10) ->
     ranked_tasks.sort(key=lambda item: -item[0])
     # The commands of the best-matching tasks are what the guide would send you to.
     favoured = {
-        command for _score_value, _chapter, task in ranked_tasks[:3] for command, _ in _steps(task)
+        command
+        for _score_value, _chapter, task in ranked_tasks[:3]
+        for command, _ in _visible_steps(task, include_staff=include_staff)
     }
     ranked_commands = []
-    for spec in discoverable_command_specs():
+    for spec in discoverable_command_specs(include_staff=include_staff):
         legacy = " ".join(
             [
                 *(spec.legacy_cli_path(name) for name in spec.legacy_shortcuts),
@@ -512,14 +593,16 @@ def search(words: list[str], *, task_limit: int = 8, command_limit: int = 10) ->
         if score:
             ranked_commands.append((score + (8 if spec.schema_name in favoured else 0), spec))
     ranked_commands.sort(key=lambda item: -item[0])
-    task_ids_for = _tasks_by_command()
+    task_ids_for = _tasks_by_command(include_staff=include_staff)
     return {
         "query": phrase,
         "tasks": [
             {
                 **_task_line(task),
                 "chapter": chapter["id"],
-                "commands": [command for command, _ in _steps(task)],
+                "commands": [
+                    command for command, _ in _visible_steps(task, include_staff=include_staff)
+                ],
             }
             for _score_value, chapter, task in ranked_tasks[:task_limit]
         ],
@@ -546,30 +629,36 @@ def search(words: list[str], *, task_limit: int = 8, command_limit: int = 10) ->
     }
 
 
-def search_commands(words: list[str], *, limit: int = 20) -> list[dict[str, Any]]:
+def search_commands(
+    words: list[str], *, limit: int = 20, include_staff: bool = True
+) -> list[dict[str, Any]]:
     """`schema --search`: the best-matching commands, compact."""
-    found = search(words, task_limit=0, command_limit=limit)["commands"]
+    found = search(words, task_limit=0, command_limit=limit, include_staff=include_staff)[
+        "commands"
+    ]
     specs = _specs_by_key()
     return [compact_entry(specs[item["name"]]) for item in found]
 
 
-@lru_cache(maxsize=1)
-def _tasks_by_command() -> dict[str, list[str]]:
+@lru_cache(maxsize=2)
+def _tasks_by_command(*, include_staff: bool = True) -> dict[str, list[str]]:
     result: dict[str, list[str]] = {}
-    for _chapter, task in tasks():
-        for command, _ in _steps(task):
+    for _chapter, task in _visible_tasks(include_staff=include_staff):
+        for command, _ in _visible_steps(task, include_staff=include_staff):
             result.setdefault(command, [])
             if task["id"] not in result[command]:
                 result[command].append(task["id"])
     return result
 
 
-def guide_payload(task_id: str | None, search_words: list[str] | None) -> dict[str, Any]:
+def guide_payload(
+    task_id: str | None, search_words: list[str] | None, *, include_staff: bool = True
+) -> dict[str, Any]:
     if search_words:
-        return search(search_words)
+        return search(search_words, include_staff=include_staff)
     if task_id:
-        return lookup(task_id)
-    return overview()
+        return lookup(task_id, include_staff=include_staff)
+    return overview(include_staff=include_staff)
 
 
 # -- Markdown renderings (scripts/gen_task_index.py writes them) ------------------
@@ -579,13 +668,13 @@ def _md_escape(text: str) -> str:
     return text.replace("|", "\\|").replace("\n", " ")
 
 
-def _topic_markdown(topic: dict[str, Any], level: str) -> list[str]:
+def _topic_markdown(topic: dict[str, Any], level: str, *, include_staff: bool = False) -> list[str]:
     lines = [f"{level} {topic['title']}", ""]
     if topic.get("body"):
         lines += [topic["body"].strip(), ""]
     if topic.get("rows"):
         lines += ["| Need | Use | Not | Why |", "|---|---|---|---|"]
-        for row in topic["rows"]:
+        for row in _visible_topic_rows(topic, include_staff=include_staff):
             not_ = ", ".join(f"`{_cli(key)}`" for key in row.get("not") or []) or "—"
             lines.append(
                 f"| {_md_escape(row['need'])} | `{_cli(row['use'])}` | {not_} "
@@ -594,7 +683,7 @@ def _topic_markdown(topic: dict[str, Any], level: str) -> list[str]:
         lines.append("")
     if topic.get("aliases"):
         lines += ["| Old name (still answers, deprecated) | Use |", "|---|---|"]
-        for row in renamed_commands():
+        for row in renamed_commands(include_staff=include_staff):
             # Without the `museoncli` prefix: docs name only commands that exist.
             old = row["old"].removeprefix("museoncli ")
             lines.append(f"| `{old}` | `{row['use']}` |")
@@ -614,11 +703,13 @@ GENERATED_NOTE = (
 )
 
 
-def render_skill_reference() -> str:
-    """The Agent Skill's reference: every task as one line of commands, plus the topics."""
+def render_skill_reference(*, include_staff: bool = False) -> str:
+    """The Agent Skill's reference: every visible task as one line of commands, plus the topics."""
     from museoncli import __version__
 
     index = load_index()
+    visible_chapters = _visible_chapters(include_staff=include_staff)
+    visible_unlisted = _visible_unlisted(include_staff=include_staff)
     lines = [
         GENERATED_NOTE,
         "",
@@ -630,10 +721,13 @@ def render_skill_reference() -> str:
         "risk and gotcha; `museoncli guide --search <words>` finds a task from the user's words.",
         "",
     ]
-    for chapter in chapters():
+    for chapter in visible_chapters:
         lines += [f"## {chapter['title']}", "", chapter["summary"].strip(), ""]
         for task in chapter.get("tasks") or []:
-            chain = " → ".join(f"`{_cli(command)}`" for command, _ in _steps(task))
+            chain = " → ".join(
+                f"`{_cli(command)}`"
+                for command, _ in _visible_steps(task, include_staff=include_staff)
+            )
             lines.append(f"- **{task['title']}** (`{task['id']}`): {chain}")
         lines.append("")
     lines += ["## Topics", ""]
@@ -648,9 +742,9 @@ def render_skill_reference() -> str:
                 "",
             ]
             continue
-        lines += _topic_markdown(topic, "###")
+        lines += _topic_markdown(topic, "###", include_staff=include_staff)
     lines += ["## Not in this index", ""]
-    for entry in unlisted():
+    for entry in visible_unlisted:
         lines.append(f"- `{entry['match']}`: {entry['reason']}")
     lines.append("")
     return "\n".join(lines)
@@ -661,11 +755,13 @@ def _anchor(text: str) -> str:
     return re.sub(r"-+", "-", slug)
 
 
-def render_guide_markdown() -> str:
-    """docs/guide.md: the whole index, each step with its usage line and gotcha."""
+def render_guide_markdown(*, include_staff: bool = False) -> str:
+    """docs/guide.md: every visible task, each step with its usage line and gotcha."""
     from museoncli import __version__
 
     index = load_index()
+    visible_chapters = _visible_chapters(include_staff=include_staff)
+    visible_unlisted = _visible_unlisted(include_staff=include_staff)
     lines = [
         GENERATED_NOTE,
         "",
@@ -680,43 +776,52 @@ def render_guide_markdown() -> str:
         "## Contents",
         "",
     ]
-    for chapter in chapters():
+    for chapter in visible_chapters:
         lines.append(f"- [{chapter['title']}](#{_anchor(chapter['title'])})")
     lines += ["- [Topics](#topics)", "- [Not in this guide](#not-in-this-guide)", ""]
-    for chapter in chapters():
+    for chapter in visible_chapters:
         lines += [f"## {chapter['title']}", "", chapter["summary"].strip(), ""]
-        if chapter.get("see"):
-            lines += ["See: " + ", ".join(f"`{ref}`" for ref in chapter["see"]), ""]
+        see_chapter = [
+            ref["id"] for ref in _see(list(chapter.get("see") or []), include_staff=include_staff)
+        ]
+        if see_chapter:
+            lines += ["See: " + ", ".join(f"`{ref}`" for ref in see_chapter), ""]
         for task in chapter.get("tasks") or []:
             lines += [f"### {task['title']}", ""]
             lines += [f"`museoncli guide {task['id']}` · when: {'; '.join(task['when'])}", ""]
             if task.get("before"):
                 lines += [task["before"].strip(), ""]
-            for number, (command, note) in enumerate(_steps(task), start=1):
+            for number, (command, note) in enumerate(
+                _visible_steps(task, include_staff=include_staff), start=1
+            ):
                 card = command_card(command)
                 risk = risk_label(card["risk"], card["needs_yes"])
                 text = f"{number}. `{card['usage']}` ({risk})"
                 if note:
                     text += f": {note}"
                 lines.append(text)
-            if task.get("see"):
-                lines += ["", "See: " + ", ".join(f"`{ref}`" for ref in task["see"])]
+            see_task = [
+                ref["id"] for ref in _see(list(task.get("see") or []), include_staff=include_staff)
+            ]
+            if see_task:
+                lines += ["", "See: " + ", ".join(f"`{ref}`" for ref in see_task)]
             lines.append("")
     lines += ["## Topics", ""]
     for topic in topics():
-        lines += _topic_markdown(topic, "###")
+        lines += _topic_markdown(topic, "###", include_staff=include_staff)
     lines += ["## Not in this guide", ""]
-    for entry in unlisted():
+    for entry in visible_unlisted:
         lines.append(f"- `{entry['match']}`: {entry['reason']}")
     lines.append("")
     return "\n".join(lines)
 
 
-def render_llms_txt() -> str:
+def render_llms_txt(*, include_staff: bool = False) -> str:
     """docs/llms.txt: the short index the llms.txt convention asks for."""
     from museoncli import __version__
 
     index = load_index()
+    visible_chapters = _visible_chapters(include_staff=include_staff)
     lines = [
         "# Museon CLI",
         "",
@@ -736,7 +841,7 @@ def render_llms_txt() -> str:
         "## Tasks",
         "",
     ]
-    for chapter in chapters():
+    for chapter in visible_chapters:
         ids = ", ".join(f"`{task['id']}`" for task in chapter.get("tasks") or [])
         lines.append(
             f"- [{chapter['title']}]({GUIDE_URL}#{_anchor(chapter['title'])}): "
@@ -754,14 +859,14 @@ def render_llms_txt() -> str:
     return "\n".join(lines)
 
 
-def compact_schema(name: str | None) -> dict[str, Any]:
+def compact_schema(name: str | None, *, include_staff: bool = True) -> dict[str, Any]:
     """`schema --compact`: the catalog, a domain or one command without schemas."""
     from museoncli.cli_commands import CLI_COMMANDS, cli_command, cli_command_summary
     from museoncli.domains import get_command_spec, specs_by_domain
 
     grouped = {
         domain: [compact_entry(spec) for spec in specs if spec.discoverable]
-        for domain, specs in specs_by_domain().items()
+        for domain, specs in specs_by_domain(include_staff=include_staff).items()
     }
     if not name:
         return {
@@ -774,4 +879,4 @@ def compact_schema(name: str | None) -> dict[str, Any]:
         return cli_command_summary(entry)
     if normalized in grouped:
         return {"domain": normalized, "commands": grouped[normalized]}
-    return compact_entry(get_command_spec(name))
+    return compact_entry(get_command_spec(name, include_staff=include_staff))

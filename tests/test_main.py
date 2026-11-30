@@ -414,9 +414,7 @@ def test_whoami_lists_organizations_and_not_the_servers_workspace_list(
 
     monkeypatch.setattr(main_module, "load_config", lambda: cfg)
     monkeypatch.setattr(main_module, "api_data", fake_api_data)
-    monkeypatch.setattr(
-        main_module, "save_config", lambda value: saved.append(value.organization)
-    )
+    monkeypatch.setattr(main_module, "save_config", lambda value: saved.append(value.organization))
 
     result = asyncio.run(main_module.dispatch(parse(["whoami"])))
 
@@ -1011,7 +1009,9 @@ def test_campaign_content_list_parser() -> None:
 
 def test_campaign_link_status_only_takes_the_approved_scope() -> None:
     with pytest.raises(SystemExit):
-        parse(["campaign", "creator", "+list", "--campaign-id", "campaign-1", "--link-status", "all"])
+        parse(
+            ["campaign", "creator", "+list", "--campaign-id", "campaign-1", "--link-status", "all"]
+        )
 
 
 _DIMENSIONS_CAMPAIGN_ID = "c6000000-0000-4000-8000-000000000001"
@@ -1124,7 +1124,14 @@ def test_dispatch_campaign_breakdown_reads_one_dimension(
     # The flag is kebab-case; the API names the dimension as +list-dimensions does.
     calls.clear()
     args = parse(
-        ["campaign", "+get-breakdown", "--campaign-id", _DIMENSIONS_CAMPAIGN_ID, "--by", "creator-tag"]
+        [
+            "campaign",
+            "+get-breakdown",
+            "--campaign-id",
+            _DIMENSIONS_CAMPAIGN_ID,
+            "--by",
+            "creator-tag",
+        ]
     )
     asyncio.run(main_module.dispatch(args))
     assert calls[0]["params"] == {"by": "creator_tag"}
@@ -1132,7 +1139,14 @@ def test_dispatch_campaign_breakdown_reads_one_dimension(
     # A Tracking Campaign also breaks down by source video (the server's `source_video`).
     calls.clear()
     args = parse(
-        ["campaign", "+get-breakdown", "--campaign-id", _DIMENSIONS_CAMPAIGN_ID, "--by", "source-video"]
+        [
+            "campaign",
+            "+get-breakdown",
+            "--campaign-id",
+            _DIMENSIONS_CAMPAIGN_ID,
+            "--by",
+            "source-video",
+        ]
     )
     asyncio.run(main_module.dispatch(args))
     assert calls[0]["path"] == f"/agent-cli/campaign-monitors/{_DIMENSIONS_CAMPAIGN_ID}/breakdown"
@@ -1209,9 +1223,10 @@ def test_campaign_schema_exposes_tracking_commands() -> None:
         "current_period_start",
         "current_period_end",
     ]
-    assert "performance snapshot cutoff" in period_performance["input_schema"]["properties"][
-        "current_period_end"
-    ]["description"]
+    assert (
+        "performance snapshot cutoff"
+        in period_performance["input_schema"]["properties"]["current_period_end"]["description"]
+    )
     assert "Period Performance snapshot" in period_performance["summary"]
 
 
@@ -1347,7 +1362,16 @@ def test_legacy_public_commands_are_removed(argv: list[str]) -> None:
         parse(argv)
 
 
-def test_schema_lists_fixed_domains_and_research_commands() -> None:
+def test_schema_lists_fixed_domains_and_research_commands(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    staff_cfg = Config(
+        auth=AuthState(
+            api_key="test-key",
+            user={"id": "staff-1", "email": "staff@museon.ai", "is_staff": True},
+        )
+    )
+    monkeypatch.setattr(main_module, "load_config", lambda: staff_cfg)
     result = asyncio.run(main_module.dispatch(argparse.Namespace(command="schema", name=None)))
 
     assert result["data"]["domains"] == [
@@ -2927,9 +2951,7 @@ def test_schema_catalog_summaries_include_frontend_url_templates() -> None:
     catalog = main_module.schema_payload()
 
     campaign_get = next(
-        item
-        for item in catalog["commands"]["campaign"]
-        if item["name"] == "campaign.get"
+        item for item in catalog["commands"]["campaign"] if item["name"] == "campaign.get"
     )
 
     assert any(
@@ -3127,5 +3149,3 @@ def test_requests_address_the_selected_or_named_organization(
         assert result["organization"] == {"id": selected, "name": "Selected"}
     else:
         assert result["organization"] is None
-
-
