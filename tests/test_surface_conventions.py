@@ -56,6 +56,9 @@ STAFF_COMMANDS = {
     "social-account.registration-reason-update",
     "social-account.handover-preview",
     "social-account.handover-commit",
+    "social-account.folder-list",
+    "social-account.folder-create",
+    "social-account.folder-assign",
 }
 # positional mode selectors (never IDs)
 ALLOWED_POSITIONALS = {"routines.record": ["kind"]}

@@ -51,6 +51,7 @@ def test_help_hides_all_staff_domains_resources_and_actions_when_non_staff() -> 
         "registration-batch",
         "registration-reason",
         "handover",
+        "folder",
     ):
         assert hidden_resource not in social_help
     assert "warmup" in social_help
@@ -73,6 +74,7 @@ def test_help_shows_staff_commands_when_staff() -> None:
     social_parser = staff_parser._subparsers._group_actions[0].choices["social-account"]
     social_help = social_parser.format_help()
     assert "handover" in social_help
+    assert "folder" in social_help
     assert "registration" in social_help
     assert "credentials" in social_help
 
@@ -186,6 +188,7 @@ def test_public_generated_docs_and_skill_omit_all_staff_commands() -> None:
     for forbidden in (
         "staff-ops",
         "social-account handover",
+        "social-account folder",
         "social-account registration",
         "social-account credentials",
         "html-documents",

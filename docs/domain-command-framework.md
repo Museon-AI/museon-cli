@@ -59,7 +59,7 @@ The tables below are generated — edit code, then run
 
 <!-- BEGIN GENERATED COMMANDS (scripts/gen_command_docs.py) -->
 
-541 commands across 18 domains (source of truth: `museoncli schema`).
+544 commands across 18 domains (source of truth: `museoncli schema`).
 
 ### research
 
@@ -173,6 +173,9 @@ The tables below are generated — edit code, then run
 | `social-account ready +release` | write | yes | — | direct | Release a claimed failover lease back to ready, or quarantine the backup account when --failure-reason is passed. |
 | `social-account handover +preview` | read | — | — | direct | Staff only: preview transferring one or more social accounts to a target organization (by --to-org name/UUID and --account <platform>:<handle> or --account-id), returning blockers, live enrollments, stop impact, and a preview token. |
 | `social-account handover +commit` | write | yes | `--yes` | direct | Staff only: commit transferring social accounts to a target organization (by --to-org name/UUID and --account <platform>:<handle> or --account-id) using a fresh preview token, releasing prior failover leases and carrying over warmup readiness. |
+| `social-account folder +list` | read | — | — | direct | Staff only: list live ownership/occupancy directory counts alongside editable classification folders. |
+| `social-account folder +create` | write | yes | — | direct | Staff only: create a classification folder node (business-type, project, or group). |
+| `social-account folder +assign` | write | yes | — | direct | Staff only: file social accounts into a classification folder (or clear their folder) by --account <platform>:<handle> or --account-id without affecting occupancy or tasks. |
 | `social-account +sync` | write | yes | — | direct | Sync one Late profile's accounts from the platform: refresh each account's name, avatar and status and relink it to its creator account. Repeating it is safe. Needs owner, admin or operator. |
 | `social-account +sync-all` | write | yes | — | direct | Sync every bound profile in the caller's own landing workspace of the selected organization (not every workspace in it). Repeating it is safe. Needs owner, admin or operator. |
 | `social-account +unbind` | destructive | yes | `--yes` | direct | Unbind (disconnect) one social account: its platform authorization is revoked and the binding removed; it cannot be undone from the CLI. --account-id is the bound-account row's id, not a pool account ID. --dry-run only validates the id and echoes it: it reads nothing from the server, so confirm which account that id is (social-account +list) before asking the user to approve; then run with --yes. The account has to be connected again (social-account +create-connect-link) to publish. Needs owner, admin or operator. |
