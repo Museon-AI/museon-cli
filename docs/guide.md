@@ -569,6 +569,26 @@ See: `safe-writes`, `organizations`
 11. `museoncli social-account registration-reason +create --name <name>` (write)
 12. `museoncli social-account registration-reason +update --name <name>` (write): --archived retires a reason; history keeps it.
 
+### Warm up cloud-phone accounts, check health, and claim ready backups
+
+`museoncli guide cloud-phone-warmup-readiness` · when: warmup; health check; ready account; failover; backup account; 养号; 健康检查; 健康度; 备号; 换号; ready
+
+1. `museoncli social-account warmup-policy +get` (read): Read the organization's readiness thresholds and tag rules.
+2. `museoncli social-account warmup-policy +set --platform instagram` (write): Configure per-organization platform/niche warmup thresholds and health TTL.
+3. `museoncli social-account warmup +plan-queue` (read): Pull today's device-grouped warmup queue for the organization.
+4. `museoncli social-account warmup +record --id <warmup-id> --platform instagram --idempotency-key <stable-key> --status completed` (write): Record one warmup run and recompute readiness.
+5. `museoncli social-account warmup +bulk-record --args-file input.json` (write): Record up to 200 warmup runs from --file (.jsonl/.json).
+6. `museoncli social-account warmup +history` (read)
+7. `museoncli social-account warmup +summary` (read): Overview of warming/ready/reserved/quarantined counts.
+8. `museoncli social-account health +list` (read): Filter accounts by health_status, readiness_status, or niche tag.
+9. `museoncli social-account health +get --id <health-id>` (read): Inspect one account's readiness projection, recent checks, and runs.
+10. `museoncli social-account health +check --id <health-id>` (write): Run a passive recompute or record a live device-probe health check.
+11. `museoncli social-account health +report-failure --id <health-id> --reason logged-out` (write): Isolate a broken publishing account and open its issue.
+12. `museoncli social-account ready +list --platform instagram` (read): Preview ranked ready backup accounts and pool diagnostics.
+13. `museoncli social-account ready +claim --platform instagram --idempotency-key <stable-key>` (write): Atomically reserve one ready backup account under a timed lease.
+14. `museoncli social-account ready +confirm --lease-token <lease-token>` (write): Confirm failover takeover (moves backup to in-use).
+15. `museoncli social-account ready +release --lease-token <lease-token>` (write): Release a lease back to ready, or quarantine with --failure-reason.
+
 ### Read the phone fleet and fix phones' IPs
 
 `museoncli guide cloud-phone-fleet` · when: fleet; phones; phone health; ip health; attention; set proxy; 手机列表; 设备; 换ip; 代理

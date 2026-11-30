@@ -15788,6 +15788,876 @@
             ],
             "resource_policy": "server_evaluated_organization_and_resource_access"
           },
+          "capability_key": "social-account.warmup-plan-queue",
+          "cli": "museoncli social-account warmup +plan-queue",
+          "domain": "social-account",
+          "execution": "direct",
+          "frontend_url_templates": [
+            {
+              "applies_when": {},
+              "description": "Open the social accounts page.",
+              "label": "Social accounts",
+              "path_template": "/social-accounts",
+              "required_fields": [],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts"
+            },
+            {
+              "applies_when": {},
+              "description": "Open one pool account performance page.",
+              "label": "Pool account performance",
+              "path_template": "/social-accounts/pool-accounts/{account_id}/performance",
+              "required_fields": [
+                "account_id"
+              ],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts/pool-accounts/{account_id}/performance"
+            },
+            {
+              "applies_when": {},
+              "description": "Open the account publish calendar.",
+              "label": "Account publish calendar",
+              "path_template": "/social-accounts/calendar",
+              "required_fields": [],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts/calendar"
+            }
+          ],
+          "name": "social-account.warmup-plan-queue",
+          "requires_confirmation": false,
+          "resource": "warmup",
+          "risk_level": "read",
+          "shortcut": "+plan-queue",
+          "stability": "stable",
+          "summary": "Build today's organization-scoped cloud-phone warmup queue grouped by physical cloud phone, excluding accounts completed today or blocked by open issues.",
+          "supports_dry_run": false,
+          "transport": "agent_cli_api"
+        },
+        {
+          "authorization": {
+            "authentication_required": true,
+            "enforcement": "museon_server",
+            "organization_bound": true,
+            "required_roles": [
+              "organization_member"
+            ],
+            "required_scopes": [
+              "agent_cli.access"
+            ],
+            "resource_policy": "server_evaluated_organization_and_resource_access"
+          },
+          "capability_key": "social-account.warmup-record",
+          "cli": "museoncli social-account warmup +record",
+          "domain": "social-account",
+          "execution": "direct",
+          "frontend_url_templates": [
+            {
+              "applies_when": {},
+              "description": "Open the social accounts page.",
+              "label": "Social accounts",
+              "path_template": "/social-accounts",
+              "required_fields": [],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts"
+            },
+            {
+              "applies_when": {},
+              "description": "Open one pool account performance page.",
+              "label": "Pool account performance",
+              "path_template": "/social-accounts/pool-accounts/{account_id}/performance",
+              "required_fields": [
+                "account_id"
+              ],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts/pool-accounts/{account_id}/performance"
+            },
+            {
+              "applies_when": {},
+              "description": "Open the account publish calendar.",
+              "label": "Account publish calendar",
+              "path_template": "/social-accounts/calendar",
+              "required_fields": [],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts/calendar"
+            }
+          ],
+          "name": "social-account.warmup-record",
+          "requires_confirmation": false,
+          "resource": "warmup",
+          "risk_level": "write",
+          "shortcut": "+record",
+          "stability": "stable",
+          "summary": "Record one cloud-phone warmup execution for an account in the selected organization, syncing logged-out/safety issues and recomputing its readiness state.",
+          "supports_dry_run": true,
+          "transport": "agent_cli_api"
+        },
+        {
+          "authorization": {
+            "authentication_required": true,
+            "enforcement": "museon_server",
+            "organization_bound": true,
+            "required_roles": [
+              "organization_member"
+            ],
+            "required_scopes": [
+              "agent_cli.access"
+            ],
+            "resource_policy": "server_evaluated_organization_and_resource_access"
+          },
+          "capability_key": "social-account.warmup-bulk-record",
+          "cli": "museoncli social-account warmup +bulk-record",
+          "domain": "social-account",
+          "execution": "direct",
+          "frontend_url_templates": [
+            {
+              "applies_when": {},
+              "description": "Open the social accounts page.",
+              "label": "Social accounts",
+              "path_template": "/social-accounts",
+              "required_fields": [],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts"
+            },
+            {
+              "applies_when": {},
+              "description": "Open one pool account performance page.",
+              "label": "Pool account performance",
+              "path_template": "/social-accounts/pool-accounts/{account_id}/performance",
+              "required_fields": [
+                "account_id"
+              ],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts/pool-accounts/{account_id}/performance"
+            },
+            {
+              "applies_when": {},
+              "description": "Open the account publish calendar.",
+              "label": "Account publish calendar",
+              "path_template": "/social-accounts/calendar",
+              "required_fields": [],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts/calendar"
+            }
+          ],
+          "name": "social-account.warmup-bulk-record",
+          "requires_confirmation": false,
+          "resource": "warmup",
+          "risk_level": "write",
+          "shortcut": "+bulk-record",
+          "stability": "stable",
+          "summary": "Record up to 200 cloud-phone warmup runs in one idempotent batch from --file (.jsonl or .json) or --args-json, updating issues and readiness projections.",
+          "supports_dry_run": true,
+          "transport": "agent_cli_api"
+        },
+        {
+          "authorization": {
+            "authentication_required": true,
+            "enforcement": "museon_server",
+            "organization_bound": true,
+            "required_roles": [
+              "organization_member"
+            ],
+            "required_scopes": [
+              "agent_cli.access"
+            ],
+            "resource_policy": "server_evaluated_organization_and_resource_access"
+          },
+          "capability_key": "social-account.warmup-history",
+          "cli": "museoncli social-account warmup +history",
+          "domain": "social-account",
+          "execution": "direct",
+          "frontend_url_templates": [
+            {
+              "applies_when": {},
+              "description": "Open the social accounts page.",
+              "label": "Social accounts",
+              "path_template": "/social-accounts",
+              "required_fields": [],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts"
+            },
+            {
+              "applies_when": {},
+              "description": "Open one pool account performance page.",
+              "label": "Pool account performance",
+              "path_template": "/social-accounts/pool-accounts/{account_id}/performance",
+              "required_fields": [
+                "account_id"
+              ],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts/pool-accounts/{account_id}/performance"
+            },
+            {
+              "applies_when": {},
+              "description": "Open the account publish calendar.",
+              "label": "Account publish calendar",
+              "path_template": "/social-accounts/calendar",
+              "required_fields": [],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts/calendar"
+            }
+          ],
+          "name": "social-account.warmup-history",
+          "requires_confirmation": false,
+          "resource": "warmup",
+          "risk_level": "read",
+          "shortcut": "+history",
+          "stability": "stable",
+          "summary": "List recorded cloud-phone warmup runs in the selected organization.",
+          "supports_dry_run": false,
+          "transport": "agent_cli_api"
+        },
+        {
+          "authorization": {
+            "authentication_required": true,
+            "enforcement": "museon_server",
+            "organization_bound": true,
+            "required_roles": [
+              "organization_member"
+            ],
+            "required_scopes": [
+              "agent_cli.access"
+            ],
+            "resource_policy": "server_evaluated_organization_and_resource_access"
+          },
+          "capability_key": "social-account.warmup-summary",
+          "cli": "museoncli social-account warmup +summary",
+          "domain": "social-account",
+          "execution": "direct",
+          "frontend_url_templates": [
+            {
+              "applies_when": {},
+              "description": "Open the social accounts page.",
+              "label": "Social accounts",
+              "path_template": "/social-accounts",
+              "required_fields": [],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts"
+            },
+            {
+              "applies_when": {},
+              "description": "Open one pool account performance page.",
+              "label": "Pool account performance",
+              "path_template": "/social-accounts/pool-accounts/{account_id}/performance",
+              "required_fields": [
+                "account_id"
+              ],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts/pool-accounts/{account_id}/performance"
+            },
+            {
+              "applies_when": {},
+              "description": "Open the account publish calendar.",
+              "label": "Account publish calendar",
+              "path_template": "/social-accounts/calendar",
+              "required_fields": [],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts/calendar"
+            }
+          ],
+          "name": "social-account.warmup-summary",
+          "requires_confirmation": false,
+          "resource": "warmup",
+          "risk_level": "read",
+          "shortcut": "+summary",
+          "stability": "stable",
+          "summary": "Summarize readiness status, health status, and 7-day warmup run counts for the selected organization.",
+          "supports_dry_run": false,
+          "transport": "agent_cli_api"
+        },
+        {
+          "authorization": {
+            "authentication_required": true,
+            "enforcement": "museon_server",
+            "organization_bound": true,
+            "required_roles": [
+              "organization_member"
+            ],
+            "required_scopes": [
+              "agent_cli.access"
+            ],
+            "resource_policy": "server_evaluated_organization_and_resource_access"
+          },
+          "capability_key": "social-account.warmup-policy-get",
+          "cli": "museoncli social-account warmup-policy +get",
+          "domain": "social-account",
+          "execution": "direct",
+          "frontend_url_templates": [
+            {
+              "applies_when": {},
+              "description": "Open the social accounts page.",
+              "label": "Social accounts",
+              "path_template": "/social-accounts",
+              "required_fields": [],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts"
+            },
+            {
+              "applies_when": {},
+              "description": "Open one pool account performance page.",
+              "label": "Pool account performance",
+              "path_template": "/social-accounts/pool-accounts/{account_id}/performance",
+              "required_fields": [
+                "account_id"
+              ],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts/pool-accounts/{account_id}/performance"
+            },
+            {
+              "applies_when": {},
+              "description": "Open the account publish calendar.",
+              "label": "Account publish calendar",
+              "path_template": "/social-accounts/calendar",
+              "required_fields": [],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts/calendar"
+            }
+          ],
+          "name": "social-account.warmup-policy-get",
+          "requires_confirmation": false,
+          "resource": "warmup-policy",
+          "risk_level": "read",
+          "shortcut": "+get",
+          "stability": "stable",
+          "summary": "Read the selected organization's warmup and readiness policy rules (and resolved effective policy).",
+          "supports_dry_run": false,
+          "transport": "agent_cli_api"
+        },
+        {
+          "authorization": {
+            "authentication_required": true,
+            "enforcement": "museon_server",
+            "organization_bound": true,
+            "required_roles": [
+              "organization_member"
+            ],
+            "required_scopes": [
+              "agent_cli.access"
+            ],
+            "resource_policy": "server_evaluated_organization_and_resource_access"
+          },
+          "capability_key": "social-account.warmup-policy-set",
+          "cli": "museoncli social-account warmup-policy +set",
+          "domain": "social-account",
+          "execution": "direct",
+          "frontend_url_templates": [
+            {
+              "applies_when": {},
+              "description": "Open the social accounts page.",
+              "label": "Social accounts",
+              "path_template": "/social-accounts",
+              "required_fields": [],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts"
+            },
+            {
+              "applies_when": {},
+              "description": "Open one pool account performance page.",
+              "label": "Pool account performance",
+              "path_template": "/social-accounts/pool-accounts/{account_id}/performance",
+              "required_fields": [
+                "account_id"
+              ],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts/pool-accounts/{account_id}/performance"
+            },
+            {
+              "applies_when": {},
+              "description": "Open the account publish calendar.",
+              "label": "Account publish calendar",
+              "path_template": "/social-accounts/calendar",
+              "required_fields": [],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts/calendar"
+            }
+          ],
+          "name": "social-account.warmup-policy-set",
+          "requires_confirmation": false,
+          "resource": "warmup-policy",
+          "risk_level": "write",
+          "shortcut": "+set",
+          "stability": "stable",
+          "summary": "Create or update a warmup and readiness policy for the selected organization (platform + optional niche tag).",
+          "supports_dry_run": true,
+          "transport": "agent_cli_api"
+        },
+        {
+          "authorization": {
+            "authentication_required": true,
+            "enforcement": "museon_server",
+            "organization_bound": true,
+            "required_roles": [
+              "organization_member"
+            ],
+            "required_scopes": [
+              "agent_cli.access"
+            ],
+            "resource_policy": "server_evaluated_organization_and_resource_access"
+          },
+          "capability_key": "social-account.health-list",
+          "cli": "museoncli social-account health +list",
+          "domain": "social-account",
+          "execution": "direct",
+          "frontend_url_templates": [
+            {
+              "applies_when": {},
+              "description": "Open the social accounts page.",
+              "label": "Social accounts",
+              "path_template": "/social-accounts",
+              "required_fields": [],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts"
+            },
+            {
+              "applies_when": {},
+              "description": "Open one pool account performance page.",
+              "label": "Pool account performance",
+              "path_template": "/social-accounts/pool-accounts/{account_id}/performance",
+              "required_fields": [
+                "account_id"
+              ],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts/pool-accounts/{account_id}/performance"
+            },
+            {
+              "applies_when": {},
+              "description": "Open the account publish calendar.",
+              "label": "Account publish calendar",
+              "path_template": "/social-accounts/calendar",
+              "required_fields": [],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts/calendar"
+            }
+          ],
+          "name": "social-account.health-list",
+          "requires_confirmation": false,
+          "resource": "health",
+          "risk_level": "read",
+          "shortcut": "+list",
+          "stability": "stable",
+          "summary": "List materialized account health and readiness projections in the selected organization.",
+          "supports_dry_run": false,
+          "transport": "agent_cli_api"
+        },
+        {
+          "authorization": {
+            "authentication_required": true,
+            "enforcement": "museon_server",
+            "organization_bound": true,
+            "required_roles": [
+              "organization_member"
+            ],
+            "required_scopes": [
+              "agent_cli.access"
+            ],
+            "resource_policy": "server_evaluated_organization_and_resource_access"
+          },
+          "capability_key": "social-account.health-get",
+          "cli": "museoncli social-account health +get",
+          "domain": "social-account",
+          "execution": "direct",
+          "frontend_url_templates": [
+            {
+              "applies_when": {},
+              "description": "Open the social accounts page.",
+              "label": "Social accounts",
+              "path_template": "/social-accounts",
+              "required_fields": [],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts"
+            },
+            {
+              "applies_when": {},
+              "description": "Open one pool account performance page.",
+              "label": "Pool account performance",
+              "path_template": "/social-accounts/pool-accounts/{account_id}/performance",
+              "required_fields": [
+                "account_id"
+              ],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts/pool-accounts/{account_id}/performance"
+            },
+            {
+              "applies_when": {},
+              "description": "Open the account publish calendar.",
+              "label": "Account publish calendar",
+              "path_template": "/social-accounts/calendar",
+              "required_fields": [],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts/calendar"
+            }
+          ],
+          "name": "social-account.health-get",
+          "requires_confirmation": false,
+          "resource": "health",
+          "risk_level": "read",
+          "shortcut": "+get",
+          "stability": "stable",
+          "summary": "Recompute and inspect one account's readiness projection, recent health checks, and recent warmup runs.",
+          "supports_dry_run": false,
+          "transport": "agent_cli_api"
+        },
+        {
+          "authorization": {
+            "authentication_required": true,
+            "enforcement": "museon_server",
+            "organization_bound": true,
+            "required_roles": [
+              "organization_member"
+            ],
+            "required_scopes": [
+              "agent_cli.access"
+            ],
+            "resource_policy": "server_evaluated_organization_and_resource_access"
+          },
+          "capability_key": "social-account.health-check",
+          "cli": "museoncli social-account health +check",
+          "domain": "social-account",
+          "execution": "direct",
+          "frontend_url_templates": [
+            {
+              "applies_when": {},
+              "description": "Open the social accounts page.",
+              "label": "Social accounts",
+              "path_template": "/social-accounts",
+              "required_fields": [],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts"
+            },
+            {
+              "applies_when": {},
+              "description": "Open one pool account performance page.",
+              "label": "Pool account performance",
+              "path_template": "/social-accounts/pool-accounts/{account_id}/performance",
+              "required_fields": [
+                "account_id"
+              ],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts/pool-accounts/{account_id}/performance"
+            },
+            {
+              "applies_when": {},
+              "description": "Open the account publish calendar.",
+              "label": "Account publish calendar",
+              "path_template": "/social-accounts/calendar",
+              "required_fields": [],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts/calendar"
+            }
+          ],
+          "name": "social-account.health-check",
+          "requires_confirmation": false,
+          "resource": "health",
+          "risk_level": "write",
+          "shortcut": "+check",
+          "stability": "stable",
+          "summary": "Run a passive DB health recompute or record a live device-probe health check for one account.",
+          "supports_dry_run": true,
+          "transport": "agent_cli_api"
+        },
+        {
+          "authorization": {
+            "authentication_required": true,
+            "enforcement": "museon_server",
+            "organization_bound": true,
+            "required_roles": [
+              "organization_member"
+            ],
+            "required_scopes": [
+              "agent_cli.access"
+            ],
+            "resource_policy": "server_evaluated_organization_and_resource_access"
+          },
+          "capability_key": "social-account.health-report-failure",
+          "cli": "museoncli social-account health +report-failure",
+          "domain": "social-account",
+          "execution": "direct",
+          "frontend_url_templates": [
+            {
+              "applies_when": {},
+              "description": "Open the social accounts page.",
+              "label": "Social accounts",
+              "path_template": "/social-accounts",
+              "required_fields": [],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts"
+            },
+            {
+              "applies_when": {},
+              "description": "Open one pool account performance page.",
+              "label": "Pool account performance",
+              "path_template": "/social-accounts/pool-accounts/{account_id}/performance",
+              "required_fields": [
+                "account_id"
+              ],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts/pool-accounts/{account_id}/performance"
+            },
+            {
+              "applies_when": {},
+              "description": "Open the account publish calendar.",
+              "label": "Account publish calendar",
+              "path_template": "/social-accounts/calendar",
+              "required_fields": [],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts/calendar"
+            }
+          ],
+          "name": "social-account.health-report-failure",
+          "requires_confirmation": false,
+          "resource": "health",
+          "risk_level": "write",
+          "shortcut": "+report-failure",
+          "stability": "stable",
+          "summary": "Report that a publishing account is unusable (logged out, verification wall, banned, etc.): opens the matching pool account issue and immediately quarantines or retires the account.",
+          "supports_dry_run": true,
+          "transport": "agent_cli_api"
+        },
+        {
+          "authorization": {
+            "authentication_required": true,
+            "enforcement": "museon_server",
+            "organization_bound": true,
+            "required_roles": [
+              "organization_member"
+            ],
+            "required_scopes": [
+              "agent_cli.access"
+            ],
+            "resource_policy": "server_evaluated_organization_and_resource_access"
+          },
+          "capability_key": "social-account.ready-list",
+          "cli": "museoncli social-account ready +list",
+          "domain": "social-account",
+          "execution": "direct",
+          "frontend_url_templates": [
+            {
+              "applies_when": {},
+              "description": "Open the social accounts page.",
+              "label": "Social accounts",
+              "path_template": "/social-accounts",
+              "required_fields": [],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts"
+            },
+            {
+              "applies_when": {},
+              "description": "Open one pool account performance page.",
+              "label": "Pool account performance",
+              "path_template": "/social-accounts/pool-accounts/{account_id}/performance",
+              "required_fields": [
+                "account_id"
+              ],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts/pool-accounts/{account_id}/performance"
+            },
+            {
+              "applies_when": {},
+              "description": "Open the account publish calendar.",
+              "label": "Account publish calendar",
+              "path_template": "/social-accounts/calendar",
+              "required_fields": [],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts/calendar"
+            }
+          ],
+          "name": "social-account.ready-list",
+          "requires_confirmation": false,
+          "resource": "ready",
+          "risk_level": "read",
+          "shortcut": "+list",
+          "stability": "stable",
+          "summary": "List ready backup accounts in the selected organization for a platform, ranked by niche match, health score, and probe freshness, with pool diagnostics.",
+          "supports_dry_run": false,
+          "transport": "agent_cli_api"
+        },
+        {
+          "authorization": {
+            "authentication_required": true,
+            "enforcement": "museon_server",
+            "organization_bound": true,
+            "required_roles": [
+              "organization_member"
+            ],
+            "required_scopes": [
+              "agent_cli.access"
+            ],
+            "resource_policy": "server_evaluated_organization_and_resource_access"
+          },
+          "capability_key": "social-account.ready-claim",
+          "cli": "museoncli social-account ready +claim",
+          "domain": "social-account",
+          "execution": "direct",
+          "frontend_url_templates": [
+            {
+              "applies_when": {},
+              "description": "Open the social accounts page.",
+              "label": "Social accounts",
+              "path_template": "/social-accounts",
+              "required_fields": [],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts"
+            },
+            {
+              "applies_when": {},
+              "description": "Open one pool account performance page.",
+              "label": "Pool account performance",
+              "path_template": "/social-accounts/pool-accounts/{account_id}/performance",
+              "required_fields": [
+                "account_id"
+              ],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts/pool-accounts/{account_id}/performance"
+            },
+            {
+              "applies_when": {},
+              "description": "Open the account publish calendar.",
+              "label": "Account publish calendar",
+              "path_template": "/social-accounts/calendar",
+              "required_fields": [],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts/calendar"
+            }
+          ],
+          "name": "social-account.ready-claim",
+          "requires_confirmation": false,
+          "resource": "ready",
+          "risk_level": "write",
+          "shortcut": "+claim",
+          "stability": "stable",
+          "summary": "Atomically claim one ready backup account in the selected organization under a timed lease (FOR UPDATE SKIP LOCKED + idempotency key) for cloud-phone publish failover.",
+          "supports_dry_run": true,
+          "transport": "agent_cli_api"
+        },
+        {
+          "authorization": {
+            "authentication_required": true,
+            "enforcement": "museon_server",
+            "organization_bound": true,
+            "required_roles": [
+              "organization_member"
+            ],
+            "required_scopes": [
+              "agent_cli.access"
+            ],
+            "resource_policy": "server_evaluated_organization_and_resource_access"
+          },
+          "capability_key": "social-account.ready-confirm",
+          "cli": "museoncli social-account ready +confirm",
+          "domain": "social-account",
+          "execution": "direct",
+          "frontend_url_templates": [
+            {
+              "applies_when": {},
+              "description": "Open the social accounts page.",
+              "label": "Social accounts",
+              "path_template": "/social-accounts",
+              "required_fields": [],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts"
+            },
+            {
+              "applies_when": {},
+              "description": "Open one pool account performance page.",
+              "label": "Pool account performance",
+              "path_template": "/social-accounts/pool-accounts/{account_id}/performance",
+              "required_fields": [
+                "account_id"
+              ],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts/pool-accounts/{account_id}/performance"
+            },
+            {
+              "applies_when": {},
+              "description": "Open the account publish calendar.",
+              "label": "Account publish calendar",
+              "path_template": "/social-accounts/calendar",
+              "required_fields": [],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts/calendar"
+            }
+          ],
+          "name": "social-account.ready-confirm",
+          "requires_confirmation": false,
+          "resource": "ready",
+          "risk_level": "write",
+          "shortcut": "+confirm",
+          "stability": "stable",
+          "summary": "Confirm a claimed failover lease after the backup account takes over publishing (moves to in-use).",
+          "supports_dry_run": true,
+          "transport": "agent_cli_api"
+        },
+        {
+          "authorization": {
+            "authentication_required": true,
+            "enforcement": "museon_server",
+            "organization_bound": true,
+            "required_roles": [
+              "organization_member"
+            ],
+            "required_scopes": [
+              "agent_cli.access"
+            ],
+            "resource_policy": "server_evaluated_organization_and_resource_access"
+          },
+          "capability_key": "social-account.ready-release",
+          "cli": "museoncli social-account ready +release",
+          "domain": "social-account",
+          "execution": "direct",
+          "frontend_url_templates": [
+            {
+              "applies_when": {},
+              "description": "Open the social accounts page.",
+              "label": "Social accounts",
+              "path_template": "/social-accounts",
+              "required_fields": [],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts"
+            },
+            {
+              "applies_when": {},
+              "description": "Open one pool account performance page.",
+              "label": "Pool account performance",
+              "path_template": "/social-accounts/pool-accounts/{account_id}/performance",
+              "required_fields": [
+                "account_id"
+              ],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts/pool-accounts/{account_id}/performance"
+            },
+            {
+              "applies_when": {},
+              "description": "Open the account publish calendar.",
+              "label": "Account publish calendar",
+              "path_template": "/social-accounts/calendar",
+              "required_fields": [],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts/calendar"
+            }
+          ],
+          "name": "social-account.ready-release",
+          "requires_confirmation": false,
+          "resource": "ready",
+          "risk_level": "write",
+          "shortcut": "+release",
+          "stability": "stable",
+          "summary": "Release a claimed failover lease back to ready, or quarantine the backup account when --failure-reason is passed.",
+          "supports_dry_run": true,
+          "transport": "agent_cli_api"
+        },
+        {
+          "authorization": {
+            "authentication_required": true,
+            "enforcement": "museon_server",
+            "organization_bound": true,
+            "required_roles": [
+              "organization_member"
+            ],
+            "required_scopes": [
+              "agent_cli.access"
+            ],
+            "resource_policy": "server_evaluated_organization_and_resource_access"
+          },
           "capability_key": "social-account.sync",
           "cli": "museoncli social-account +sync",
           "domain": "social-account",
@@ -75753,6 +76623,686 @@
       "supports_dry_run": false,
       "transport": "agent_cli_api"
     },
+    "social-account.health-check": {
+      "authorization": {
+        "authentication_required": true,
+        "enforcement": "museon_server",
+        "organization_bound": true,
+        "required_roles": [
+          "organization_member"
+        ],
+        "required_scopes": [
+          "agent_cli.access"
+        ],
+        "resource_policy": "server_evaluated_organization_and_resource_access"
+      },
+      "capability_key": "social-account.health-check",
+      "cli": "museoncli social-account health +check",
+      "domain": "social-account",
+      "examples": [
+        "museoncli social-account health +check --id 00000000-0000-4000-8000-000000000001 --depth device-probe --verdict healthy --identity-verified"
+      ],
+      "execution": "direct",
+      "frontend_url_templates": [
+        {
+          "applies_when": {},
+          "description": "Open the social accounts page.",
+          "label": "Social accounts",
+          "path_template": "/social-accounts",
+          "required_fields": [],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts"
+        },
+        {
+          "applies_when": {},
+          "description": "Open one pool account performance page.",
+          "label": "Pool account performance",
+          "path_template": "/social-accounts/pool-accounts/{account_id}/performance",
+          "required_fields": [
+            "account_id"
+          ],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts/pool-accounts/{account_id}/performance"
+        },
+        {
+          "applies_when": {},
+          "description": "Open the account publish calendar.",
+          "label": "Account publish calendar",
+          "path_template": "/social-accounts/calendar",
+          "required_fields": [],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts/calendar"
+        }
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "actual_handle": {
+            "description": "Handle observed during live probe.",
+            "type": "string"
+          },
+          "artifact_id": {
+            "description": "Optional Museon artifact UUID.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "blocking_reason": {
+            "description": "Blocking reasons found during probe (repeatable).",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "depth": {
+            "description": "Check depth: passive (DB facts) or device-probe (live ADB check).",
+            "enum": [
+              "passive",
+              "device-probe"
+            ],
+            "type": "string"
+          },
+          "dry_run": {
+            "description": "Validate the input locally without calling the server.",
+            "type": "boolean"
+          },
+          "evidence_uri": {
+            "description": "Redacted GCS/artifact evidence URI.",
+            "type": "string"
+          },
+          "failure_reason": {
+            "description": "Failure category when probe failed.",
+            "enum": [
+              "logged-out",
+              "verification-required",
+              "banned",
+              "identity-mismatch",
+              "app-broken",
+              "cloud-phone-missing",
+              "shadowban",
+              "other"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "description": "Pool social account UUID.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "identity_verified": {
+            "description": "Whether live handle matched expected handle.",
+            "type": "boolean"
+          },
+          "source": {
+            "description": "Caller source (default health-check).",
+            "enum": [
+              "warmup-runner",
+              "publish-skill",
+              "health-check",
+              "health-cron",
+              "staff"
+            ],
+            "type": "string"
+          },
+          "verdict": {
+            "description": "Required for device-probe: live probe verdict.",
+            "enum": [
+              "healthy",
+              "degraded",
+              "unhealthy",
+              "blocked"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "name": "social-account.health-check",
+      "output_schema": {
+        "description": "Recorded health check id and recomputed readiness projection.",
+        "properties": {
+          "command": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "next_steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "organization": {
+            "description": "The organization this command addressed (id, name).",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "run": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "ok",
+          "command",
+          "data",
+          "run",
+          "warnings",
+          "next_steps"
+        ],
+        "type": "object"
+      },
+      "requires_confirmation": false,
+      "resource": "health",
+      "risk_level": "write",
+      "shortcut": "+check",
+      "stability": "stable",
+      "summary": "Run a passive DB health recompute or record a live device-probe health check for one account.",
+      "supports_dry_run": true,
+      "transport": "agent_cli_api"
+    },
+    "social-account.health-get": {
+      "authorization": {
+        "authentication_required": true,
+        "enforcement": "museon_server",
+        "organization_bound": true,
+        "required_roles": [
+          "organization_member"
+        ],
+        "required_scopes": [
+          "agent_cli.access"
+        ],
+        "resource_policy": "server_evaluated_organization_and_resource_access"
+      },
+      "capability_key": "social-account.health-get",
+      "cli": "museoncli social-account health +get",
+      "domain": "social-account",
+      "examples": [
+        "museoncli social-account health +get --id 00000000-0000-4000-8000-000000000001"
+      ],
+      "execution": "direct",
+      "frontend_url_templates": [
+        {
+          "applies_when": {},
+          "description": "Open the social accounts page.",
+          "label": "Social accounts",
+          "path_template": "/social-accounts",
+          "required_fields": [],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts"
+        },
+        {
+          "applies_when": {},
+          "description": "Open one pool account performance page.",
+          "label": "Pool account performance",
+          "path_template": "/social-accounts/pool-accounts/{account_id}/performance",
+          "required_fields": [
+            "account_id"
+          ],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts/pool-accounts/{account_id}/performance"
+        },
+        {
+          "applies_when": {},
+          "description": "Open the account publish calendar.",
+          "label": "Account publish calendar",
+          "path_template": "/social-accounts/calendar",
+          "required_fields": [],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts/calendar"
+        }
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "Pool social account UUID.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "name": "social-account.health-get",
+      "output_schema": {
+        "description": "Account readiness projection with recent checks and warmup runs.",
+        "properties": {
+          "command": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "next_steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "organization": {
+            "description": "The organization this command addressed (id, name).",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "run": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "ok",
+          "command",
+          "data",
+          "run",
+          "warnings",
+          "next_steps"
+        ],
+        "type": "object"
+      },
+      "requires_confirmation": false,
+      "resource": "health",
+      "risk_level": "read",
+      "shortcut": "+get",
+      "stability": "stable",
+      "summary": "Recompute and inspect one account's readiness projection, recent health checks, and recent warmup runs.",
+      "supports_dry_run": false,
+      "transport": "agent_cli_api"
+    },
+    "social-account.health-list": {
+      "authorization": {
+        "authentication_required": true,
+        "enforcement": "museon_server",
+        "organization_bound": true,
+        "required_roles": [
+          "organization_member"
+        ],
+        "required_scopes": [
+          "agent_cli.access"
+        ],
+        "resource_policy": "server_evaluated_organization_and_resource_access"
+      },
+      "capability_key": "social-account.health-list",
+      "cli": "museoncli social-account health +list",
+      "domain": "social-account",
+      "examples": [
+        "museoncli social-account health +list --platform instagram --readiness-status degraded"
+      ],
+      "execution": "direct",
+      "frontend_url_templates": [
+        {
+          "applies_when": {},
+          "description": "Open the social accounts page.",
+          "label": "Social accounts",
+          "path_template": "/social-accounts",
+          "required_fields": [],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts"
+        },
+        {
+          "applies_when": {},
+          "description": "Open one pool account performance page.",
+          "label": "Pool account performance",
+          "path_template": "/social-accounts/pool-accounts/{account_id}/performance",
+          "required_fields": [
+            "account_id"
+          ],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts/pool-accounts/{account_id}/performance"
+        },
+        {
+          "applies_when": {},
+          "description": "Open the account publish calendar.",
+          "label": "Account publish calendar",
+          "path_template": "/social-accounts/calendar",
+          "required_fields": [],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts/calendar"
+        }
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "health_status": {
+            "description": "Filter by health status.",
+            "enum": [
+              "healthy",
+              "degraded",
+              "unhealthy",
+              "blocked",
+              "unknown"
+            ],
+            "type": "string"
+          },
+          "niche_tag": {
+            "description": "Filter by workspace or niche tag.",
+            "type": "string"
+          },
+          "page": {
+            "description": "Page number (default 1).",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "page_size": {
+            "description": "Items per page (default 50).",
+            "maximum": 200,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "platform": {
+            "description": "Social platform.",
+            "enum": [
+              "instagram",
+              "youtube",
+              "facebook",
+              "tiktok"
+            ],
+            "type": "string"
+          },
+          "readiness_status": {
+            "description": "Filter by readiness status.",
+            "enum": [
+              "warming",
+              "ready",
+              "reserved",
+              "in-use",
+              "degraded",
+              "quarantined",
+              "retired"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "name": "social-account.health-list",
+      "output_schema": {
+        "description": "Paginated account readiness and health projections.",
+        "properties": {
+          "command": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "next_steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "organization": {
+            "description": "The organization this command addressed (id, name).",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "run": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "ok",
+          "command",
+          "data",
+          "run",
+          "warnings",
+          "next_steps"
+        ],
+        "type": "object"
+      },
+      "requires_confirmation": false,
+      "resource": "health",
+      "risk_level": "read",
+      "shortcut": "+list",
+      "stability": "stable",
+      "summary": "List materialized account health and readiness projections in the selected organization.",
+      "supports_dry_run": false,
+      "transport": "agent_cli_api"
+    },
+    "social-account.health-report-failure": {
+      "authorization": {
+        "authentication_required": true,
+        "enforcement": "museon_server",
+        "organization_bound": true,
+        "required_roles": [
+          "organization_member"
+        ],
+        "required_scopes": [
+          "agent_cli.access"
+        ],
+        "resource_policy": "server_evaluated_organization_and_resource_access"
+      },
+      "capability_key": "social-account.health-report-failure",
+      "cli": "museoncli social-account health +report-failure",
+      "domain": "social-account",
+      "examples": [
+        "museoncli social-account health +report-failure --id 00000000-0000-4000-8000-000000000001 --reason logged-out --for-task-id 00000000-0000-4000-8000-000000000042 --detail 'Join Instagram screen'"
+      ],
+      "execution": "direct",
+      "frontend_url_templates": [
+        {
+          "applies_when": {},
+          "description": "Open the social accounts page.",
+          "label": "Social accounts",
+          "path_template": "/social-accounts",
+          "required_fields": [],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts"
+        },
+        {
+          "applies_when": {},
+          "description": "Open one pool account performance page.",
+          "label": "Pool account performance",
+          "path_template": "/social-accounts/pool-accounts/{account_id}/performance",
+          "required_fields": [
+            "account_id"
+          ],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts/pool-accounts/{account_id}/performance"
+        },
+        {
+          "applies_when": {},
+          "description": "Open the account publish calendar.",
+          "label": "Account publish calendar",
+          "path_template": "/social-accounts/calendar",
+          "required_fields": [],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts/calendar"
+        }
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_id": {
+            "description": "Optional trace artifact UUID.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "detail": {
+            "description": "Diagnostic note (never include credentials).",
+            "type": "string"
+          },
+          "dry_run": {
+            "description": "Validate the input locally without calling the server.",
+            "type": "boolean"
+          },
+          "evidence_uri": {
+            "description": "Redacted GCS/artifact evidence URI.",
+            "type": "string"
+          },
+          "for_task_id": {
+            "description": "Publish task id or task key that hit this failure.",
+            "type": "string"
+          },
+          "id": {
+            "description": "Pool social account UUID.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "reason": {
+            "description": "Account failure reason.",
+            "enum": [
+              "logged-out",
+              "verification-required",
+              "banned",
+              "identity-mismatch",
+              "app-broken",
+              "cloud-phone-missing",
+              "shadowban",
+              "other"
+            ],
+            "type": "string"
+          },
+          "source": {
+            "description": "Caller source (default publish-skill).",
+            "enum": [
+              "publish-skill",
+              "warmup-runner",
+              "health-check",
+              "health-cron",
+              "staff"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "name": "social-account.health-report-failure",
+      "output_schema": {
+        "description": "Recorded failure check, opened issue type, and updated readiness projection.",
+        "properties": {
+          "command": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "next_steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "organization": {
+            "description": "The organization this command addressed (id, name).",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "run": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "ok",
+          "command",
+          "data",
+          "run",
+          "warnings",
+          "next_steps"
+        ],
+        "type": "object"
+      },
+      "requires_confirmation": false,
+      "resource": "health",
+      "risk_level": "write",
+      "shortcut": "+report-failure",
+      "stability": "stable",
+      "summary": "Report that a publishing account is unusable (logged out, verification wall, banned, etc.): opens the matching pool account issue and immediately quarantines or retires the account.",
+      "supports_dry_run": true,
+      "transport": "agent_cli_api"
+    },
     "social-account.list": {
       "authorization": {
         "authentication_required": true,
@@ -76010,6 +77560,668 @@
       "stability": "stable",
       "summary": "List social accounts available to the selected organization. For multiple known handles, repeat --search-term (max 100) in one request; do not concatenate handles into --search or page-scan the account list.",
       "supports_dry_run": false,
+      "transport": "agent_cli_api"
+    },
+    "social-account.ready-claim": {
+      "authorization": {
+        "authentication_required": true,
+        "enforcement": "museon_server",
+        "organization_bound": true,
+        "required_roles": [
+          "organization_member"
+        ],
+        "required_scopes": [
+          "agent_cli.access"
+        ],
+        "resource_policy": "server_evaluated_organization_and_resource_access"
+      },
+      "capability_key": "social-account.ready-claim",
+      "cli": "museoncli social-account ready +claim",
+      "domain": "social-account",
+      "examples": [
+        "museoncli social-account ready +claim --platform instagram --idempotency-key failover-pub-123 --for-task-id 00000000-0000-4000-8000-000000000042 --niche-tag meshy"
+      ],
+      "execution": "direct",
+      "frontend_url_templates": [
+        {
+          "applies_when": {},
+          "description": "Open the social accounts page.",
+          "label": "Social accounts",
+          "path_template": "/social-accounts",
+          "required_fields": [],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts"
+        },
+        {
+          "applies_when": {},
+          "description": "Open one pool account performance page.",
+          "label": "Pool account performance",
+          "path_template": "/social-accounts/pool-accounts/{account_id}/performance",
+          "required_fields": [
+            "account_id"
+          ],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts/pool-accounts/{account_id}/performance"
+        },
+        {
+          "applies_when": {},
+          "description": "Open the account publish calendar.",
+          "label": "Account publish calendar",
+          "path_template": "/social-accounts/calendar",
+          "required_fields": [],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts/calendar"
+        }
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "dry_run": {
+            "description": "Validate the input locally without calling the server.",
+            "type": "boolean"
+          },
+          "exclude_account_id": {
+            "description": "Exclude specific account UUIDs already tried (repeatable).",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "exclude_device_id": {
+            "description": "Exclude accounts sharing this device UUID.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "for_task_id": {
+            "description": "Publish task id requesting a replacement account.",
+            "type": "string"
+          },
+          "from_account_id": {
+            "description": "Broken pool account UUID being replaced.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "idempotency_key": {
+            "description": "Stable idempotency key per failover attempt.",
+            "type": "string"
+          },
+          "lease_minutes": {
+            "description": "Reservation TTL in minutes (default 30).",
+            "maximum": 240,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "min_score": {
+            "description": "Minimum health score.",
+            "maximum": 100,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "niche_tag": {
+            "description": "Prefer backup accounts matching this tag.",
+            "type": "string"
+          },
+          "platform": {
+            "description": "Social platform.",
+            "enum": [
+              "instagram",
+              "youtube",
+              "facebook",
+              "tiktok"
+            ],
+            "type": "string"
+          },
+          "preview": {
+            "description": "Server-side preview of the top candidate without reserving a lease.",
+            "type": "boolean"
+          },
+          "tier": {
+            "description": "Require this readiness tier.",
+            "enum": [
+              "nurtured",
+              "warmed"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "platform",
+          "idempotency_key"
+        ],
+        "type": "object"
+      },
+      "name": "social-account.ready-claim",
+      "output_schema": {
+        "description": "Claimed backup account, lease_token, and reserved_until (or diagnostics if pool is empty).",
+        "properties": {
+          "command": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "next_steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "organization": {
+            "description": "The organization this command addressed (id, name).",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "run": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "ok",
+          "command",
+          "data",
+          "run",
+          "warnings",
+          "next_steps"
+        ],
+        "type": "object"
+      },
+      "requires_confirmation": false,
+      "resource": "ready",
+      "risk_level": "write",
+      "shortcut": "+claim",
+      "stability": "stable",
+      "summary": "Atomically claim one ready backup account in the selected organization under a timed lease (FOR UPDATE SKIP LOCKED + idempotency key) for cloud-phone publish failover.",
+      "supports_dry_run": true,
+      "transport": "agent_cli_api"
+    },
+    "social-account.ready-confirm": {
+      "authorization": {
+        "authentication_required": true,
+        "enforcement": "museon_server",
+        "organization_bound": true,
+        "required_roles": [
+          "organization_member"
+        ],
+        "required_scopes": [
+          "agent_cli.access"
+        ],
+        "resource_policy": "server_evaluated_organization_and_resource_access"
+      },
+      "capability_key": "social-account.ready-confirm",
+      "cli": "museoncli social-account ready +confirm",
+      "domain": "social-account",
+      "examples": [
+        "museoncli social-account ready +confirm --lease-token 00000000-0000-4000-8000-000000000099 --for-task-id 00000000-0000-4000-8000-000000000042"
+      ],
+      "execution": "direct",
+      "frontend_url_templates": [
+        {
+          "applies_when": {},
+          "description": "Open the social accounts page.",
+          "label": "Social accounts",
+          "path_template": "/social-accounts",
+          "required_fields": [],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts"
+        },
+        {
+          "applies_when": {},
+          "description": "Open one pool account performance page.",
+          "label": "Pool account performance",
+          "path_template": "/social-accounts/pool-accounts/{account_id}/performance",
+          "required_fields": [
+            "account_id"
+          ],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts/pool-accounts/{account_id}/performance"
+        },
+        {
+          "applies_when": {},
+          "description": "Open the account publish calendar.",
+          "label": "Account publish calendar",
+          "path_template": "/social-accounts/calendar",
+          "required_fields": [],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts/calendar"
+        }
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "dry_run": {
+            "description": "Validate the input locally without calling the server.",
+            "type": "boolean"
+          },
+          "for_task_id": {
+            "description": "Publish task id or task key.",
+            "type": "string"
+          },
+          "from_account_id": {
+            "description": "Original broken pool account UUID.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "lease_token": {
+            "description": "Lease token returned by ready +claim.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lease_token"
+        ],
+        "type": "object"
+      },
+      "name": "social-account.ready-confirm",
+      "output_schema": {
+        "description": "Confirmed failover result and in_use status.",
+        "properties": {
+          "command": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "next_steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "organization": {
+            "description": "The organization this command addressed (id, name).",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "run": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "ok",
+          "command",
+          "data",
+          "run",
+          "warnings",
+          "next_steps"
+        ],
+        "type": "object"
+      },
+      "requires_confirmation": false,
+      "resource": "ready",
+      "risk_level": "write",
+      "shortcut": "+confirm",
+      "stability": "stable",
+      "summary": "Confirm a claimed failover lease after the backup account takes over publishing (moves to in-use).",
+      "supports_dry_run": true,
+      "transport": "agent_cli_api"
+    },
+    "social-account.ready-list": {
+      "authorization": {
+        "authentication_required": true,
+        "enforcement": "museon_server",
+        "organization_bound": true,
+        "required_roles": [
+          "organization_member"
+        ],
+        "required_scopes": [
+          "agent_cli.access"
+        ],
+        "resource_policy": "server_evaluated_organization_and_resource_access"
+      },
+      "capability_key": "social-account.ready-list",
+      "cli": "museoncli social-account ready +list",
+      "domain": "social-account",
+      "examples": [
+        "museoncli social-account ready +list --platform instagram --niche-tag meshy --min-score 70"
+      ],
+      "execution": "direct",
+      "frontend_url_templates": [
+        {
+          "applies_when": {},
+          "description": "Open the social accounts page.",
+          "label": "Social accounts",
+          "path_template": "/social-accounts",
+          "required_fields": [],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts"
+        },
+        {
+          "applies_when": {},
+          "description": "Open one pool account performance page.",
+          "label": "Pool account performance",
+          "path_template": "/social-accounts/pool-accounts/{account_id}/performance",
+          "required_fields": [
+            "account_id"
+          ],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts/pool-accounts/{account_id}/performance"
+        },
+        {
+          "applies_when": {},
+          "description": "Open the account publish calendar.",
+          "label": "Account publish calendar",
+          "path_template": "/social-accounts/calendar",
+          "required_fields": [],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts/calendar"
+        }
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "exclude_device_id": {
+            "description": "Exclude accounts on this cloud phone device UUID.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "min_score": {
+            "description": "Minimum health score.",
+            "maximum": 100,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "niche_tag": {
+            "description": "Prefer accounts matching this workspace/niche tag.",
+            "type": "string"
+          },
+          "page": {
+            "description": "Page number (default 1).",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "page_size": {
+            "description": "Items per page (default 50).",
+            "maximum": 200,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "platform": {
+            "description": "Social platform.",
+            "enum": [
+              "instagram",
+              "youtube",
+              "facebook",
+              "tiktok"
+            ],
+            "type": "string"
+          },
+          "tier": {
+            "description": "Filter by readiness tier.",
+            "enum": [
+              "nurtured",
+              "warmed"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "platform"
+        ],
+        "type": "object"
+      },
+      "name": "social-account.ready-list",
+      "output_schema": {
+        "description": "Ranked ready backup accounts and pool diagnostics.",
+        "properties": {
+          "command": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "next_steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "organization": {
+            "description": "The organization this command addressed (id, name).",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "run": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "ok",
+          "command",
+          "data",
+          "run",
+          "warnings",
+          "next_steps"
+        ],
+        "type": "object"
+      },
+      "requires_confirmation": false,
+      "resource": "ready",
+      "risk_level": "read",
+      "shortcut": "+list",
+      "stability": "stable",
+      "summary": "List ready backup accounts in the selected organization for a platform, ranked by niche match, health score, and probe freshness, with pool diagnostics.",
+      "supports_dry_run": false,
+      "transport": "agent_cli_api"
+    },
+    "social-account.ready-release": {
+      "authorization": {
+        "authentication_required": true,
+        "enforcement": "museon_server",
+        "organization_bound": true,
+        "required_roles": [
+          "organization_member"
+        ],
+        "required_scopes": [
+          "agent_cli.access"
+        ],
+        "resource_policy": "server_evaluated_organization_and_resource_access"
+      },
+      "capability_key": "social-account.ready-release",
+      "cli": "museoncli social-account ready +release",
+      "domain": "social-account",
+      "examples": [
+        "museoncli social-account ready +release --lease-token 00000000-0000-4000-8000-000000000099 --failure-reason logged-out"
+      ],
+      "execution": "direct",
+      "frontend_url_templates": [
+        {
+          "applies_when": {},
+          "description": "Open the social accounts page.",
+          "label": "Social accounts",
+          "path_template": "/social-accounts",
+          "required_fields": [],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts"
+        },
+        {
+          "applies_when": {},
+          "description": "Open one pool account performance page.",
+          "label": "Pool account performance",
+          "path_template": "/social-accounts/pool-accounts/{account_id}/performance",
+          "required_fields": [
+            "account_id"
+          ],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts/pool-accounts/{account_id}/performance"
+        },
+        {
+          "applies_when": {},
+          "description": "Open the account publish calendar.",
+          "label": "Account publish calendar",
+          "path_template": "/social-accounts/calendar",
+          "required_fields": [],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts/calendar"
+        }
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "detail": {
+            "description": "Diagnostic note (never include credentials).",
+            "type": "string"
+          },
+          "dry_run": {
+            "description": "Validate the input locally without calling the server.",
+            "type": "boolean"
+          },
+          "evidence_uri": {
+            "description": "Redacted GCS/artifact evidence URI.",
+            "type": "string"
+          },
+          "failure_reason": {
+            "description": "Optional failure reason if pre-publish probe failed.",
+            "enum": [
+              "logged-out",
+              "verification-required",
+              "banned",
+              "identity-mismatch",
+              "app-broken",
+              "cloud-phone-missing",
+              "shadowban",
+              "other"
+            ],
+            "type": "string"
+          },
+          "lease_token": {
+            "description": "Lease token returned by ready +claim.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lease_token"
+        ],
+        "type": "object"
+      },
+      "name": "social-account.ready-release",
+      "output_schema": {
+        "description": "Released lease result and updated account readiness status.",
+        "properties": {
+          "command": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "next_steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "organization": {
+            "description": "The organization this command addressed (id, name).",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "run": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "ok",
+          "command",
+          "data",
+          "run",
+          "warnings",
+          "next_steps"
+        ],
+        "type": "object"
+      },
+      "requires_confirmation": false,
+      "resource": "ready",
+      "risk_level": "write",
+      "shortcut": "+release",
+      "stability": "stable",
+      "summary": "Release a claimed failover lease back to ready, or quarantine the backup account when --failure-reason is passed.",
+      "supports_dry_run": true,
       "transport": "agent_cli_api"
     },
     "social-account.registration-batch-create": {
@@ -78966,6 +81178,1258 @@
       "stability": "stable",
       "summary": "Unbind (disconnect) one social account: its platform authorization is revoked and the binding removed; it cannot be undone from the CLI. --account-id is the bound-account row's id, not a pool account ID. --dry-run only validates the id and echoes it: it reads nothing from the server, so confirm which account that id is (social-account +list) before asking the user to approve; then run with --yes. The account has to be connected again (social-account +create-connect-link) to publish. Needs owner, admin or operator.",
       "supports_dry_run": true,
+      "transport": "agent_cli_api"
+    },
+    "social-account.warmup-bulk-record": {
+      "authorization": {
+        "authentication_required": true,
+        "enforcement": "museon_server",
+        "organization_bound": true,
+        "required_roles": [
+          "organization_member"
+        ],
+        "required_scopes": [
+          "agent_cli.access"
+        ],
+        "resource_policy": "server_evaluated_organization_and_resource_access"
+      },
+      "capability_key": "social-account.warmup-bulk-record",
+      "cli": "museoncli social-account warmup +bulk-record",
+      "domain": "social-account",
+      "examples": [
+        "museoncli social-account warmup +bulk-record --file warmup-results.jsonl"
+      ],
+      "execution": "direct",
+      "frontend_url_templates": [
+        {
+          "applies_when": {},
+          "description": "Open the social accounts page.",
+          "label": "Social accounts",
+          "path_template": "/social-accounts",
+          "required_fields": [],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts"
+        },
+        {
+          "applies_when": {},
+          "description": "Open one pool account performance page.",
+          "label": "Pool account performance",
+          "path_template": "/social-accounts/pool-accounts/{account_id}/performance",
+          "required_fields": [
+            "account_id"
+          ],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts/pool-accounts/{account_id}/performance"
+        },
+        {
+          "applies_when": {},
+          "description": "Open the account publish calendar.",
+          "label": "Account publish calendar",
+          "path_template": "/social-accounts/calendar",
+          "required_fields": [],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts/calendar"
+        }
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "dry_run": {
+            "description": "Validate the input locally without calling the server.",
+            "type": "boolean"
+          },
+          "runs": {
+            "description": "Warmup run objects (or load from --file).",
+            "items": {
+              "properties": {
+                "browse_count": {
+                  "description": "Feed views.",
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "idempotency_key": {
+                  "description": "Stable run key.",
+                  "type": "string"
+                },
+                "identity_verified": {
+                  "description": "Whether live handle matched.",
+                  "type": "boolean"
+                },
+                "mode": {
+                  "description": "Warmup mode.",
+                  "enum": [
+                    "zero-interaction",
+                    "authorized-likes",
+                    "passive-browse"
+                  ],
+                  "type": "string"
+                },
+                "platform": {
+                  "description": "Social platform.",
+                  "enum": [
+                    "instagram",
+                    "youtube",
+                    "facebook",
+                    "tiktok"
+                  ],
+                  "type": "string"
+                },
+                "pool_account_id": {
+                  "description": "Pool social account UUID.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "search_count": {
+                  "description": "Niche searches.",
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "status": {
+                  "description": "Run outcome.",
+                  "enum": [
+                    "completed",
+                    "partial",
+                    "logged-out",
+                    "safety-blocked",
+                    "identity-mismatch",
+                    "identity-unverified",
+                    "app-broken",
+                    "env-failed",
+                    "failed"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "pool_account_id",
+                "platform",
+                "idempotency_key",
+                "status"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "source": {
+            "description": "Caller source (default skill-warmup).",
+            "enum": [
+              "skill-warmup",
+              "staff",
+              "scheduler"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "runs"
+        ],
+        "type": "object"
+      },
+      "name": "social-account.warmup-bulk-record",
+      "output_schema": {
+        "description": "Recorded/deduplicated counts and updated readiness projections.",
+        "properties": {
+          "command": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "next_steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "organization": {
+            "description": "The organization this command addressed (id, name).",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "run": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "ok",
+          "command",
+          "data",
+          "run",
+          "warnings",
+          "next_steps"
+        ],
+        "type": "object"
+      },
+      "requires_confirmation": false,
+      "resource": "warmup",
+      "risk_level": "write",
+      "shortcut": "+bulk-record",
+      "stability": "stable",
+      "summary": "Record up to 200 cloud-phone warmup runs in one idempotent batch from --file (.jsonl or .json) or --args-json, updating issues and readiness projections.",
+      "supports_dry_run": true,
+      "transport": "agent_cli_api"
+    },
+    "social-account.warmup-history": {
+      "authorization": {
+        "authentication_required": true,
+        "enforcement": "museon_server",
+        "organization_bound": true,
+        "required_roles": [
+          "organization_member"
+        ],
+        "required_scopes": [
+          "agent_cli.access"
+        ],
+        "resource_policy": "server_evaluated_organization_and_resource_access"
+      },
+      "capability_key": "social-account.warmup-history",
+      "cli": "museoncli social-account warmup +history",
+      "domain": "social-account",
+      "examples": [
+        "museoncli social-account warmup +history --id 00000000-0000-4000-8000-000000000001"
+      ],
+      "execution": "direct",
+      "frontend_url_templates": [
+        {
+          "applies_when": {},
+          "description": "Open the social accounts page.",
+          "label": "Social accounts",
+          "path_template": "/social-accounts",
+          "required_fields": [],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts"
+        },
+        {
+          "applies_when": {},
+          "description": "Open one pool account performance page.",
+          "label": "Pool account performance",
+          "path_template": "/social-accounts/pool-accounts/{account_id}/performance",
+          "required_fields": [
+            "account_id"
+          ],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts/pool-accounts/{account_id}/performance"
+        },
+        {
+          "applies_when": {},
+          "description": "Open the account publish calendar.",
+          "label": "Account publish calendar",
+          "path_template": "/social-accounts/calendar",
+          "required_fields": [],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts/calendar"
+        }
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "Filter to one pool account UUID.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "page": {
+            "description": "Page number (default 1).",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "page_size": {
+            "description": "Items per page (default 50).",
+            "maximum": 200,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "platform": {
+            "description": "Social platform.",
+            "enum": [
+              "instagram",
+              "youtube",
+              "facebook",
+              "tiktok"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "description": "Filter by outcome.",
+            "enum": [
+              "completed",
+              "partial",
+              "logged-out",
+              "safety-blocked",
+              "identity-mismatch",
+              "identity-unverified",
+              "app-broken",
+              "env-failed",
+              "failed"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "name": "social-account.warmup-history",
+      "output_schema": {
+        "description": "Paginated warmup run history.",
+        "properties": {
+          "command": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "next_steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "organization": {
+            "description": "The organization this command addressed (id, name).",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "run": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "ok",
+          "command",
+          "data",
+          "run",
+          "warnings",
+          "next_steps"
+        ],
+        "type": "object"
+      },
+      "requires_confirmation": false,
+      "resource": "warmup",
+      "risk_level": "read",
+      "shortcut": "+history",
+      "stability": "stable",
+      "summary": "List recorded cloud-phone warmup runs in the selected organization.",
+      "supports_dry_run": false,
+      "transport": "agent_cli_api"
+    },
+    "social-account.warmup-plan-queue": {
+      "authorization": {
+        "authentication_required": true,
+        "enforcement": "museon_server",
+        "organization_bound": true,
+        "required_roles": [
+          "organization_member"
+        ],
+        "required_scopes": [
+          "agent_cli.access"
+        ],
+        "resource_policy": "server_evaluated_organization_and_resource_access"
+      },
+      "capability_key": "social-account.warmup-plan-queue",
+      "cli": "museoncli social-account warmup +plan-queue",
+      "domain": "social-account",
+      "examples": [
+        "museoncli social-account warmup +plan-queue --platform instagram --niche-tag meshy"
+      ],
+      "execution": "direct",
+      "frontend_url_templates": [
+        {
+          "applies_when": {},
+          "description": "Open the social accounts page.",
+          "label": "Social accounts",
+          "path_template": "/social-accounts",
+          "required_fields": [],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts"
+        },
+        {
+          "applies_when": {},
+          "description": "Open one pool account performance page.",
+          "label": "Pool account performance",
+          "path_template": "/social-accounts/pool-accounts/{account_id}/performance",
+          "required_fields": [
+            "account_id"
+          ],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts/pool-accounts/{account_id}/performance"
+        },
+        {
+          "applies_when": {},
+          "description": "Open the account publish calendar.",
+          "label": "Account publish calendar",
+          "path_template": "/social-accounts/calendar",
+          "required_fields": [],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts/calendar"
+        }
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "include_ready": {
+            "description": "Also include accounts already in ready/reserved/in-use states.",
+            "type": "boolean"
+          },
+          "niche_tag": {
+            "description": "Filter by workspace or niche tag.",
+            "type": "string"
+          },
+          "platform": {
+            "description": "Filter to one or more platforms (repeatable).",
+            "items": {
+              "description": "Social platform.",
+              "enum": [
+                "instagram",
+                "youtube",
+                "facebook",
+                "tiktok"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "run_date": {
+            "description": "Target local date YYYY-MM-DD (defaults to policy timezone today).",
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "name": "social-account.warmup-plan-queue",
+      "output_schema": {
+        "description": "Device-grouped warmup queue with skipped counts.",
+        "properties": {
+          "command": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "next_steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "organization": {
+            "description": "The organization this command addressed (id, name).",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "run": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "ok",
+          "command",
+          "data",
+          "run",
+          "warnings",
+          "next_steps"
+        ],
+        "type": "object"
+      },
+      "requires_confirmation": false,
+      "resource": "warmup",
+      "risk_level": "read",
+      "shortcut": "+plan-queue",
+      "stability": "stable",
+      "summary": "Build today's organization-scoped cloud-phone warmup queue grouped by physical cloud phone, excluding accounts completed today or blocked by open issues.",
+      "supports_dry_run": false,
+      "transport": "agent_cli_api"
+    },
+    "social-account.warmup-policy-get": {
+      "authorization": {
+        "authentication_required": true,
+        "enforcement": "museon_server",
+        "organization_bound": true,
+        "required_roles": [
+          "organization_member"
+        ],
+        "required_scopes": [
+          "agent_cli.access"
+        ],
+        "resource_policy": "server_evaluated_organization_and_resource_access"
+      },
+      "capability_key": "social-account.warmup-policy-get",
+      "cli": "museoncli social-account warmup-policy +get",
+      "domain": "social-account",
+      "examples": [
+        "museoncli social-account warmup-policy +get --platform instagram --niche-tag meshy"
+      ],
+      "execution": "direct",
+      "frontend_url_templates": [
+        {
+          "applies_when": {},
+          "description": "Open the social accounts page.",
+          "label": "Social accounts",
+          "path_template": "/social-accounts",
+          "required_fields": [],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts"
+        },
+        {
+          "applies_when": {},
+          "description": "Open one pool account performance page.",
+          "label": "Pool account performance",
+          "path_template": "/social-accounts/pool-accounts/{account_id}/performance",
+          "required_fields": [
+            "account_id"
+          ],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts/pool-accounts/{account_id}/performance"
+        },
+        {
+          "applies_when": {},
+          "description": "Open the account publish calendar.",
+          "label": "Account publish calendar",
+          "path_template": "/social-accounts/calendar",
+          "required_fields": [],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts/calendar"
+        }
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "niche_tag": {
+            "description": "Resolve effective policy for this niche tag.",
+            "type": "string"
+          },
+          "platform": {
+            "description": "Resolve effective policy for this platform.",
+            "enum": [
+              "instagram",
+              "youtube",
+              "facebook",
+              "tiktok",
+              "*"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "name": "social-account.warmup-policy-get",
+      "output_schema": {
+        "description": "Effective policy and all configured organization policies.",
+        "properties": {
+          "command": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "next_steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "organization": {
+            "description": "The organization this command addressed (id, name).",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "run": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "ok",
+          "command",
+          "data",
+          "run",
+          "warnings",
+          "next_steps"
+        ],
+        "type": "object"
+      },
+      "requires_confirmation": false,
+      "resource": "warmup-policy",
+      "risk_level": "read",
+      "shortcut": "+get",
+      "stability": "stable",
+      "summary": "Read the selected organization's warmup and readiness policy rules (and resolved effective policy).",
+      "supports_dry_run": false,
+      "transport": "agent_cli_api"
+    },
+    "social-account.warmup-policy-set": {
+      "authorization": {
+        "authentication_required": true,
+        "enforcement": "museon_server",
+        "organization_bound": true,
+        "required_roles": [
+          "organization_member"
+        ],
+        "required_scopes": [
+          "agent_cli.access"
+        ],
+        "resource_policy": "server_evaluated_organization_and_resource_access"
+      },
+      "capability_key": "social-account.warmup-policy-set",
+      "cli": "museoncli social-account warmup-policy +set",
+      "domain": "social-account",
+      "examples": [
+        "museoncli social-account warmup-policy +set --platform instagram --min-warmup-days 3 --health-ttl-hours 24"
+      ],
+      "execution": "direct",
+      "frontend_url_templates": [
+        {
+          "applies_when": {},
+          "description": "Open the social accounts page.",
+          "label": "Social accounts",
+          "path_template": "/social-accounts",
+          "required_fields": [],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts"
+        },
+        {
+          "applies_when": {},
+          "description": "Open one pool account performance page.",
+          "label": "Pool account performance",
+          "path_template": "/social-accounts/pool-accounts/{account_id}/performance",
+          "required_fields": [
+            "account_id"
+          ],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts/pool-accounts/{account_id}/performance"
+        },
+        {
+          "applies_when": {},
+          "description": "Open the account publish calendar.",
+          "label": "Account publish calendar",
+          "path_template": "/social-accounts/calendar",
+          "required_fields": [],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts/calendar"
+        }
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "cooldown_hours_after_recovery": {
+            "description": "Cooldown hours after an issue resolves.",
+            "maximum": 720,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "dry_run": {
+            "description": "Validate the input locally without calling the server.",
+            "type": "boolean"
+          },
+          "excluded_tags": {
+            "description": "Workspace/niche tags that disqualify readiness (repeatable).",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "health_ttl_hours": {
+            "description": "Hours a device probe remains fresh.",
+            "maximum": 720,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "max_consecutive_failures": {
+            "description": "Consecutive failures before quarantine.",
+            "maximum": 20,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "min_browse_count": {
+            "description": "Minimum feed views per valid run.",
+            "maximum": 100,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "min_search_count": {
+            "description": "Minimum niche searches per valid run.",
+            "maximum": 50,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "min_valid_runs": {
+            "description": "Minimum valid warmup runs.",
+            "maximum": 180,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "min_warmup_days": {
+            "description": "Minimum distinct valid warmup days.",
+            "maximum": 90,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "niche_tag": {
+            "description": "Optional niche tag override (empty for platform default).",
+            "type": "string"
+          },
+          "platform": {
+            "description": "Platform or '*' for organization default.",
+            "enum": [
+              "instagram",
+              "youtube",
+              "facebook",
+              "tiktok",
+              "*"
+            ],
+            "type": "string"
+          },
+          "require_identity_verified": {
+            "description": "Require live in-app identity verification.",
+            "type": "boolean"
+          },
+          "require_proxy_healthy": {
+            "description": "Require healthy cloud-phone proxy.",
+            "type": "boolean"
+          },
+          "required_tags": {
+            "description": "Workspace/niche tags required for readiness (repeatable).",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "timezone": {
+            "description": "IANA timezone for daily deduplication (default Asia/Shanghai).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "platform"
+        ],
+        "type": "object"
+      },
+      "name": "social-account.warmup-policy-set",
+      "output_schema": {
+        "description": "Saved warmup readiness policy.",
+        "properties": {
+          "command": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "next_steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "organization": {
+            "description": "The organization this command addressed (id, name).",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "run": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "ok",
+          "command",
+          "data",
+          "run",
+          "warnings",
+          "next_steps"
+        ],
+        "type": "object"
+      },
+      "requires_confirmation": false,
+      "resource": "warmup-policy",
+      "risk_level": "write",
+      "shortcut": "+set",
+      "stability": "stable",
+      "summary": "Create or update a warmup and readiness policy for the selected organization (platform + optional niche tag).",
+      "supports_dry_run": true,
+      "transport": "agent_cli_api"
+    },
+    "social-account.warmup-record": {
+      "authorization": {
+        "authentication_required": true,
+        "enforcement": "museon_server",
+        "organization_bound": true,
+        "required_roles": [
+          "organization_member"
+        ],
+        "required_scopes": [
+          "agent_cli.access"
+        ],
+        "resource_policy": "server_evaluated_organization_and_resource_access"
+      },
+      "capability_key": "social-account.warmup-record",
+      "cli": "museoncli social-account warmup +record",
+      "domain": "social-account",
+      "examples": [
+        "museoncli social-account warmup +record --id 00000000-0000-4000-8000-000000000001 --platform instagram --idempotency-key ig-2026-11-30-01 --status completed --identity-verified --search-count 3 --browse-count 5 --niche-tags meshy"
+      ],
+      "execution": "direct",
+      "frontend_url_templates": [
+        {
+          "applies_when": {},
+          "description": "Open the social accounts page.",
+          "label": "Social accounts",
+          "path_template": "/social-accounts",
+          "required_fields": [],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts"
+        },
+        {
+          "applies_when": {},
+          "description": "Open one pool account performance page.",
+          "label": "Pool account performance",
+          "path_template": "/social-accounts/pool-accounts/{account_id}/performance",
+          "required_fields": [
+            "account_id"
+          ],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts/pool-accounts/{account_id}/performance"
+        },
+        {
+          "applies_when": {},
+          "description": "Open the account publish calendar.",
+          "label": "Account publish calendar",
+          "path_template": "/social-accounts/calendar",
+          "required_fields": [],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts/calendar"
+        }
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "actual_handle": {
+            "description": "Handle observed live in the app.",
+            "type": "string"
+          },
+          "batch_id": {
+            "description": "Optional batch identifier.",
+            "type": "string"
+          },
+          "browse_count": {
+            "description": "Natural feed views completed.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "dry_run": {
+            "description": "Validate the input locally without calling the server.",
+            "type": "boolean"
+          },
+          "duration_seconds": {
+            "description": "Run duration in seconds.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "evidence_uri": {
+            "description": "Redacted GCS/artifact evidence URI.",
+            "type": "string"
+          },
+          "expected_handle": {
+            "description": "Expected account handle.",
+            "type": "string"
+          },
+          "id": {
+            "description": "Pool social account UUID.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "idempotency_key": {
+            "description": "Stable idempotency key per run (prevents duplicate recording on retry).",
+            "type": "string"
+          },
+          "identity_verified": {
+            "description": "Whether live in-app profile identity matched expected_handle.",
+            "type": "boolean"
+          },
+          "keywords_used": {
+            "description": "Keywords searched during the run (repeatable).",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "likes_verified": {
+            "description": "Verified likes completed.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "mode": {
+            "description": "Warmup interaction mode (default zero-interaction).",
+            "enum": [
+              "zero-interaction",
+              "authorized-likes",
+              "passive-browse"
+            ],
+            "type": "string"
+          },
+          "niche_tags": {
+            "description": "Niche tags trained by this run (repeatable).",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "platform": {
+            "description": "Social platform.",
+            "enum": [
+              "instagram",
+              "youtube",
+              "facebook",
+              "tiktok"
+            ],
+            "type": "string"
+          },
+          "run_date": {
+            "description": "Local run date YYYY-MM-DD.",
+            "type": "string"
+          },
+          "search_count": {
+            "description": "Niche search views completed.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "source": {
+            "description": "Caller source (default skill-warmup).",
+            "enum": [
+              "skill-warmup",
+              "staff",
+              "scheduler"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "description": "Warmup run outcome.",
+            "enum": [
+              "completed",
+              "partial",
+              "logged-out",
+              "safety-blocked",
+              "identity-mismatch",
+              "identity-unverified",
+              "app-broken",
+              "env-failed",
+              "failed"
+            ],
+            "type": "string"
+          },
+          "terminated_reason": {
+            "description": "Failure or stop reason.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "platform",
+          "idempotency_key",
+          "status"
+        ],
+        "type": "object"
+      },
+      "name": "social-account.warmup-record",
+      "output_schema": {
+        "description": "Recorded run id and recomputed account readiness projection.",
+        "properties": {
+          "command": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "next_steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "organization": {
+            "description": "The organization this command addressed (id, name).",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "run": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "ok",
+          "command",
+          "data",
+          "run",
+          "warnings",
+          "next_steps"
+        ],
+        "type": "object"
+      },
+      "requires_confirmation": false,
+      "resource": "warmup",
+      "risk_level": "write",
+      "shortcut": "+record",
+      "stability": "stable",
+      "summary": "Record one cloud-phone warmup execution for an account in the selected organization, syncing logged-out/safety issues and recomputing its readiness state.",
+      "supports_dry_run": true,
+      "transport": "agent_cli_api"
+    },
+    "social-account.warmup-summary": {
+      "authorization": {
+        "authentication_required": true,
+        "enforcement": "museon_server",
+        "organization_bound": true,
+        "required_roles": [
+          "organization_member"
+        ],
+        "required_scopes": [
+          "agent_cli.access"
+        ],
+        "resource_policy": "server_evaluated_organization_and_resource_access"
+      },
+      "capability_key": "social-account.warmup-summary",
+      "cli": "museoncli social-account warmup +summary",
+      "domain": "social-account",
+      "examples": [
+        "museoncli social-account warmup +summary --platform instagram"
+      ],
+      "execution": "direct",
+      "frontend_url_templates": [
+        {
+          "applies_when": {},
+          "description": "Open the social accounts page.",
+          "label": "Social accounts",
+          "path_template": "/social-accounts",
+          "required_fields": [],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts"
+        },
+        {
+          "applies_when": {},
+          "description": "Open one pool account performance page.",
+          "label": "Pool account performance",
+          "path_template": "/social-accounts/pool-accounts/{account_id}/performance",
+          "required_fields": [
+            "account_id"
+          ],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts/pool-accounts/{account_id}/performance"
+        },
+        {
+          "applies_when": {},
+          "description": "Open the account publish calendar.",
+          "label": "Account publish calendar",
+          "path_template": "/social-accounts/calendar",
+          "required_fields": [],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts/calendar"
+        }
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "platform": {
+            "description": "Social platform.",
+            "enum": [
+              "instagram",
+              "youtube",
+              "facebook",
+              "tiktok"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "name": "social-account.warmup-summary",
+      "output_schema": {
+        "description": "Organization readiness and 7-day warmup counts.",
+        "properties": {
+          "command": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "next_steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "organization": {
+            "description": "The organization this command addressed (id, name).",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "run": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "ok",
+          "command",
+          "data",
+          "run",
+          "warnings",
+          "next_steps"
+        ],
+        "type": "object"
+      },
+      "requires_confirmation": false,
+      "resource": "warmup",
+      "risk_level": "read",
+      "shortcut": "+summary",
+      "stability": "stable",
+      "summary": "Summarize readiness status, health status, and 7-day warmup run counts for the selected organization.",
+      "supports_dry_run": false,
       "transport": "agent_cli_api"
     },
     "staff-ops.read-code": {
