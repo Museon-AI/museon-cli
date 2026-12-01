@@ -12591,6 +12591,33 @@
           "summary": "Staff only: declare that a failed publish job was posted by hand (for example over ADB) and have Museon find that post on the job's account. Nothing is published or retried. The job goes back to verifying; it is published once the post is found, or fails again at delivery.verification.deadline_at. Refused unless the job's own publishing attempt can no longer post (never submitted, or its cloud-phone run ended) and no other job sends the same video to the same account; once declared, the job can never be retried. Without --post-url the post must be within four hours of --posted-at.",
           "supports_dry_run": true,
           "transport": "agent_cli_api"
+        },
+        {
+          "authorization": {
+            "authentication_required": true,
+            "enforcement": "museon_server",
+            "organization_bound": true,
+            "required_roles": [
+              "staff"
+            ],
+            "required_scopes": [
+              "agent_cli.access"
+            ],
+            "resource_policy": "server_evaluated_organization_and_resource_access"
+          },
+          "capability_key": "publish.job-create-manual",
+          "cli": "museoncli publish job +create-manual",
+          "domain": "publish",
+          "execution": "direct",
+          "name": "publish.job-create-manual",
+          "requires_confirmation": false,
+          "resource": "job",
+          "risk_level": "write",
+          "shortcut": "+create-manual",
+          "stability": "stable",
+          "summary": "Staff only: create a standalone manual-publication verification job for a post staff already made by hand (for example over ADB without scheduling through Museon) and have Museon find and verify that post on the account. Never submits to any publishing service and can never be retried through one. The created job starts in verifying and completes once the post is found, or fails at delivery.verification.deadline_at (after which publish job +verify-manual can re-declare it with --post-url).",
+          "supports_dry_run": true,
+          "transport": "agent_cli_api"
         }
       ],
       "research": [
@@ -69520,6 +69547,136 @@
       "shortcut": "+cancel",
       "stability": "stable",
       "summary": "Cancel a publish job that has not been published yet (scheduled no more than an hour ago). Requires an organization role that can edit.",
+      "supports_dry_run": true,
+      "transport": "agent_cli_api"
+    },
+    "publish.job-create-manual": {
+      "authorization": {
+        "authentication_required": true,
+        "enforcement": "museon_server",
+        "organization_bound": true,
+        "required_roles": [
+          "staff"
+        ],
+        "required_scopes": [
+          "agent_cli.access"
+        ],
+        "resource_policy": "server_evaluated_organization_and_resource_access"
+      },
+      "capability_key": "publish.job-create-manual",
+      "cli": "museoncli publish job +create-manual",
+      "domain": "publish",
+      "examples": [
+        "museoncli publish job +create-manual --account-id <account-id> --media-id <media-id> --caption <caption>",
+        "museoncli schema publish.job-create-manual"
+      ],
+      "execution": "direct",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "account_id": {
+            "description": "Social account UUID the post was published to.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "caption": {
+            "description": "Caption published with the post, used for platform matching and display.",
+            "maxLength": 10000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "idempotency_key": {
+            "description": "Stable key so retries replay the same verification job instead of creating a duplicate.",
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "media_id": {
+            "description": "Uploaded workspace media UUID that was published.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "post_url": {
+            "description": "The post's link on the account's platform, when known.",
+            "maxLength": 2048,
+            "minLength": 1,
+            "type": "string"
+          },
+          "posted_at": {
+            "description": "When the post went out by hand, with a timezone offset. Omit only when it went out just now.",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "account_id",
+          "media_id",
+          "caption"
+        ],
+        "type": "object"
+      },
+      "name": "publish.job-create-manual",
+      "output_schema": {
+        "description": "Unmodified API resource or receipt. museoncli publish job +get --id JOB_ID; delivery.stage stays verifying until the post is found (published) or the deadline passes (failed).",
+        "properties": {
+          "command": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "next_steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "organization": {
+            "description": "The organization this command addressed (id, name).",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "run": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "ok",
+          "command",
+          "data",
+          "run",
+          "warnings",
+          "next_steps"
+        ],
+        "type": "object"
+      },
+      "requires_confirmation": false,
+      "resource": "job",
+      "risk_level": "write",
+      "shortcut": "+create-manual",
+      "stability": "stable",
+      "summary": "Staff only: create a standalone manual-publication verification job for a post staff already made by hand (for example over ADB without scheduling through Museon) and have Museon find and verify that post on the account. Never submits to any publishing service and can never be retried through one. The created job starts in verifying and completes once the post is found, or fails at delivery.verification.deadline_at (after which publish job +verify-manual can re-declare it with --post-url).",
       "supports_dry_run": true,
       "transport": "agent_cli_api"
     },

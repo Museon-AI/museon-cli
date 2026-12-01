@@ -635,6 +635,7 @@ chapters:
           - publish.job-get: "delivery.stage says where the post stands; accepted is not published."
           - publish.job-cancel: "Not yet published and scheduled no more than an hour ago."
           - publish.job-verify-manual: "Staff, after posting a failed job by hand: pass --posted-at (and --post-url when known); it only verifies, never republishes."
+          - publish.job-create-manual: "Staff, after posting by hand with no prior Museon job (e.g. direct ADB): pass --account-id, --media-id, --caption (and optional --posted-at, --post-url, --idempotency-key) to create a verification-only job."
       - id: cloud-phone-session
         title: Drive an account's cloud phone
         when: ["adb", "cloud phone", "connect phone", "stream", "phone screen", "totp", "2fa", "login credentials", "云手机", "连手机", "投屏", "验证码", "账号密码"]
