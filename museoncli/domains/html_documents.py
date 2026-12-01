@@ -42,9 +42,7 @@ _STAFF_KEY = (
     "A staff API key does not gain staff support outside its organization role, and "
     "stays inside the organization it was issued in. The server decides."
 )
-_EDIT = (
-    " Museon staff only, and needs asset edit on the organization. " + _STAFF_KEY
-)
+_EDIT = " Museon staff only, and needs asset edit on the organization. " + _STAFF_KEY
 _READ = "Museon staff only, and needs asset read on the organization. " + _STAFF_KEY
 _SHARE_SLUG = {
     "type": ["string", "null"],

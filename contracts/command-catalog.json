@@ -13943,7 +13943,7 @@
           "risk_level": "read",
           "shortcut": "+get",
           "stability": "stable",
-          "summary": "Staff only: reveal one pool social account's resolved login credentials (effective login type, password, shared mailbox/Google SSO, Facebook Page parent inheritance, live 6-digit TOTP code, verification links, and third-party SSO). Accepts --id or full-pool --platform + --handle. Permanent TOTP seeds stay hidden unless --include-totp-secret is passed. Every call is audited.",
+          "summary": "Staff only: reveal one pool social account's resolved login credentials (effective login type, password, shared mailbox/Google SSO, Facebook Page parent inheritance, live 6-digit TOTP code, verification links, and third-party SSO). Accepts --id, full-pool --platform + --handle, or --gmail for the login identity itself. Permanent TOTP seeds stay hidden unless --include-totp-secret is passed. Every call is audited.",
           "supports_dry_run": false,
           "transport": "agent_cli_api"
         },
@@ -15076,6 +15076,180 @@
           "shortcut": "+remove",
           "stability": "stable",
           "summary": "Remove tags from a social account, keeping its other tags. --dry-run shows before and after. No version check: a tag change made between the read and the write is overwritten. Needs owner, admin or operator.",
+          "supports_dry_run": true,
+          "transport": "agent_cli_api"
+        },
+        {
+          "authorization": {
+            "authentication_required": true,
+            "enforcement": "museon_server",
+            "organization_bound": true,
+            "required_roles": [
+              "staff"
+            ],
+            "required_scopes": [
+              "agent_cli.access"
+            ],
+            "resource_policy": "server_evaluated_organization_and_resource_access"
+          },
+          "capability_key": "social-account.credential-identity-list",
+          "cli": "museoncli social-account credential-identity +list",
+          "domain": "social-account",
+          "execution": "direct",
+          "frontend_url_templates": [
+            {
+              "applies_when": {},
+              "description": "Open the social accounts page.",
+              "label": "Social accounts",
+              "path_template": "/social-accounts",
+              "required_fields": [],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts"
+            },
+            {
+              "applies_when": {},
+              "description": "Open one pool account performance page.",
+              "label": "Pool account performance",
+              "path_template": "/social-accounts/pool-accounts/{account_id}/performance",
+              "required_fields": [
+                "account_id"
+              ],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts/pool-accounts/{account_id}/performance"
+            },
+            {
+              "applies_when": {},
+              "description": "Open the account publish calendar.",
+              "label": "Account publish calendar",
+              "path_template": "/social-accounts/calendar",
+              "required_fields": [],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts/calendar"
+            }
+          ],
+          "name": "social-account.credential-identity-list",
+          "requires_confirmation": false,
+          "resource": "credential-identity",
+          "risk_level": "read",
+          "shortcut": "+list",
+          "stability": "stable",
+          "summary": "Staff only: The credential vault by login identity: each Gmail with whether it has a password and 2FA, its login status, the accounts that sign in with it, their phone and who last viewed it. Never returns secrets. Filters find what needs fixing: --missing totp, --login-status needs-verification, --unlinked.",
+          "supports_dry_run": false,
+          "transport": "agent_cli_api"
+        },
+        {
+          "authorization": {
+            "authentication_required": true,
+            "enforcement": "museon_server",
+            "organization_bound": true,
+            "required_roles": [
+              "staff"
+            ],
+            "required_scopes": [
+              "agent_cli.access"
+            ],
+            "resource_policy": "server_evaluated_organization_and_resource_access"
+          },
+          "capability_key": "social-account.credential-identity-get",
+          "cli": "museoncli social-account credential-identity +get",
+          "domain": "social-account",
+          "execution": "direct",
+          "frontend_url_templates": [
+            {
+              "applies_when": {},
+              "description": "Open the social accounts page.",
+              "label": "Social accounts",
+              "path_template": "/social-accounts",
+              "required_fields": [],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts"
+            },
+            {
+              "applies_when": {},
+              "description": "Open one pool account performance page.",
+              "label": "Pool account performance",
+              "path_template": "/social-accounts/pool-accounts/{account_id}/performance",
+              "required_fields": [
+                "account_id"
+              ],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts/pool-accounts/{account_id}/performance"
+            },
+            {
+              "applies_when": {},
+              "description": "Open the account publish calendar.",
+              "label": "Account publish calendar",
+              "path_template": "/social-accounts/calendar",
+              "required_fields": [],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts/calendar"
+            }
+          ],
+          "name": "social-account.credential-identity-get",
+          "requires_confirmation": false,
+          "resource": "credential-identity",
+          "risk_level": "read",
+          "shortcut": "+get",
+          "stability": "stable",
+          "summary": "Staff only: One login identity without secrets: backup email, which secrets exist, login status, registration batch, the accounts that sign in with it and who viewed or changed it. Secrets: credentials +get --gmail.",
+          "supports_dry_run": false,
+          "transport": "agent_cli_api"
+        },
+        {
+          "authorization": {
+            "authentication_required": true,
+            "enforcement": "museon_server",
+            "organization_bound": true,
+            "required_roles": [
+              "staff"
+            ],
+            "required_scopes": [
+              "agent_cli.access"
+            ],
+            "resource_policy": "server_evaluated_organization_and_resource_access"
+          },
+          "capability_key": "social-account.credential-identity-update",
+          "cli": "museoncli social-account credential-identity +update",
+          "domain": "social-account",
+          "execution": "direct",
+          "frontend_url_templates": [
+            {
+              "applies_when": {},
+              "description": "Open the social accounts page.",
+              "label": "Social accounts",
+              "path_template": "/social-accounts",
+              "required_fields": [],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts"
+            },
+            {
+              "applies_when": {},
+              "description": "Open one pool account performance page.",
+              "label": "Pool account performance",
+              "path_template": "/social-accounts/pool-accounts/{account_id}/performance",
+              "required_fields": [
+                "account_id"
+              ],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts/pool-accounts/{account_id}/performance"
+            },
+            {
+              "applies_when": {},
+              "description": "Open the account publish calendar.",
+              "label": "Account publish calendar",
+              "path_template": "/social-accounts/calendar",
+              "required_fields": [],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts/calendar"
+            }
+          ],
+          "name": "social-account.credential-identity-update",
+          "requires_confirmation": false,
+          "resource": "credential-identity",
+          "risk_level": "write",
+          "shortcut": "+update",
+          "stability": "stable",
+          "summary": "Staff only: Set a login identity's login status, or rotate its mailbox password, 2FA seed or backup mailbox. New secrets are read from files (never flags); the old values stay in encrypted history and the change is audited.",
           "supports_dry_run": true,
           "transport": "agent_cli_api"
         },
@@ -74905,6 +75079,478 @@
       "supports_dry_run": true,
       "transport": "agent_cli_api"
     },
+    "social-account.credential-identity-get": {
+      "authorization": {
+        "authentication_required": true,
+        "enforcement": "museon_server",
+        "organization_bound": true,
+        "required_roles": [
+          "staff"
+        ],
+        "required_scopes": [
+          "agent_cli.access"
+        ],
+        "resource_policy": "server_evaluated_organization_and_resource_access"
+      },
+      "capability_key": "social-account.credential-identity-get",
+      "cli": "museoncli social-account credential-identity +get",
+      "domain": "social-account",
+      "examples": [
+        "museoncli social-account credential-identity +get --gmail someone@gmail.com"
+      ],
+      "execution": "direct",
+      "frontend_url_templates": [
+        {
+          "applies_when": {},
+          "description": "Open the social accounts page.",
+          "label": "Social accounts",
+          "path_template": "/social-accounts",
+          "required_fields": [],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts"
+        },
+        {
+          "applies_when": {},
+          "description": "Open one pool account performance page.",
+          "label": "Pool account performance",
+          "path_template": "/social-accounts/pool-accounts/{account_id}/performance",
+          "required_fields": [
+            "account_id"
+          ],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts/pool-accounts/{account_id}/performance"
+        },
+        {
+          "applies_when": {},
+          "description": "Open the account publish calendar.",
+          "label": "Account publish calendar",
+          "path_template": "/social-accounts/calendar",
+          "required_fields": [],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts/calendar"
+        }
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "gmail": {
+            "description": "The login identity's Gmail / email address (case does not matter).",
+            "maxLength": 320,
+            "minLength": 3,
+            "type": "string"
+          }
+        },
+        "required": [
+          "gmail"
+        ],
+        "type": "object"
+      },
+      "name": "social-account.credential-identity-get",
+      "output_schema": {
+        "description": "data: gmail, backup_email, has_password, has_2fa, login_status, registration, accounts, history.",
+        "properties": {
+          "command": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "next_steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "organization": {
+            "description": "The organization this command addressed (id, name).",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "run": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "ok",
+          "command",
+          "data",
+          "run",
+          "warnings",
+          "next_steps"
+        ],
+        "type": "object"
+      },
+      "requires_confirmation": false,
+      "resource": "credential-identity",
+      "risk_level": "read",
+      "shortcut": "+get",
+      "stability": "stable",
+      "summary": "Staff only: One login identity without secrets: backup email, which secrets exist, login status, registration batch, the accounts that sign in with it and who viewed or changed it. Secrets: credentials +get --gmail.",
+      "supports_dry_run": false,
+      "transport": "agent_cli_api"
+    },
+    "social-account.credential-identity-list": {
+      "authorization": {
+        "authentication_required": true,
+        "enforcement": "museon_server",
+        "organization_bound": true,
+        "required_roles": [
+          "staff"
+        ],
+        "required_scopes": [
+          "agent_cli.access"
+        ],
+        "resource_policy": "server_evaluated_organization_and_resource_access"
+      },
+      "capability_key": "social-account.credential-identity-list",
+      "cli": "museoncli social-account credential-identity +list",
+      "domain": "social-account",
+      "examples": [
+        "museoncli social-account credential-identity +list --missing totp"
+      ],
+      "execution": "direct",
+      "frontend_url_templates": [
+        {
+          "applies_when": {},
+          "description": "Open the social accounts page.",
+          "label": "Social accounts",
+          "path_template": "/social-accounts",
+          "required_fields": [],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts"
+        },
+        {
+          "applies_when": {},
+          "description": "Open one pool account performance page.",
+          "label": "Pool account performance",
+          "path_template": "/social-accounts/pool-accounts/{account_id}/performance",
+          "required_fields": [
+            "account_id"
+          ],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts/pool-accounts/{account_id}/performance"
+        },
+        {
+          "applies_when": {},
+          "description": "Open the account publish calendar.",
+          "label": "Account publish calendar",
+          "path_template": "/social-accounts/calendar",
+          "required_fields": [],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts/calendar"
+        }
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "batch_id": {
+            "description": "Only Gmails of this registration batch.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "login_status": {
+            "description": "Only these login statuses (repeat).",
+            "items": {
+              "enum": [
+                "ok",
+                "needs-verification",
+                "recaptcha-blocked",
+                "locked",
+                "unknown"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "missing": {
+            "description": "Only identities missing this secret (repeat).",
+            "items": {
+              "enum": [
+                "password",
+                "totp"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "page": {
+            "description": "Page number, from 1.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "page_size": {
+            "description": "Identities per page (1-200, default 50).",
+            "maximum": 200,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "search": {
+            "description": "Gmail, account username or phone name contains this.",
+            "maxLength": 200,
+            "type": "string"
+          },
+          "unlinked": {
+            "description": "Only identities no account uses yet.",
+            "type": "boolean"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "name": "social-account.credential-identity-list",
+      "output_schema": {
+        "description": "data.summary, data.items (gmail, has_password, has_2fa, login_status, accounts, phone, last_viewed), page_info.",
+        "properties": {
+          "command": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "next_steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "organization": {
+            "description": "The organization this command addressed (id, name).",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "run": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "ok",
+          "command",
+          "data",
+          "run",
+          "warnings",
+          "next_steps"
+        ],
+        "type": "object"
+      },
+      "requires_confirmation": false,
+      "resource": "credential-identity",
+      "risk_level": "read",
+      "shortcut": "+list",
+      "stability": "stable",
+      "summary": "Staff only: The credential vault by login identity: each Gmail with whether it has a password and 2FA, its login status, the accounts that sign in with it, their phone and who last viewed it. Never returns secrets. Filters find what needs fixing: --missing totp, --login-status needs-verification, --unlinked.",
+      "supports_dry_run": false,
+      "transport": "agent_cli_api"
+    },
+    "social-account.credential-identity-update": {
+      "authorization": {
+        "authentication_required": true,
+        "enforcement": "museon_server",
+        "organization_bound": true,
+        "required_roles": [
+          "staff"
+        ],
+        "required_scopes": [
+          "agent_cli.access"
+        ],
+        "resource_policy": "server_evaluated_organization_and_resource_access"
+      },
+      "capability_key": "social-account.credential-identity-update",
+      "cli": "museoncli social-account credential-identity +update",
+      "domain": "social-account",
+      "examples": [
+        "museoncli social-account credential-identity +update --gmail someone@gmail.com --login-status locked --reason 'checkpoint on login'"
+      ],
+      "execution": "direct",
+      "frontend_url_templates": [
+        {
+          "applies_when": {},
+          "description": "Open the social accounts page.",
+          "label": "Social accounts",
+          "path_template": "/social-accounts",
+          "required_fields": [],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts"
+        },
+        {
+          "applies_when": {},
+          "description": "Open one pool account performance page.",
+          "label": "Pool account performance",
+          "path_template": "/social-accounts/pool-accounts/{account_id}/performance",
+          "required_fields": [
+            "account_id"
+          ],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts/pool-accounts/{account_id}/performance"
+        },
+        {
+          "applies_when": {},
+          "description": "Open the account publish calendar.",
+          "label": "Account publish calendar",
+          "path_template": "/social-accounts/calendar",
+          "required_fields": [],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts/calendar"
+        }
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "backup_email": {
+            "description": "New backup email.",
+            "maxLength": 320,
+            "type": "string"
+          },
+          "backup_password_file": {
+            "description": "File holding the backup mailbox's password.",
+            "type": "string"
+          },
+          "dry_run": {
+            "description": "Check the input and show it; send nothing.",
+            "type": "boolean"
+          },
+          "gmail": {
+            "description": "The login identity's Gmail / email address (case does not matter).",
+            "maxLength": 320,
+            "minLength": 3,
+            "type": "string"
+          },
+          "login_status": {
+            "description": "The identity's login status.",
+            "enum": [
+              "ok",
+              "needs-verification",
+              "recaptcha-blocked",
+              "locked",
+              "unknown"
+            ],
+            "type": "string"
+          },
+          "password_file": {
+            "description": "File holding the new mailbox password.",
+            "type": "string"
+          },
+          "reason": {
+            "description": "Why; recorded in the audit log.",
+            "maxLength": 200,
+            "type": "string"
+          },
+          "totp_secret_file": {
+            "description": "File holding the new 2FA seed (or the raw 2FA text).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "gmail"
+        ],
+        "type": "object"
+      },
+      "name": "social-account.credential-identity-update",
+      "output_schema": {
+        "description": "data: gmail, login_status, changed.",
+        "properties": {
+          "command": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "next_steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "organization": {
+            "description": "The organization this command addressed (id, name).",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "run": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "ok",
+          "command",
+          "data",
+          "run",
+          "warnings",
+          "next_steps"
+        ],
+        "type": "object"
+      },
+      "requires_confirmation": false,
+      "resource": "credential-identity",
+      "risk_level": "write",
+      "shortcut": "+update",
+      "stability": "stable",
+      "summary": "Staff only: Set a login identity's login status, or rotate its mailbox password, 2FA seed or backup mailbox. New secrets are read from files (never flags); the old values stay in encrypted history and the change is audited.",
+      "supports_dry_run": true,
+      "transport": "agent_cli_api"
+    },
     "social-account.credentials-bulk-get": {
       "authorization": {
         "authentication_required": true,
@@ -75657,12 +76303,37 @@
               "platform",
               "handle"
             ]
+          },
+          {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "account_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "handle"
+                  ]
+                }
+              ]
+            },
+            "required": [
+              "gmail"
+            ]
           }
         ],
         "properties": {
           "account_id": {
             "description": "Canonical UUID copied from a previous command response. Never pass placeholders ('?', 'TBD') or descriptive text; look the ID up first with the matching +list/+get command. Pool account UUID. Mutually exclusive with platform + handle.",
             "format": "uuid",
+            "type": "string"
+          },
+          "gmail": {
+            "description": "Login identity (Gmail / email). Mutually exclusive with account_id and platform + handle; reads the identity itself.",
+            "maxLength": 320,
+            "minLength": 3,
             "type": "string"
           },
           "handle": {
@@ -75752,7 +76423,7 @@
       "risk_level": "read",
       "shortcut": "+get",
       "stability": "stable",
-      "summary": "Staff only: reveal one pool social account's resolved login credentials (effective login type, password, shared mailbox/Google SSO, Facebook Page parent inheritance, live 6-digit TOTP code, verification links, and third-party SSO). Accepts --id or full-pool --platform + --handle. Permanent TOTP seeds stay hidden unless --include-totp-secret is passed. Every call is audited.",
+      "summary": "Staff only: reveal one pool social account's resolved login credentials (effective login type, password, shared mailbox/Google SSO, Facebook Page parent inheritance, live 6-digit TOTP code, verification links, and third-party SSO). Accepts --id, full-pool --platform + --handle, or --gmail for the login identity itself. Permanent TOTP seeds stay hidden unless --include-totp-secret is passed. Every call is audited.",
       "supports_dry_run": false,
       "transport": "agent_cli_api"
     },
@@ -75831,12 +76502,37 @@
               "platform",
               "handle"
             ]
+          },
+          {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "account_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "handle"
+                  ]
+                }
+              ]
+            },
+            "required": [
+              "gmail"
+            ]
           }
         ],
         "properties": {
           "account_id": {
             "description": "Canonical UUID copied from a previous command response. Never pass placeholders ('?', 'TBD') or descriptive text; look the ID up first with the matching +list/+get command. Pool account UUID. Mutually exclusive with platform + handle.",
             "format": "uuid",
+            "type": "string"
+          },
+          "gmail": {
+            "description": "Login identity (Gmail / email). Mutually exclusive with account_id and platform + handle; reads the identity itself.",
+            "maxLength": 320,
+            "minLength": 3,
             "type": "string"
           },
           "handle": {

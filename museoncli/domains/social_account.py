@@ -309,12 +309,28 @@ def _add_social_account_credential_target_arguments(parser: argparse.ArgumentPar
             "current organization). Leading @ is optional; requires --platform."
         ),
     )
+    parser.add_argument(
+        "--gmail",
+        help=(
+            "Login identity (Gmail / email) instead of an account: returns that mailbox's "
+            "password, backup email and live 2FA code, even when no account uses it yet."
+        ),
+    )
 
 
 def _build_social_account_credential_target_arguments(
     args: argparse.Namespace, *, command_label: str
 ) -> dict[str, Any]:
     payload = _load_structured_args(args)
+    if getattr(args, "gmail", None) is not None:
+        payload["gmail"] = args.gmail
+    gmail = str(payload.get("gmail") or "").strip()
+    if gmail:
+        if args.account_id or args.platform or args.handle or payload.get("account_id"):
+            raise ValueError(f"{command_label} accepts --gmail or an account, not both.")
+        payload["gmail"] = gmail
+        return payload
+    payload.pop("gmail", None)
     if args.account_id is not None:
         payload["account_id"] = args.account_id
     if args.platform is not None:
@@ -341,7 +357,7 @@ def _build_social_account_credential_target_arguments(
         payload.pop("account_id", None)
         payload.pop("username", None)
         return payload
-    raise ValueError(f"{command_label} requires --id or both --platform and --handle.")
+    raise ValueError(f"{command_label} requires --id or both --platform and --handle (or --gmail).")
 
 
 def _add_social_account_totp_code_arguments(parser: argparse.ArgumentParser) -> None:
@@ -408,6 +424,15 @@ def _social_account_totp_code_input_schema() -> dict[str, Any]:
                     "account_id; requires platform."
                 ),
             },
+            "gmail": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 320,
+                "description": (
+                    "Login identity (Gmail / email). Mutually exclusive with account_id and "
+                    "platform + handle; reads the identity itself."
+                ),
+            },
             "reason": {
                 "type": ["string", "null"],
                 "maxLength": 200,
@@ -417,6 +442,10 @@ def _social_account_totp_code_input_schema() -> dict[str, Any]:
         "oneOf": [
             {"required": ["account_id"], "not": {"required": ["handle"]}},
             {"required": ["platform", "handle"], "not": {"required": ["account_id"]}},
+            {
+                "required": ["gmail"],
+                "not": {"anyOf": [{"required": ["account_id"]}, {"required": ["handle"]}]},
+            },
         ],
     }
 
@@ -444,6 +473,15 @@ def _social_account_credentials_input_schema() -> dict[str, Any]:
                     "account_id; requires platform."
                 ),
             },
+            "gmail": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 320,
+                "description": (
+                    "Login identity (Gmail / email). Mutually exclusive with account_id and "
+                    "platform + handle; reads the identity itself."
+                ),
+            },
             "reason": {
                 "type": ["string", "null"],
                 "maxLength": 200,
@@ -461,6 +499,10 @@ def _social_account_credentials_input_schema() -> dict[str, Any]:
         "oneOf": [
             {"required": ["account_id"], "not": {"required": ["handle"]}},
             {"required": ["platform", "handle"], "not": {"required": ["account_id"]}},
+            {
+                "required": ["gmail"],
+                "not": {"anyOf": [{"required": ["account_id"]}, {"required": ["handle"]}]},
+            },
         ],
     }
 
@@ -1526,7 +1568,7 @@ def specs() -> list[CommandSpec]:
                 "Staff only: reveal one pool social account's resolved login credentials "
                 "(effective login type, password, shared mailbox/Google SSO, Facebook Page "
                 "parent inheritance, live 6-digit TOTP code, verification links, and "
-                "third-party SSO). Accepts --id or full-pool --platform + --handle. "
+                "third-party SSO). Accepts --id, full-pool --platform + --handle, or --gmail for the login identity itself. "
                 "Permanent TOTP seeds stay hidden unless --include-totp-secret is passed. "
                 "Every call is audited."
             ),
@@ -2399,10 +2441,31 @@ async def _execute_profile_edit_batch_submit(ctx: CommandContext) -> Any:
     return result
 
 
+_IDENTITIES = "/agent-cli/pool-accounts/credential-identities"
+
+
+async def _identity_id_for(ctx: CommandContext, gmail: str) -> str:
+    identity = agent_domain_result(
+        await ctx.api_data(ctx.cfg, "GET", f"{_IDENTITIES}/lookup", params={"email": gmail})
+    )
+    return str(identity["id"])
+
+
 async def _execute_totp_code_get(ctx: CommandContext) -> Any:
     cfg = ctx.cfg
     arguments = ctx.arguments
     api_data = ctx.api_data
+    gmail = str(arguments.get("gmail") or "").strip()
+    if gmail:
+        identity_id = await _identity_id_for(ctx, gmail)
+        return agent_domain_result(
+            await api_data(
+                cfg,
+                "POST",
+                f"{_IDENTITIES}/{identity_id}/totp-code",
+                json_body=_without_none({"reason": arguments.get("reason")}),
+            )
+        )
     account_id = str(arguments.get("account_id") or "").strip()
     if account_id:
         body = _without_none({"reason": arguments.get("reason")})
@@ -2441,6 +2504,22 @@ async def _execute_credentials_get(ctx: CommandContext) -> Any:
     cfg = ctx.cfg
     arguments = ctx.arguments
     api_data = ctx.api_data
+    gmail = str(arguments.get("gmail") or "").strip()
+    if gmail:
+        identity_id = await _identity_id_for(ctx, gmail)
+        return agent_domain_result(
+            await api_data(
+                cfg,
+                "POST",
+                f"{_IDENTITIES}/{identity_id}/reveal",
+                json_body=_without_none(
+                    {
+                        "reason": arguments.get("reason"),
+                        "include_totp_secret": bool(arguments.get("include_totp_secret", False)),
+                    }
+                ),
+            )
+        )
     account_id = str(arguments.get("account_id") or "").strip()
     if account_id:
         body = _without_none(
