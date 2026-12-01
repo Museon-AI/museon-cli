@@ -447,7 +447,9 @@ def _spec(
     required: tuple[str, ...] = (),
     risk: RiskLevel = "read",
     check: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
+    executors: dict[str, Any] | None = None,
 ) -> CommandSpec:
+    """One staff social-account command; other modules pass their own ``executors``."""
     props = dict(properties)
     if risk != "read":
         props["dry_run"] = {
@@ -523,7 +525,7 @@ def _spec(
         envelope["next_steps"] = [*envelope["next_steps"], *next_steps]
         return envelope
 
-    EXECUTORS[name] = execute
+    (EXECUTORS if executors is None else executors)[name] = execute
     return CommandSpec(
         domain=Domain.SOCIAL_ACCOUNT,
         resource=resource,

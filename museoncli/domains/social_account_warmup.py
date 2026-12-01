@@ -535,9 +535,7 @@ async def _handover_commit(
     )
 
 
-async def _folder_list(
-    ctx: CommandContext, _a: dict[str, Any]
-) -> tuple[Any, list[str], list[str]]:
+async def _folder_list(ctx: CommandContext, _a: dict[str, Any]) -> tuple[Any, list[str], list[str]]:
     data = await _call(ctx, "GET", "/folders")
     return (
         data,

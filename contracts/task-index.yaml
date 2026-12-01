@@ -643,10 +643,13 @@ chapters:
           - social-account.renew-phone-lease: "The relay renews every minute while ADB traffic flows."
           - social-account.get-stream-url
           - social-account.credentials-totp-code: "Staff: generate a live 6-digit 2FA code without exposing passwords or permanent TOTP seeds."
-          - social-account.credentials-get: "Staff: reveal resolved login password, shared mailbox/Google SSO, FB parent inheritance, and live 6-digit TOTP code (permanent seed omitted unless --include-totp-secret)."
+          - social-account.credentials-get: "Staff: --gmail reveals a login identity even with no account; otherwise reveal resolved login password, shared mailbox/Google SSO, FB parent inheritance, and live 6-digit TOTP code (permanent seed omitted unless --include-totp-secret)."
           - social-account.credentials-bulk-status: "Staff: inspect non-secret credential coverage and login types for up to 200 accounts."
           - social-account.credentials-bulk-totp-codes: "Staff: generate live 6-digit 2FA codes for up to 50 accounts without passwords or seeds."
           - social-account.credentials-bulk-get: "Staff: reveal resolved login credentials for up to 20 accounts (--reason required; seeds omitted unless --include-totp-secret)."
+          - social-account.credential-identity-list: "Staff: the vault by Gmail without secrets; --missing totp, --login-status needs-verification, --unlinked find what to fix."
+          - social-account.credential-identity-get: "One Gmail's accounts, status and who viewed it; no secrets."
+          - social-account.credential-identity-update: "Set --login-status or rotate secrets from --*-file (never flags); old values stay encrypted."
           - social-account.credentials-bulk-upsert: "Staff: batch-encrypt up to 200 credential rows from --file (.csv/.json) or --args-json; preview with --dry-run."
       - id: registration-sets
         title: Work through a batch of Gmail account registrations
