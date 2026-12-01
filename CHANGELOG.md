@@ -2,6 +2,14 @@
 
 Museon CLI follows semantic versioning for its package and command contract.
 
+## 3.8.0
+
+Staff: `html-documents +update` refreshes a published HTML page at its existing share URL, and HTML uploads/updates support up to 5 MB.
+
+- `html-documents +update --id <document-id> --file <file>` replaces the HTML of an existing document and preserves its share URL and visibility.
+- HTML uploads and updates accept UTF-8 files up to 5 MB (5,000,000 bytes) on servers with the increased HTML document limit.
+- The command contract revision moves with the package to 3.8.0. Sync the API's vendored `agent_cli_command_catalog.json` to this revision before tagging.
+
 ## 3.7.0
 
 Staff: `credentials +get/+totp-code --gmail` read a Gmail login identity directly, even when no account uses it yet.
