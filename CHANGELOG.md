@@ -2,6 +2,13 @@
 
 Museon CLI follows semantic versioning for its package and command contract.
 
+## 3.7.0
+
+Staff: `credentials +get/+totp-code --gmail` read a Gmail login identity directly, even when no account uses it yet.
+
+- New `credential-identity +list/+get/+update`: the credential vault by Gmail without secrets (filters for missing 2FA, needs verification, unlinked), plus login-status changes and secret rotation from files.
+- The command contract revision moves with the package to 3.7.0. Sync the API's vendored `agent_cli_command_catalog.json` to this revision before tagging.
+
 ## 3.6.0
 
 Staff: registration sets (one Gmail and the accounts registered from it).
