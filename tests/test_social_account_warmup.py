@@ -460,7 +460,7 @@ def test_handover_preview_and_commit_flow(monkeypatch) -> None:
     assert_organization_only(server)
 
 
-def test_ready_record_swap_history_and_supply_summary(monkeypatch) -> None:
+def test_ready_record_swap_and_history(monkeypatch) -> None:
     new_acct = "44444444-4444-4444-8444-444444444444"
     captured: list[tuple[str, Any]] = []
 
@@ -516,34 +516,10 @@ def test_ready_record_swap_history_and_supply_summary(monkeypatch) -> None:
             },
         )
 
-    def handle_supply(request: httpx.Request) -> httpx.Response:
-        captured.append(("supply-summary", dict(request.url.params)))
-        return httpx.Response(
-            200,
-            json={
-                "organization_id": "org-1",
-                "date": "2026-12-01",
-                "timezone": "Asia/Shanghai",
-                "window_days": 7,
-                "recent_batches": [{"id": "b1", "name": "Batch Nov30"}],
-                "totals": {
-                    "added_today": 3,
-                    "consumed_today": 1,
-                    "net_today": 2,
-                    "consumed_window": 4,
-                    "forecast_next_7d": 5,
-                    "recent_batches_available": 10,
-                    "gap_next_7d": 0,
-                },
-                "by_platform": [],
-            },
-        )
-
     server = Server(
         {
             ("POST", f"{ROOT}/ready/record-swap"): handle_record_swap,
             ("GET", f"{ROOT}/ready/history"): handle_history,
-            ("GET", f"{ROOT}/ready/supply-summary"): handle_supply,
         }
     )
 
@@ -604,24 +580,4 @@ def test_ready_record_swap_history_and_supply_summary(monkeypatch) -> None:
     assert captured[1][0] == "history"
     assert captured[1][1]["platform"] == "instagram"
     assert captured[1][1]["status"] == "confirmed"
-
-    sup_res = run(
-        monkeypatch,
-        server,
-        [
-            "social-account",
-            "ready",
-            "+supply-summary",
-            "--days",
-            "7",
-            "--recent-batches",
-            "2",
-            "--candidate-limit",
-            "5",
-        ],
-    )
-    assert sup_res["data"]["totals"]["forecast_next_7d"] == 5
-    assert captured[2][0] == "supply-summary"
-    assert captured[2][1]["recent_batches"] == "2"
-    assert captured[2][1]["candidate_limit"] == "5"
     assert_organization_only(server)

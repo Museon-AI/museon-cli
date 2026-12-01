@@ -685,7 +685,6 @@ chapters:
           - social-account.ready-release: "Release a lease back to ready, or quarantine with --failure-reason."
           - social-account.ready-record-swap: "Record a completed cloud-phone account swap in MuseOn's failover ledger and isolate the outgoing account."
           - social-account.ready-history: "Inspect account swap and failover audit history for the organization."
-          - social-account.ready-supply-summary: "Daily account supply/demand consumption, 7-day forecast, and verified cloud-phone stock from the newest registration batches."
       - id: social-account-handover
         title: Transfer social accounts to a customer organization (MuseOn staff)
         when: ["handover", "transfer account", "assign account to organization", "划号", "账号划转", "分配账号给客户"]

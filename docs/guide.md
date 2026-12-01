@@ -553,7 +553,6 @@ See: `selecting-accounts`, `safe-writes`, `organizations`
 15. `museoncli social-account ready +release --lease-token <lease-token>` (write): Release a lease back to ready, or quarantine with --failure-reason.
 16. `museoncli social-account ready +record-swap --reason logged-out --idempotency-key <stable-key>` (write): Record a completed cloud-phone account swap in MuseOn's failover ledger and isolate the outgoing account.
 17. `museoncli social-account ready +history` (read): Inspect account swap and failover audit history for the organization.
-18. `museoncli social-account ready +supply-summary` (read): Daily account supply/demand consumption, 7-day forecast, and verified cloud-phone stock from the newest registration batches.
 
 ## 5. Make and publish AI image posts (slideshows)
 

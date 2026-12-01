@@ -59,7 +59,7 @@ The tables below are generated — edit code, then run
 
 <!-- BEGIN GENERATED COMMANDS (scripts/gen_command_docs.py) -->
 
-547 commands across 18 domains (source of truth: `museoncli schema`).
+546 commands across 18 domains (source of truth: `museoncli schema`).
 
 ### research
 
@@ -173,7 +173,6 @@ The tables below are generated — edit code, then run
 | `social-account ready +release` | write | yes | — | direct | Release a claimed failover lease back to ready, or quarantine the backup account when --failure-reason is passed. |
 | `social-account ready +record-swap` | write | yes | — | direct | Record a completed cloud-phone account swap in MuseOn's failover ledger, verifying the replacement is bound to an active cloud phone and isolating the outgoing account. |
 | `social-account ready +history` | read | — | — | direct | List account swap and failover audit history for the selected organization. |
-| `social-account ready +supply-summary` | read | — | — | direct | Daily account supply/demand consumption, 7-day forecast, and available cloud-phone stock within the newest registration batches (ranked by warmup_valid_days DESC). |
 | `social-account handover +preview` | read | — | — | direct | Staff only: preview transferring one or more social accounts to a target organization (by --to-org name/UUID and --account <platform>:<handle> or --account-id), returning blockers, live enrollments, stop impact, and a preview token. |
 | `social-account handover +commit` | write | yes | `--yes` | direct | Staff only: commit transferring social accounts to a target organization (by --to-org name/UUID and --account <platform>:<handle> or --account-id) using a fresh preview token, releasing prior failover leases and carrying over warmup readiness. |
 | `social-account folder +list` | read | — | — | direct | Staff only: list live ownership/occupancy directory counts alongside editable classification folders. |

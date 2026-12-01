@@ -482,7 +482,7 @@ async def _ready_record_swap(
     data = await _call(ctx, "POST", "/ready/record-swap", body=body)
     steps = [
         "Tag the replacement account with standardized persona tags via social-account tag +add, "
-        "and inspect supply/demand with social-account ready +supply-summary."
+        "and inspect swap records anytime with social-account ready +history."
     ]
     return data, [], steps
 
@@ -504,28 +504,6 @@ async def _ready_history(
         },
     )
     return data, [], []
-
-
-async def _ready_supply_summary(
-    ctx: CommandContext, a: dict[str, Any]
-) -> tuple[Any, list[str], list[str]]:
-    data = await _call(
-        ctx,
-        "GET",
-        "/ready/supply-summary",
-        params={
-            "days": a.get("days", 7),
-            "recent_batches": a.get("recent_batches", 2),
-            "candidate_limit": a.get("candidate_limit", 10),
-            "timezone": a.get("timezone", "Asia/Shanghai"),
-        },
-    )
-    steps = [
-        "Pick replacements strictly from data.by_platform[].top_candidates (verified cloud-phone accounts "
-        "from the newest registration batches, sorted by warmup_valid_days DESC), then record swaps via "
-        "social-account ready +record-swap."
-    ]
-    return data, [], steps
 
 
 def _handover_request_body(a: dict[str, Any]) -> dict[str, Any]:
@@ -1797,46 +1775,6 @@ SPECS: list[CommandSpec] = [
         run=_ready_history,
         example="museoncli social-account ready +history --platform instagram --status confirmed",
         output="Paginated account swap/failover events with usernames, reasons, details, and timestamps.",
-    ),
-    _spec(
-        "ready",
-        "supply-summary",
-        summary=(
-            "Daily account supply/demand consumption, 7-day forecast, and available cloud-phone stock "
-            "within the newest registration batches (ranked by warmup_valid_days DESC)."
-        ),
-        properties={
-            "days": {
-                "type": "integer",
-                "minimum": 1,
-                "maximum": 30,
-                "default": 7,
-                "description": "Trailing consumption window in days for the 7-day demand forecast (default 7).",
-            },
-            "recent_batches": {
-                "type": "integer",
-                "minimum": 1,
-                "maximum": 10,
-                "default": 2,
-                "description": "Number of newest registration batches to include as replacement stock (default 2).",
-            },
-            "candidate_limit": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 50,
-                "default": 10,
-                "description": "Max top replacement candidates to return per platform (default 10).",
-            },
-            "timezone": {
-                "type": "string",
-                "maxLength": 64,
-                "default": "Asia/Shanghai",
-                "description": "IANA timezone for today's added/consumed date boundaries (default Asia/Shanghai).",
-            },
-        },
-        run=_ready_supply_summary,
-        example="museoncli social-account ready +supply-summary --days 7 --recent-batches 2",
-        output="Daily added/consumed/net totals, 7-day demand forecast, recent-batch cloud-phone stock, gap, and ranked candidates.",
     ),
     _spec(
         "handover",
