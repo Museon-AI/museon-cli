@@ -16651,6 +16651,122 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
+              "organization_member"
+            ],
+            "required_scopes": [
+              "agent_cli.access"
+            ],
+            "resource_policy": "server_evaluated_organization_and_resource_access"
+          },
+          "capability_key": "social-account.ready-record-swap",
+          "cli": "museoncli social-account ready +record-swap",
+          "domain": "social-account",
+          "execution": "direct",
+          "frontend_url_templates": [
+            {
+              "applies_when": {},
+              "description": "Open the social accounts page.",
+              "label": "Social accounts",
+              "path_template": "/social-accounts",
+              "required_fields": [],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts"
+            },
+            {
+              "applies_when": {},
+              "description": "Open one pool account performance page.",
+              "label": "Pool account performance",
+              "path_template": "/social-accounts/pool-accounts/{account_id}/performance",
+              "required_fields": [
+                "account_id"
+              ],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts/pool-accounts/{account_id}/performance"
+            },
+            {
+              "applies_when": {},
+              "description": "Open the account publish calendar.",
+              "label": "Account publish calendar",
+              "path_template": "/social-accounts/calendar",
+              "required_fields": [],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts/calendar"
+            }
+          ],
+          "name": "social-account.ready-record-swap",
+          "requires_confirmation": false,
+          "resource": "ready",
+          "risk_level": "write",
+          "shortcut": "+record-swap",
+          "stability": "stable",
+          "summary": "Record a completed cloud-phone account swap in MuseOn's failover ledger, verifying the replacement is bound to an active cloud phone and isolating the outgoing account.",
+          "supports_dry_run": true,
+          "transport": "agent_cli_api"
+        },
+        {
+          "authorization": {
+            "authentication_required": true,
+            "enforcement": "museon_server",
+            "organization_bound": true,
+            "required_roles": [
+              "organization_member"
+            ],
+            "required_scopes": [
+              "agent_cli.access"
+            ],
+            "resource_policy": "server_evaluated_organization_and_resource_access"
+          },
+          "capability_key": "social-account.ready-history",
+          "cli": "museoncli social-account ready +history",
+          "domain": "social-account",
+          "execution": "direct",
+          "frontend_url_templates": [
+            {
+              "applies_when": {},
+              "description": "Open the social accounts page.",
+              "label": "Social accounts",
+              "path_template": "/social-accounts",
+              "required_fields": [],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts"
+            },
+            {
+              "applies_when": {},
+              "description": "Open one pool account performance page.",
+              "label": "Pool account performance",
+              "path_template": "/social-accounts/pool-accounts/{account_id}/performance",
+              "required_fields": [
+                "account_id"
+              ],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts/pool-accounts/{account_id}/performance"
+            },
+            {
+              "applies_when": {},
+              "description": "Open the account publish calendar.",
+              "label": "Account publish calendar",
+              "path_template": "/social-accounts/calendar",
+              "required_fields": [],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/social-accounts/calendar"
+            }
+          ],
+          "name": "social-account.ready-history",
+          "requires_confirmation": false,
+          "resource": "ready",
+          "risk_level": "read",
+          "shortcut": "+history",
+          "stability": "stable",
+          "summary": "List account swap and failover audit history for the selected organization.",
+          "supports_dry_run": false,
+          "transport": "agent_cli_api"
+        },
+        {
+          "authorization": {
+            "authentication_required": true,
+            "enforcement": "museon_server",
+            "organization_bound": true,
+            "required_roles": [
               "staff"
             ],
             "required_scopes": [
@@ -79315,6 +79431,167 @@
       "supports_dry_run": true,
       "transport": "agent_cli_api"
     },
+    "social-account.ready-history": {
+      "authorization": {
+        "authentication_required": true,
+        "enforcement": "museon_server",
+        "organization_bound": true,
+        "required_roles": [
+          "organization_member"
+        ],
+        "required_scopes": [
+          "agent_cli.access"
+        ],
+        "resource_policy": "server_evaluated_organization_and_resource_access"
+      },
+      "capability_key": "social-account.ready-history",
+      "cli": "museoncli social-account ready +history",
+      "domain": "social-account",
+      "examples": [
+        "museoncli social-account ready +history --platform instagram --status confirmed"
+      ],
+      "execution": "direct",
+      "frontend_url_templates": [
+        {
+          "applies_when": {},
+          "description": "Open the social accounts page.",
+          "label": "Social accounts",
+          "path_template": "/social-accounts",
+          "required_fields": [],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts"
+        },
+        {
+          "applies_when": {},
+          "description": "Open one pool account performance page.",
+          "label": "Pool account performance",
+          "path_template": "/social-accounts/pool-accounts/{account_id}/performance",
+          "required_fields": [
+            "account_id"
+          ],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts/pool-accounts/{account_id}/performance"
+        },
+        {
+          "applies_when": {},
+          "description": "Open the account publish calendar.",
+          "label": "Account publish calendar",
+          "path_template": "/social-accounts/calendar",
+          "required_fields": [],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts/calendar"
+        }
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "page": {
+            "default": 1,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "page_size": {
+            "default": 50,
+            "maximum": 200,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "platform": {
+            "enum": [
+              "instagram",
+              "youtube",
+              "facebook",
+              "tiktok"
+            ],
+            "type": "string"
+          },
+          "since": {
+            "description": "ISO-8601 start timestamp with timezone (e.g. 2026-11-24T00:00:00Z).",
+            "type": "string"
+          },
+          "status": {
+            "description": "Filter by failover/swap status.",
+            "enum": [
+              "claimed",
+              "confirmed",
+              "released",
+              "expired"
+            ],
+            "type": "string"
+          },
+          "until": {
+            "description": "ISO-8601 end timestamp with timezone.",
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "name": "social-account.ready-history",
+      "output_schema": {
+        "description": "Paginated account swap/failover events with usernames, reasons, details, and timestamps.",
+        "properties": {
+          "command": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "next_steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "organization": {
+            "description": "The organization this command addressed (id, name).",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "run": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "ok",
+          "command",
+          "data",
+          "run",
+          "warnings",
+          "next_steps"
+        ],
+        "type": "object"
+      },
+      "requires_confirmation": false,
+      "resource": "ready",
+      "risk_level": "read",
+      "shortcut": "+history",
+      "stability": "stable",
+      "summary": "List account swap and failover audit history for the selected organization.",
+      "supports_dry_run": false,
+      "transport": "agent_cli_api"
+    },
     "social-account.ready-list": {
       "authorization": {
         "authentication_required": true,
@@ -79482,6 +79759,207 @@
       "stability": "stable",
       "summary": "List ready backup accounts in the selected organization for a platform, ranked by niche match, health score, and probe freshness, with pool diagnostics.",
       "supports_dry_run": false,
+      "transport": "agent_cli_api"
+    },
+    "social-account.ready-record-swap": {
+      "authorization": {
+        "authentication_required": true,
+        "enforcement": "museon_server",
+        "organization_bound": true,
+        "required_roles": [
+          "organization_member"
+        ],
+        "required_scopes": [
+          "agent_cli.access"
+        ],
+        "resource_policy": "server_evaluated_organization_and_resource_access"
+      },
+      "capability_key": "social-account.ready-record-swap",
+      "cli": "museoncli social-account ready +record-swap",
+      "domain": "social-account",
+      "examples": [
+        "museoncli social-account ready +record-swap --from-account ig:@old_handle --to-account ig:@new_cloud_handle --reason shadowban --idempotency-key swap-en01-20261201 --for-task-id EN-01 --detail '2 consecutive days views < 10'"
+      ],
+      "execution": "direct",
+      "frontend_url_templates": [
+        {
+          "applies_when": {},
+          "description": "Open the social accounts page.",
+          "label": "Social accounts",
+          "path_template": "/social-accounts",
+          "required_fields": [],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts"
+        },
+        {
+          "applies_when": {},
+          "description": "Open one pool account performance page.",
+          "label": "Pool account performance",
+          "path_template": "/social-accounts/pool-accounts/{account_id}/performance",
+          "required_fields": [
+            "account_id"
+          ],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts/pool-accounts/{account_id}/performance"
+        },
+        {
+          "applies_when": {},
+          "description": "Open the account publish calendar.",
+          "label": "Account publish calendar",
+          "path_template": "/social-accounts/calendar",
+          "required_fields": [],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/social-accounts/calendar"
+        }
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "detail": {
+            "description": "Diagnostic detail (e.g. slot, consecutive low-view dates; never include credentials).",
+            "maxLength": 1000,
+            "type": "string"
+          },
+          "dry_run": {
+            "description": "Validate the input locally without calling the server.",
+            "type": "boolean"
+          },
+          "evidence_uri": {
+            "description": "Optional redacted screenshot/artifact URI.",
+            "maxLength": 1000,
+            "type": "string"
+          },
+          "for_task_id": {
+            "description": "Optional publish task id or matrix slot key (e.g. EN-01).",
+            "maxLength": 120,
+            "type": "string"
+          },
+          "from_account": {
+            "description": "Outgoing broken/throttled social account as '<platform>:<handle>'.",
+            "type": "string"
+          },
+          "from_account_id": {
+            "description": "Outgoing broken/throttled social account UUID (or pass --from-account).",
+            "format": "uuid",
+            "type": "string"
+          },
+          "idempotency_key": {
+            "description": "Caller idempotency key so retries never duplicate a swap record.",
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "platform": {
+            "description": "Platform (inferred automatically when --from-account or --to-account is given).",
+            "enum": [
+              "instagram",
+              "youtube",
+              "facebook",
+              "tiktok"
+            ],
+            "type": "string"
+          },
+          "preview": {
+            "description": "Server-side validation of cloud-phone eligibility without writing the swap.",
+            "type": "boolean"
+          },
+          "reason": {
+            "description": "Why the outgoing account was replaced (e.g. shadowban, logged-out, banned).",
+            "enum": [
+              "logged-out",
+              "verification-required",
+              "banned",
+              "identity-mismatch",
+              "app-broken",
+              "cloud-phone-missing",
+              "shadowban",
+              "other"
+            ],
+            "type": "string"
+          },
+          "report_from_failure": {
+            "description": "Also quarantine/report failure on the outgoing account (default true; pass --no-report-from-failure to skip).",
+            "type": "boolean"
+          },
+          "to_account": {
+            "description": "Replacement cloud-phone social account as '<platform>:<handle>'.",
+            "type": "string"
+          },
+          "to_account_id": {
+            "description": "Replacement cloud-phone social account UUID (or pass --to-account).",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "idempotency_key"
+        ],
+        "type": "object"
+      },
+      "name": "social-account.ready-record-swap",
+      "output_schema": {
+        "description": "Recorded swap event id, outgoing failure status, and verified cloud-phone replacement.",
+        "properties": {
+          "command": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "next_steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "organization": {
+            "description": "The organization this command addressed (id, name).",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "run": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "ok",
+          "command",
+          "data",
+          "run",
+          "warnings",
+          "next_steps"
+        ],
+        "type": "object"
+      },
+      "requires_confirmation": false,
+      "resource": "ready",
+      "risk_level": "write",
+      "shortcut": "+record-swap",
+      "stability": "stable",
+      "summary": "Record a completed cloud-phone account swap in MuseOn's failover ledger, verifying the replacement is bound to an active cloud phone and isolating the outgoing account.",
+      "supports_dry_run": true,
       "transport": "agent_cli_api"
     },
     "social-account.ready-release": {

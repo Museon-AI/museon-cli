@@ -458,3 +458,126 @@ def test_handover_preview_and_commit_flow(monkeypatch) -> None:
         },
     )
     assert_organization_only(server)
+
+
+def test_ready_record_swap_and_history(monkeypatch) -> None:
+    new_acct = "44444444-4444-4444-8444-444444444444"
+    captured: list[tuple[str, Any]] = []
+
+    def handle_record_swap(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        captured.append(("record-swap", body))
+        return httpx.Response(
+            200,
+            json={
+                "recorded": True,
+                "idempotent_replay": False,
+                "dry_run": body["dry_run"],
+                "event_id": "evt-1",
+                "from_account_id": body["from_account_id"],
+                "from_username": "old_ig",
+                "to_account_id": body["to_account_id"],
+                "to_username": "new_ig",
+                "platform": body["platform"],
+                "reason": body["reason"],
+                "detail": body["detail"],
+                "task_id": body.get("for_task_id"),
+                "status": "confirmed",
+                "from_failure_reported": body["report_from_failure"],
+                "created_at": "2026-12-01T06:00:00+00:00",
+            },
+        )
+
+    def handle_history(request: httpx.Request) -> httpx.Response:
+        captured.append(("history", dict(request.url.params)))
+        return httpx.Response(
+            200,
+            json={
+                "organization_id": "org-1",
+                "items": [
+                    {
+                        "id": "evt-1",
+                        "platform": "instagram",
+                        "status": "confirmed",
+                        "from_account_id": ACCT_ID,
+                        "from_username": "old_ig",
+                        "to_account_id": new_acct,
+                        "to_username": "new_ig",
+                        "reason": "shadowban",
+                        "detail": "2 days < 10 views",
+                        "task_id": "EN-01",
+                        "idempotency_key": "swap-1",
+                    }
+                ],
+                "total": 1,
+                "page": 1,
+                "page_size": 50,
+                "has_more": False,
+            },
+        )
+
+    server = Server(
+        {
+            ("POST", f"{ROOT}/ready/record-swap"): handle_record_swap,
+            ("GET", f"{ROOT}/ready/history"): handle_history,
+        }
+    )
+
+    swap_res = run(
+        monkeypatch,
+        server,
+        [
+            "social-account",
+            "ready",
+            "+record-swap",
+            "--from-account-id",
+            ACCT_ID,
+            "--to-account-id",
+            new_acct,
+            "--platform",
+            "instagram",
+            "--reason",
+            "shadowban",
+            "--idempotency-key",
+            "swap-1",
+            "--for-task-id",
+            "EN-01",
+            "--detail",
+            "2 days < 10 views",
+            "--no-report-from-failure",
+        ],
+    )
+    assert swap_res["data"]["recorded"] is True
+    assert captured[0] == (
+        "record-swap",
+        {
+            "from_account_id": ACCT_ID,
+            "to_account_id": new_acct,
+            "platform": "instagram",
+            "reason": "shadowban",
+            "idempotency_key": "swap-1",
+            "detail": "2 days < 10 views",
+            "for_task_id": "EN-01",
+            "report_from_failure": False,
+            "dry_run": False,
+        },
+    )
+
+    hist_res = run(
+        monkeypatch,
+        server,
+        [
+            "social-account",
+            "ready",
+            "+history",
+            "--platform",
+            "instagram",
+            "--status",
+            "confirmed",
+        ],
+    )
+    assert hist_res["data"]["total"] == 1
+    assert captured[1][0] == "history"
+    assert captured[1][1]["platform"] == "instagram"
+    assert captured[1][1]["status"] == "confirmed"
+    assert_organization_only(server)

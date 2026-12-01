@@ -683,6 +683,8 @@ chapters:
           - social-account.ready-claim: "Atomically reserve one ready backup account under a timed lease."
           - social-account.ready-confirm: "Confirm failover takeover (moves backup to in-use)."
           - social-account.ready-release: "Release a lease back to ready, or quarantine with --failure-reason."
+          - social-account.ready-record-swap: "Record a completed cloud-phone account swap in MuseOn's failover ledger and isolate the outgoing account."
+          - social-account.ready-history: "Inspect account swap and failover audit history for the organization."
       - id: social-account-handover
         title: Transfer social accounts to a customer organization (MuseOn staff)
         when: ["handover", "transfer account", "assign account to organization", "划号", "账号划转", "分配账号给客户"]

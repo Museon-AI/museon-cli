@@ -41,6 +41,8 @@ RETAINED = {
     "ready-claim",
     "ready-confirm",
     "ready-release",
+    "ready-record-swap",
+    "ready-history",
     "handover-preview",
     "handover-commit",
     "connect-adb",

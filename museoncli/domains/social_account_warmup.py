@@ -456,6 +456,56 @@ async def _ready_release(
     return data, [], []
 
 
+async def _ready_record_swap(
+    ctx: CommandContext, a: dict[str, Any]
+) -> tuple[Any, list[str], list[str]]:
+    from_account_id = a.get("from_account_id")
+    if not from_account_id and a.get("from_account"):
+        from_account_id = await resolve_org_account_id(ctx, account=str(a["from_account"]))
+    to_account_id = a.get("to_account_id")
+    if not to_account_id and a.get("to_account"):
+        to_account_id = await resolve_org_account_id(ctx, account=str(a["to_account"]))
+    body: dict[str, Any] = {
+        "from_account_id": from_account_id,
+        "to_account_id": to_account_id,
+        "platform": a["platform"],
+        "reason": _snake(str(a["reason"])),
+        "idempotency_key": a["idempotency_key"],
+        "detail": a.get("detail", ""),
+        "report_from_failure": bool(a.get("report_from_failure", True)),
+        "dry_run": bool(a.get("preview", False)),
+    }
+    if a.get("for_task_id"):
+        body["for_task_id"] = a["for_task_id"]
+    if a.get("evidence_uri"):
+        body["evidence_uri"] = a["evidence_uri"]
+    data = await _call(ctx, "POST", "/ready/record-swap", body=body)
+    steps = [
+        "Tag the replacement account with standardized persona tags via social-account tag +add, "
+        "and inspect swap records anytime with social-account ready +history."
+    ]
+    return data, [], steps
+
+
+async def _ready_history(
+    ctx: CommandContext, a: dict[str, Any]
+) -> tuple[Any, list[str], list[str]]:
+    data = await _call(
+        ctx,
+        "GET",
+        "/ready/history",
+        params={
+            "platform": a.get("platform"),
+            "status": a.get("status"),
+            "since": a.get("since"),
+            "until": a.get("until"),
+            "page": a.get("page", 1),
+            "page_size": a.get("page_size", 50),
+        },
+    )
+    return data, [], []
+
+
 def _handover_request_body(a: dict[str, Any]) -> dict[str, Any]:
     body: dict[str, Any] = {}
     if a.get("to_organization_id"):
@@ -687,6 +737,55 @@ def _check_ready_confirm(payload: dict[str, Any]) -> dict[str, Any]:
     if payload.get("from_account"):
         ref = parse_account_ref(str(payload["from_account"]), flag="--from-account")
         payload["from_account"] = f"{ref['platform']}:@{ref['handle']}"
+    return payload
+
+
+def _check_ready_record_swap(payload: dict[str, Any]) -> dict[str, Any]:
+    has_from_id = bool(payload.get("from_account_id"))
+    has_from_ref = bool(payload.get("from_account"))
+    if has_from_id and has_from_ref:
+        raise ValueError("Use either --from-account or --from-account-id, not both.")
+    if not has_from_id and not has_from_ref:
+        raise ValueError(
+            "Specify the outgoing account via --from-account <platform>:<handle> or --from-account-id <uuid>."
+        )
+
+    has_to_id = bool(payload.get("to_account_id"))
+    has_to_ref = bool(payload.get("to_account"))
+    if has_to_id and has_to_ref:
+        raise ValueError("Use either --to-account or --to-account-id, not both.")
+    if not has_to_id and not has_to_ref:
+        raise ValueError(
+            "Specify the replacement account via --to-account <platform>:<handle> or --to-account-id <uuid>."
+        )
+
+    inferred_plat: str | None = None
+    if has_from_ref:
+        ref = parse_account_ref(str(payload["from_account"]), flag="--from-account")
+        payload["from_account"] = f"{ref['platform']}:@{ref['handle']}"
+        inferred_plat = ref["platform"]
+    if has_to_ref:
+        ref = parse_account_ref(str(payload["to_account"]), flag="--to-account")
+        payload["to_account"] = f"{ref['platform']}:@{ref['handle']}"
+        if inferred_plat and inferred_plat != ref["platform"]:
+            raise ValueError(
+                f"--from-account platform {inferred_plat!r} does not match --to-account platform {ref['platform']!r}."
+            )
+        inferred_plat = ref["platform"]
+
+    if payload.get("platform"):
+        given_plat = normalize_platform(str(payload["platform"]))
+        if inferred_plat and given_plat != inferred_plat:
+            raise ValueError(
+                f"--platform {given_plat!r} does not match account platform {inferred_plat!r}."
+            )
+        payload["platform"] = given_plat
+    elif inferred_plat:
+        payload["platform"] = inferred_plat
+    else:
+        raise ValueError(
+            "Missing required input: --platform (or pass --from-account / --to-account as '<platform>:<handle>')."
+        )
     return payload
 
 
@@ -1575,6 +1674,107 @@ SPECS: list[CommandSpec] = [
         run=_ready_release,
         example=f"museoncli social-account ready +release --lease-token {EXAMPLE_LEASE} --failure-reason logged-out",
         output="Released lease result and updated account readiness status.",
+    ),
+    _spec(
+        "ready",
+        "record-swap",
+        summary=(
+            "Record a completed cloud-phone account swap in MuseOn's failover ledger, "
+            "verifying the replacement is bound to an active cloud phone and isolating the outgoing account."
+        ),
+        properties={
+            "from_account_id": {
+                **_UUID,
+                "description": "Outgoing broken/throttled social account UUID (or pass --from-account).",
+            },
+            "from_account": {
+                "type": "string",
+                "description": "Outgoing broken/throttled social account as '<platform>:<handle>'.",
+            },
+            "to_account_id": {
+                **_UUID,
+                "description": "Replacement cloud-phone social account UUID (or pass --to-account).",
+            },
+            "to_account": {
+                "type": "string",
+                "description": "Replacement cloud-phone social account as '<platform>:<handle>'.",
+            },
+            "platform": {
+                "type": "string",
+                "enum": list(PLATFORMS),
+                "description": "Platform (inferred automatically when --from-account or --to-account is given).",
+            },
+            "reason": {
+                "type": "string",
+                "enum": list(FAILURE_REASONS),
+                "description": "Why the outgoing account was replaced (e.g. shadowban, logged-out, banned).",
+            },
+            "idempotency_key": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "description": "Caller idempotency key so retries never duplicate a swap record.",
+            },
+            "detail": {
+                "type": "string",
+                "maxLength": 1000,
+                "description": "Diagnostic detail (e.g. slot, consecutive low-view dates; never include credentials).",
+            },
+            "for_task_id": {
+                "type": "string",
+                "maxLength": 120,
+                "description": "Optional publish task id or matrix slot key (e.g. EN-01).",
+            },
+            "evidence_uri": {
+                "type": "string",
+                "maxLength": 1000,
+                "description": "Optional redacted screenshot/artifact URI.",
+            },
+            "report_from_failure": {
+                "type": "boolean",
+                "description": "Also quarantine/report failure on the outgoing account (default true; pass --no-report-from-failure to skip).",
+            },
+            "preview": {
+                "type": "boolean",
+                "description": "Server-side validation of cloud-phone eligibility without writing the swap.",
+            },
+        },
+        required=("reason", "idempotency_key"),
+        risk="write",
+        check=_check_ready_record_swap,
+        run=_ready_record_swap,
+        example=(
+            "museoncli social-account ready +record-swap --from-account ig:@old_handle "
+            "--to-account ig:@new_cloud_handle --reason shadowban --idempotency-key swap-en01-20261201 "
+            "--for-task-id EN-01 --detail '2 consecutive days views < 10'"
+        ),
+        output="Recorded swap event id, outgoing failure status, and verified cloud-phone replacement.",
+    ),
+    _spec(
+        "ready",
+        "history",
+        summary="List account swap and failover audit history for the selected organization.",
+        properties={
+            "platform": {"type": "string", "enum": list(PLATFORMS)},
+            "status": {
+                "type": "string",
+                "enum": ["claimed", "confirmed", "released", "expired"],
+                "description": "Filter by failover/swap status.",
+            },
+            "since": {
+                "type": "string",
+                "description": "ISO-8601 start timestamp with timezone (e.g. 2026-11-24T00:00:00Z).",
+            },
+            "until": {
+                "type": "string",
+                "description": "ISO-8601 end timestamp with timezone.",
+            },
+            "page": {"type": "integer", "minimum": 1, "default": 1},
+            "page_size": {"type": "integer", "minimum": 1, "maximum": 200, "default": 50},
+        },
+        run=_ready_history,
+        example="museoncli social-account ready +history --platform instagram --status confirmed",
+        output="Paginated account swap/failover events with usernames, reasons, details, and timestamps.",
     ),
     _spec(
         "handover",

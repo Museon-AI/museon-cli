@@ -22,7 +22,7 @@ after changing specs; `tests/test_docs_sync.py` fails CI on drift.
 
 <!-- BEGIN GENERATED COMMANDS (scripts/gen_command_docs.py) -->
 
-544 commands across 18 domains (source of truth: `museoncli schema`).
+546 commands across 18 domains (source of truth: `museoncli schema`).
 
 ### research
 
@@ -134,6 +134,8 @@ after changing specs; `tests/test_docs_sync.py` fails CI on drift.
 | `social-account ready +claim` | write | yes | — | direct | Atomically claim one ready backup account in the selected organization under a timed lease (FOR UPDATE SKIP LOCKED + idempotency key) for cloud-phone publish failover. |
 | `social-account ready +confirm` | write | yes | — | direct | Confirm a claimed failover lease after the backup account takes over publishing (moves to in-use). |
 | `social-account ready +release` | write | yes | — | direct | Release a claimed failover lease back to ready, or quarantine the backup account when --failure-reason is passed. |
+| `social-account ready +record-swap` | write | yes | — | direct | Record a completed cloud-phone account swap in MuseOn's failover ledger, verifying the replacement is bound to an active cloud phone and isolating the outgoing account. |
+| `social-account ready +history` | read | — | — | direct | List account swap and failover audit history for the selected organization. |
 | `social-account handover +preview` | read | — | — | direct | Staff only: preview transferring one or more social accounts to a target organization (by --to-org name/UUID and --account <platform>:<handle> or --account-id), returning blockers, live enrollments, stop impact, and a preview token. |
 | `social-account handover +commit` | write | yes | `--yes` | direct | Staff only: commit transferring social accounts to a target organization (by --to-org name/UUID and --account <platform>:<handle> or --account-id) using a fresh preview token, releasing prior failover leases and carrying over warmup readiness. |
 | `social-account folder +list` | read | — | — | direct | Staff only: list live ownership/occupancy directory counts alongside editable classification folders. |
