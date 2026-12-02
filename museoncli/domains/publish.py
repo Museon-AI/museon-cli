@@ -349,6 +349,7 @@ def specs() -> list[CommandSpec]:
             readback="museoncli publish job +get --id JOB_ID; verify status cancelled.",
         ),
         _verify_manual_spec(),
+        _create_manual_spec(),
     ]
 
 
@@ -389,3 +390,90 @@ def _verify_manual_spec() -> CommandSpec:
         ),
     )
     return replace(spec, required_roles=("staff",))
+
+
+async def _create_manual(ctx: CommandContext) -> dict[str, Any]:
+    body = {k: v for k, v in ctx.arguments.items() if v is not None}
+    key = body.get("idempotency_key")
+    kwargs: dict[str, Any] = {"json_body": body, "unwrap_success": True}
+    if key is not None:
+        kwargs["idempotency_key"] = key
+    raw = await ctx.api_data_v2(ctx.cfg, "POST", "/pool-accounts/jobs/manual-publication", **kwargs)
+    result = direct_api_envelope("publish.job-create-manual", raw, site_url=ctx.cfg.site_url)
+    result["warnings"].append("Receipt only; verify persisted state before dependent writes.")
+    result["next_steps"].append(
+        "museoncli publish job +get --id JOB_ID; delivery.stage stays verifying until the "
+        "post is found (published) or the deadline passes (failed)."
+    )
+    return result
+
+
+def _create_manual_spec() -> CommandSpec:
+    spec = _command(
+        "job",
+        "create-manual",
+        "POST",
+        "/pool-accounts/jobs/manual-publication",
+        {
+            "account_id": {
+                **U,
+                "description": "Social account UUID the post was published to.",
+            },
+            "media_id": {
+                **U,
+                "description": "Uploaded workspace media UUID that was published.",
+            },
+            "caption": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 10000,
+                "description": "Caption published with the post, used for platform matching and display.",
+            },
+            "posted_at": {
+                **DT,
+                "description": "When the post went out by hand, with a timezone offset. "
+                "Omit only when it went out just now.",
+            },
+            "post_url": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2048,
+                "description": "The post's link on the account's platform, when known.",
+            },
+            "idempotency_key": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "description": "Stable key so retries replay the same verification job instead of creating a duplicate.",
+            },
+        },
+        required=("account_id", "media_id", "caption"),
+        write=True,
+        domain=Domain.PUBLISH,
+        summary=(
+            "Staff only: create a standalone manual-publication verification job for a post "
+            "staff already made by hand (for example over ADB without scheduling through Museon) "
+            "and have Museon find and verify that post on the account. Never submits to any "
+            "publishing service and can never be retried through one. The created job starts "
+            "in verifying and completes once the post is found, or fails at "
+            "delivery.verification.deadline_at (after which publish job +verify-manual can "
+            "re-declare it with --post-url)."
+        ),
+        readback=(
+            "museoncli publish job +get --id JOB_ID; delivery.stage stays verifying until the "
+            "post is found (published) or the deadline passes (failed)."
+        ),
+    )
+    original_build = spec.build_arguments
+
+    def build(args: Any) -> dict[str, Any]:
+        payload = original_build(args)
+        if not str(payload.get("caption", "")).strip():
+            raise ValueError("caption must not be blank")
+        key = payload.get("idempotency_key")
+        if key is not None and (not key.strip() or any(c in key for c in "\r\n")):
+            raise ValueError("idempotency_key must be non-empty and must not contain newlines")
+        return payload
+
+    EXECUTORS[spec.schema_name] = _create_manual
+    return replace(spec, required_roles=("staff",), build_arguments=build)

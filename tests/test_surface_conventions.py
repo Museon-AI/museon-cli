@@ -36,6 +36,7 @@ STAFF_COMMANDS = {
     "staff-ops.read-supabase",
     "staff-ops.search-logs",
     "publish.job-verify-manual",
+    "publish.job-create-manual",
     "social-account.credentials-totp-code",
     "social-account.credentials-get",
     "social-account.credentials-bulk-status",

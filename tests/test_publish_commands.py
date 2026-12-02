@@ -313,3 +313,140 @@ def test_job_reads_keep_the_delivery_report_but_not_provider_identity(monkeypatc
         "delivery": {"stage": "verifying", "upstream": reported, "verification": verification},
     }
     assert legacy == {"id": MEDIA, "status": "published", "delivery": None}
+
+
+def test_job_create_manual_posts_body_with_idempotency_key(monkeypatch, tmp_path):
+    captured = []
+    expected_response = {
+        "task_id": TASK,
+        "status": "submitted",
+        "plan_id": "80000000-0000-4000-8000-000000000008",
+        "posted_at": "2030-10-01T18:00:00+08:00",
+        "deadline_at": "2030-10-01T20:00:00+08:00",
+    }
+
+    def handler(request):
+        captured.append((request.method, request.url.path, json.loads(request.content), dict(request.headers)))
+        return httpx.Response(200, json=expected_response)
+
+    setup(monkeypatch, tmp_path, handler)
+    result = asyncio.run(
+        cli.dispatch(
+            cli.build_parser().parse_args(
+                [
+                    "publish",
+                    "job",
+                    "+create-manual",
+                    "--account-id",
+                    ACCOUNT,
+                    "--media-id",
+                    MEDIA,
+                    "--caption",
+                    "Posted directly via ADB #Meshy",
+                    "--posted-at",
+                    "2030-10-01T18:00:00+08:00",
+                    "--post-url",
+                    "https://www.instagram.com/reel/ABC123/",
+                    "--idempotency-key",
+                    "adb-manual-run-001",
+                ]
+            )
+        )
+    )
+
+    assert result["command"] == "publish.job-create-manual"
+    assert result["data"] == expected_response
+    assert len(captured) == 1
+    method, path, body, headers = captured[0]
+    assert method == "POST"
+    assert path == "/api/v2/pool-accounts/jobs/manual-publication"
+    assert body == {
+        "account_id": ACCOUNT,
+        "media_id": MEDIA,
+        "caption": "Posted directly via ADB #Meshy",
+        "posted_at": "2030-10-01T18:00:00+08:00",
+        "post_url": "https://www.instagram.com/reel/ABC123/",
+        "idempotency_key": "adb-manual-run-001",
+    }
+    assert headers.get("idempotency-key") == "adb-manual-run-001"
+
+
+def test_job_create_manual_minimal_required_fields_and_dry_run(monkeypatch, tmp_path):
+    requests = []
+
+    def handler(request):
+        requests.append(request)
+        return httpx.Response(500)
+
+    setup(monkeypatch, tmp_path, handler)
+    result = asyncio.run(
+        cli.dispatch(
+            cli.build_parser().parse_args(
+                [
+                    "publish",
+                    "job",
+                    "+create-manual",
+                    "--account-id",
+                    ACCOUNT,
+                    "--media-id",
+                    MEDIA,
+                    "--caption",
+                    "Direct ADB post",
+                    "--dry-run",
+                ]
+            )
+        )
+    )
+
+    assert result["command"] == "publish.job-create-manual"
+    assert result["data"]["dry_run"] is True
+    assert requests == []
+
+
+def test_job_create_manual_rejects_blank_caption_and_newline_idempotency_key(monkeypatch, tmp_path):
+    requests = []
+
+    def handler(request):
+        requests.append(request)
+        return httpx.Response(500)
+
+    setup(monkeypatch, tmp_path, handler)
+    with pytest.raises(ValueError, match="caption must not be blank"):
+        asyncio.run(
+            cli.dispatch(
+                cli.build_parser().parse_args(
+                    [
+                        "publish",
+                        "job",
+                        "+create-manual",
+                        "--account-id",
+                        ACCOUNT,
+                        "--media-id",
+                        MEDIA,
+                        "--caption",
+                        "   ",
+                    ]
+                )
+            )
+        )
+    with pytest.raises(ValueError, match="idempotency_key"):
+        asyncio.run(
+            cli.dispatch(
+                cli.build_parser().parse_args(
+                    [
+                        "publish",
+                        "job",
+                        "+create-manual",
+                        "--account-id",
+                        ACCOUNT,
+                        "--media-id",
+                        MEDIA,
+                        "--caption",
+                        "Valid caption",
+                        "--idempotency-key",
+                        "bad\nkey",
+                    ]
+                )
+            )
+        )
+    assert requests == []
