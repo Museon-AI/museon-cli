@@ -369,12 +369,17 @@ chapters:
           - ugc.task-release
       - id: ugc-message-creator
         title: Read and send messages to a creator
-        when: ["message creator", "dm creator", "conversation", "reply to creator", "send message", "retry message", "discord channel messages", "concierge inbox", "私信达人", "发消息", "回复达人", "聊天记录", "私人频道消息", "客服收件箱"]
+        when: ["message creator", "dm creator", "conversation", "reply to creator", "send message", "retry message", "私信达人", "发消息", "回复达人", "聊天记录"]
         steps:
           - ugc.message-list: "The conversation with one enrolled creator, newest first."
           - ugc.message-send: "--enrollment-id: their project page; --campaign-id with --creative-id: about one video, pushed to Discord. Keep the returned idempotency_key for a retry."
           - ugc.message-retry: "--id is the failed delivery's intent_id from the message ledger."
           - ugc.message-resend-card: "--kind contract-card|onboarding-card."
+      - id: ugc-discord-messages
+        title: Read Discord private channels, send 1:1 messages and reply to Concierge (MuseOn staff)
+        when: ["discord channel messages", "discord history", "send discord message", "concierge inbox", "concierge reply", "私人频道消息", "Discord私信", "客服收件箱"]
+        before: MuseOn staff only (is_staff).
+        steps:
           - ugc.discord-message-list: "Read collected Discord private-channel chat history for a Campaign (filter by --enrollment-id or --channel-id)."
           - ugc.discord-message-search: "Search collected Discord private-channel messages across a Campaign by keyword."
           - ugc.discord-message-send: "Send a 1:1 plain-text message via MuseOn Bot into one enrollment's bound Discord private channel (--reply-to-message-id, --mention-creator)."

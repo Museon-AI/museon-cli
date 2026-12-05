@@ -25,7 +25,6 @@ from museoncli.domains._ugc_writes import (
     DRY_RUN,
     OUTBOUND,
     OUTBOUND_NOTE,
-    ROLE_MESSAGE,
     _ask_next_step,
     _dicts,
     _get,
@@ -60,9 +59,8 @@ _ISO_DATETIME_SCHEMA: dict[str, Any] = {
     "type": "string",
     "format": "date-time",
 }
-_ROLE_READ = (
-    " Role: owner, admin, or an operator assigned to the Campaign; members cannot read it."
-)
+_STAFF_ONLY = " MuseOn staff only (is_staff)."
+_STAFF_ROLES = ("staff",)
 
 
 def _snowflake(value: Any, *, flag: str) -> str:
@@ -497,11 +495,12 @@ def specs() -> list[CommandSpec]:
             summary=(
                 "Read collected Discord messages from creators' bound private channels in a UGC "
                 "Campaign, newest first. Filter by --enrollment-id or --channel-id for one creator."
-                + _ROLE_READ
+                + _STAFF_ONLY
             ),
             adapter_tool_name="ugc_discord_message_list",
             risk_level="read",
             execution="direct",
+            required_roles=_STAFF_ROLES,
             input_schema=_schema(
                 {
                     "campaign_id": CAMPAIGN_ID,
@@ -548,11 +547,12 @@ def specs() -> list[CommandSpec]:
             shortcut="+search",
             summary=(
                 "Search collected Discord private-channel messages across a UGC Campaign by keyword "
-                "(e.g. payout, Wise, W-8, warmup)." + _ROLE_READ
+                "(e.g. payout, Wise, W-8, warmup)." + _STAFF_ONLY
             ),
             adapter_tool_name="ugc_discord_message_search",
             risk_level="read",
             execution="direct",
+            required_roles=_STAFF_ROLES,
             input_schema=_schema(
                 {
                     "campaign_id": CAMPAIGN_ID,
@@ -604,9 +604,10 @@ def specs() -> list[CommandSpec]:
                 "--mention-creator). Does not create a campaign broadcast. An idempotency key "
                 "makes retries safe; the CLI makes one when left out and returns it."
                 + OUTBOUND_NOTE
-                + ROLE_MESSAGE
+                + _STAFF_ONLY
             ),
             adapter_tool_name="ugc_discord_message_send",
+            required_roles=_STAFF_ROLES,
             input_schema=_schema(
                 {
                     "enrollment_id": _ENROLLMENT_ID,
@@ -654,11 +655,12 @@ def specs() -> list[CommandSpec]:
             summary=(
                 "List Discord Concierge creator inquiries for a UGC Campaign (defaults to open "
                 "drafted/escalated inquiries; pass --awaiting-only to hide those already answered "
-                "in Discord)." + _ROLE_READ
+                "in Discord)." + _STAFF_ONLY
             ),
             adapter_tool_name="ugc_concierge_inbox",
             risk_level="read",
             execution="direct",
+            required_roles=_STAFF_ROLES,
             input_schema=_schema(
                 {
                     "campaign_id": CAMPAIGN_ID,
@@ -696,11 +698,12 @@ def specs() -> list[CommandSpec]:
             resource="concierge",
             shortcut="+counts",
             summary=(
-                "Count Discord Concierge inquiries by status for a UGC Campaign." + _ROLE_READ
+                "Count Discord Concierge inquiries by status for a UGC Campaign." + _STAFF_ONLY
             ),
             adapter_tool_name="ugc_concierge_counts",
             risk_level="read",
             execution="direct",
+            required_roles=_STAFF_ROLES,
             input_schema=_schema({"campaign_id": CAMPAIGN_ID}, ["campaign_id"]),
             output_schema=_direct_output_schema("Status count list ({status, total})."),
             examples=[f"museoncli ugc concierge +counts --campaign-id {campaign}"],
@@ -715,9 +718,10 @@ def specs() -> list[CommandSpec]:
                 "Reply to one Discord Concierge inquiry through MuseOn Bot (quotes the creator's "
                 "message in Discord, or sends a DM when the inquiry is private)."
                 + OUTBOUND_NOTE
-                + ROLE_MESSAGE
+                + _STAFF_ONLY
             ),
             adapter_tool_name="ugc_concierge_reply",
+            required_roles=_STAFF_ROLES,
             input_schema=_schema(
                 {
                     "campaign_id": CAMPAIGN_ID,
@@ -752,9 +756,10 @@ def specs() -> list[CommandSpec]:
             summary=(
                 "Dismiss one Discord Concierge inquiry without posting a reply."
                 + OUTBOUND_NOTE
-                + ROLE_MESSAGE
+                + _STAFF_ONLY
             ),
             adapter_tool_name="ugc_concierge_dismiss",
+            required_roles=_STAFF_ROLES,
             input_schema=_schema(
                 {
                     "campaign_id": CAMPAIGN_ID,

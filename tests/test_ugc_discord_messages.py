@@ -313,3 +313,14 @@ def test_concierge_reply_and_dismiss(monkeypatch: pytest.MonkeyPatch) -> None:
     )
     assert body(server.writes()[1]) == {"expected_updated_at": "2026-12-05T04:00:00Z"}
     assert dismissed["data"]["result"]["status"] == "dismissed"
+
+
+def test_all_discord_message_and_concierge_commands_are_staff_only() -> None:
+    from museoncli.domains import ugc_discord_messages
+
+    specs = ugc_discord_messages.specs()
+    assert len(specs) == 7
+    for spec in specs:
+        assert spec.required_roles == ("staff",), spec.schema_name
+        assert spec.is_staff_only is True, spec.schema_name
+        assert spec.audience == "staff", spec.schema_name
