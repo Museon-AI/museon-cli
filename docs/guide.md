@@ -250,12 +250,19 @@ Applications wait in the onboarding queue. The task's own approve/reject and the
 
 ### Read and send messages to a creator
 
-`museoncli guide ugc-message-creator` · when: message creator; dm creator; conversation; reply to creator; send message; retry message; 私信达人; 发消息; 回复达人; 聊天记录
+`museoncli guide ugc-message-creator` · when: message creator; dm creator; conversation; reply to creator; send message; retry message; discord channel messages; concierge inbox; 私信达人; 发消息; 回复达人; 聊天记录; 私人频道消息; 客服收件箱
 
 1. `museoncli ugc message +list --enrollment-id <enrollment-id>` (read): The conversation with one enrolled creator, newest first.
 2. `museoncli ugc message +send --body <body> --enrollment-id <enrollment-id>` (destructive, needs --yes): --enrollment-id: their project page; --campaign-id with --creative-id: about one video, pushed to Discord. Keep the returned idempotency_key for a retry.
 3. `museoncli ugc message +retry --enrollment-id <enrollment-id> --id <message-id>` (destructive, needs --yes): --id is the failed delivery's intent_id from the message ledger.
 4. `museoncli ugc message +resend-card --enrollment-id <enrollment-id> --kind contract-card` (destructive, needs --yes): --kind contract-card|onboarding-card.
+5. `museoncli ugc discord-message +list --campaign-id <campaign-id>` (read): Read collected Discord private-channel chat history for a Campaign (filter by --enrollment-id or --channel-id).
+6. `museoncli ugc discord-message +search --campaign-id <campaign-id> --search <search>` (read): Search collected Discord private-channel messages across a Campaign by keyword.
+7. `museoncli ugc discord-message +send --enrollment-id <enrollment-id> --body <body>` (destructive, needs --yes): Send a 1:1 plain-text message via MuseOn Bot into one enrollment's bound Discord private channel (--reply-to-message-id, --mention-creator).
+8. `museoncli ugc concierge +counts --campaign-id <campaign-id>` (read): Count open/answered Discord Concierge inquiries by status.
+9. `museoncli ugc concierge +inbox --campaign-id <campaign-id>` (read): List Discord Concierge inquiries (--awaiting-only hides ones the team already answered).
+10. `museoncli ugc concierge +reply --campaign-id <campaign-id> --id <concierge-id> --body <body>` (destructive, needs --yes): Post a Concierge reply in Discord through MuseOn Bot (quotes the creator's message, or DMs when private).
+11. `museoncli ugc concierge +dismiss --campaign-id <campaign-id> --id <concierge-id>` (destructive, needs --yes): Dismiss a Concierge inquiry without posting a reply.
 
 ### Nudge creators who are stuck (not signed, not set up, quiet)
 
