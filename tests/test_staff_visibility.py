@@ -62,7 +62,10 @@ def test_help_hides_all_staff_domains_resources_and_actions_when_non_staff() -> 
     assert "+verify-manual" not in publish_job_parser.format_help()
 
     ugc_parser = non_staff_parser._subparsers._group_actions[0].choices["ugc"]
-    assert "sourcing" not in ugc_parser.format_help()
+    ugc_help = ugc_parser.format_help()
+    assert "sourcing" not in ugc_help
+    assert "discord-message" not in ugc_help
+    assert "concierge" not in ugc_help
 
 
 def test_help_shows_staff_commands_when_staff() -> None:
@@ -138,6 +141,7 @@ def test_guide_hides_staff_tasks_and_steps_for_non_staff(
         "social-account-handover",
         "registration-sets",
         "ugc-creator-sourcing",
+        "ugc-discord-messages",
         "html-documents",
         "cloud-phone-fleet",
     ):
@@ -195,6 +199,8 @@ def test_public_generated_docs_and_skill_omit_all_staff_commands() -> None:
         "cloud-phone fleet",
         "publish job +verify-manual",
         "ugc sourcing",
+        "ugc discord-message",
+        "ugc concierge",
     ):
         assert forbidden not in rendered_all
 

@@ -63,6 +63,13 @@ STAFF_COMMANDS = {
     "social-account.folder-list",
     "social-account.folder-create",
     "social-account.folder-assign",
+    "ugc.discord-message-list",
+    "ugc.discord-message-search",
+    "ugc.discord-message-send",
+    "ugc.concierge-inbox",
+    "ugc.concierge-counts",
+    "ugc.concierge-reply",
+    "ugc.concierge-dismiss",
 }
 # positional mode selectors (never IDs)
 ALLOWED_POSITIONALS = {"routines.record": ["kind"]}

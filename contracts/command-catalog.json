@@ -18730,6 +18730,198 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
+              "staff"
+            ],
+            "required_scopes": [
+              "agent_cli.access"
+            ],
+            "resource_policy": "server_evaluated_organization_and_resource_access"
+          },
+          "capability_key": "ugc.discord-message-list",
+          "cli": "museoncli ugc discord-message +list",
+          "domain": "ugc",
+          "execution": "direct",
+          "name": "ugc.discord-message-list",
+          "requires_confirmation": false,
+          "resource": "discord-message",
+          "risk_level": "read",
+          "shortcut": "+list",
+          "stability": "stable",
+          "summary": "Read collected Discord messages from creators' bound private channels in a UGC Campaign, newest first. Filter by --enrollment-id or --channel-id for one creator. MuseOn staff only (is_staff).",
+          "supports_dry_run": false,
+          "transport": "agent_cli_api"
+        },
+        {
+          "authorization": {
+            "authentication_required": true,
+            "enforcement": "museon_server",
+            "organization_bound": true,
+            "required_roles": [
+              "staff"
+            ],
+            "required_scopes": [
+              "agent_cli.access"
+            ],
+            "resource_policy": "server_evaluated_organization_and_resource_access"
+          },
+          "capability_key": "ugc.discord-message-search",
+          "cli": "museoncli ugc discord-message +search",
+          "domain": "ugc",
+          "execution": "direct",
+          "name": "ugc.discord-message-search",
+          "requires_confirmation": false,
+          "resource": "discord-message",
+          "risk_level": "read",
+          "shortcut": "+search",
+          "stability": "stable",
+          "summary": "Search collected Discord private-channel messages across a UGC Campaign by keyword (e.g. payout, Wise, W-8, warmup). MuseOn staff only (is_staff).",
+          "supports_dry_run": false,
+          "transport": "agent_cli_api"
+        },
+        {
+          "authorization": {
+            "authentication_required": true,
+            "enforcement": "museon_server",
+            "organization_bound": true,
+            "required_roles": [
+              "staff"
+            ],
+            "required_scopes": [
+              "agent_cli.access"
+            ],
+            "resource_policy": "server_evaluated_organization_and_resource_access"
+          },
+          "capability_key": "ugc.discord-message-send",
+          "cli": "museoncli ugc discord-message +send",
+          "domain": "ugc",
+          "dry_run_reads_server": true,
+          "execution": "direct",
+          "name": "ugc.discord-message-send",
+          "requires_confirmation": true,
+          "resource": "discord-message",
+          "risk_level": "destructive",
+          "shortcut": "+send",
+          "stability": "stable",
+          "summary": "Send a plain-text 1:1 message via MuseOn Bot into one enrolled creator's bound Discord private channel (optionally quoting --reply-to-message-id or pinging --mention-creator). Does not create a campaign broadcast. An idempotency key makes retries safe; the CLI makes one when left out and returns it. Run it with --dry-run (or without --yes, which answers with the same preview), show the user, and rerun with --yes once they agree. MuseOn staff only (is_staff).",
+          "supports_dry_run": true,
+          "transport": "agent_cli_api"
+        },
+        {
+          "authorization": {
+            "authentication_required": true,
+            "enforcement": "museon_server",
+            "organization_bound": true,
+            "required_roles": [
+              "staff"
+            ],
+            "required_scopes": [
+              "agent_cli.access"
+            ],
+            "resource_policy": "server_evaluated_organization_and_resource_access"
+          },
+          "capability_key": "ugc.concierge-inbox",
+          "cli": "museoncli ugc concierge +inbox",
+          "domain": "ugc",
+          "execution": "direct",
+          "name": "ugc.concierge-inbox",
+          "requires_confirmation": false,
+          "resource": "concierge",
+          "risk_level": "read",
+          "shortcut": "+inbox",
+          "stability": "stable",
+          "summary": "List Discord Concierge creator inquiries for a UGC Campaign (defaults to open drafted/escalated inquiries; pass --awaiting-only to hide those already answered in Discord). MuseOn staff only (is_staff).",
+          "supports_dry_run": false,
+          "transport": "agent_cli_api"
+        },
+        {
+          "authorization": {
+            "authentication_required": true,
+            "enforcement": "museon_server",
+            "organization_bound": true,
+            "required_roles": [
+              "staff"
+            ],
+            "required_scopes": [
+              "agent_cli.access"
+            ],
+            "resource_policy": "server_evaluated_organization_and_resource_access"
+          },
+          "capability_key": "ugc.concierge-counts",
+          "cli": "museoncli ugc concierge +counts",
+          "domain": "ugc",
+          "execution": "direct",
+          "name": "ugc.concierge-counts",
+          "requires_confirmation": false,
+          "resource": "concierge",
+          "risk_level": "read",
+          "shortcut": "+counts",
+          "stability": "stable",
+          "summary": "Count Discord Concierge inquiries by status for a UGC Campaign. MuseOn staff only (is_staff).",
+          "supports_dry_run": false,
+          "transport": "agent_cli_api"
+        },
+        {
+          "authorization": {
+            "authentication_required": true,
+            "enforcement": "museon_server",
+            "organization_bound": true,
+            "required_roles": [
+              "staff"
+            ],
+            "required_scopes": [
+              "agent_cli.access"
+            ],
+            "resource_policy": "server_evaluated_organization_and_resource_access"
+          },
+          "capability_key": "ugc.concierge-reply",
+          "cli": "museoncli ugc concierge +reply",
+          "domain": "ugc",
+          "dry_run_reads_server": true,
+          "execution": "direct",
+          "name": "ugc.concierge-reply",
+          "requires_confirmation": true,
+          "resource": "concierge",
+          "risk_level": "destructive",
+          "shortcut": "+reply",
+          "stability": "stable",
+          "summary": "Reply to one Discord Concierge inquiry through MuseOn Bot (quotes the creator's message in Discord, or sends a DM when the inquiry is private). Run it with --dry-run (or without --yes, which answers with the same preview), show the user, and rerun with --yes once they agree. MuseOn staff only (is_staff).",
+          "supports_dry_run": true,
+          "transport": "agent_cli_api"
+        },
+        {
+          "authorization": {
+            "authentication_required": true,
+            "enforcement": "museon_server",
+            "organization_bound": true,
+            "required_roles": [
+              "staff"
+            ],
+            "required_scopes": [
+              "agent_cli.access"
+            ],
+            "resource_policy": "server_evaluated_organization_and_resource_access"
+          },
+          "capability_key": "ugc.concierge-dismiss",
+          "cli": "museoncli ugc concierge +dismiss",
+          "domain": "ugc",
+          "dry_run_reads_server": true,
+          "execution": "direct",
+          "name": "ugc.concierge-dismiss",
+          "requires_confirmation": true,
+          "resource": "concierge",
+          "risk_level": "destructive",
+          "shortcut": "+dismiss",
+          "stability": "stable",
+          "summary": "Dismiss one Discord Concierge inquiry without posting a reply. Run it with --dry-run (or without --yes, which answers with the same preview), show the user, and rerun with --yes once they agree. MuseOn staff only (is_staff).",
+          "supports_dry_run": true,
+          "transport": "agent_cli_api"
+        },
+        {
+          "authorization": {
+            "authentication_required": true,
+            "enforcement": "museon_server",
+            "organization_bound": true,
+            "required_roles": [
               "organization_member"
             ],
             "required_scopes": [
@@ -90735,6 +90927,468 @@
       "supports_dry_run": true,
       "transport": "agent_cli_api"
     },
+    "ugc.concierge-counts": {
+      "authorization": {
+        "authentication_required": true,
+        "enforcement": "museon_server",
+        "organization_bound": true,
+        "required_roles": [
+          "staff"
+        ],
+        "required_scopes": [
+          "agent_cli.access"
+        ],
+        "resource_policy": "server_evaluated_organization_and_resource_access"
+      },
+      "capability_key": "ugc.concierge-counts",
+      "cli": "museoncli ugc concierge +counts",
+      "domain": "ugc",
+      "examples": [
+        "museoncli ugc concierge +counts --campaign-id 11111111-1111-4111-8111-111111111111"
+      ],
+      "execution": "direct",
+      "input_schema": {
+        "properties": {
+          "campaign_id": {
+            "description": "UGC Campaign ID (from campaign +list).",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "campaign_id"
+        ],
+        "type": "object"
+      },
+      "name": "ugc.concierge-counts",
+      "output_schema": {
+        "description": "Status count list ({status, total}).",
+        "properties": {
+          "command": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "next_steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "organization": {
+            "description": "The organization this command addressed (id, name).",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "run": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "ok",
+          "command",
+          "data",
+          "run",
+          "warnings",
+          "next_steps"
+        ],
+        "type": "object"
+      },
+      "requires_confirmation": false,
+      "resource": "concierge",
+      "risk_level": "read",
+      "shortcut": "+counts",
+      "stability": "stable",
+      "summary": "Count Discord Concierge inquiries by status for a UGC Campaign. MuseOn staff only (is_staff).",
+      "supports_dry_run": false,
+      "transport": "agent_cli_api"
+    },
+    "ugc.concierge-dismiss": {
+      "authorization": {
+        "authentication_required": true,
+        "enforcement": "museon_server",
+        "organization_bound": true,
+        "required_roles": [
+          "staff"
+        ],
+        "required_scopes": [
+          "agent_cli.access"
+        ],
+        "resource_policy": "server_evaluated_organization_and_resource_access"
+      },
+      "capability_key": "ugc.concierge-dismiss",
+      "cli": "museoncli ugc concierge +dismiss",
+      "domain": "ugc",
+      "dry_run_reads_server": true,
+      "examples": [
+        "museoncli ugc concierge +dismiss --campaign-id 11111111-1111-4111-8111-111111111111 --id 77777777-7777-4777-8777-777777777777 --dry-run"
+      ],
+      "execution": "direct",
+      "input_schema": {
+        "properties": {
+          "campaign_id": {
+            "description": "UGC Campaign ID (from campaign +list).",
+            "format": "uuid",
+            "type": "string"
+          },
+          "dry_run": {
+            "default": false,
+            "description": "Read the current state and show what would change, without writing anything.",
+            "type": "boolean"
+          },
+          "expected_updated_at": {
+            "description": "Optional compare-and-set updated_at token; read live when omitted.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "description": "Concierge inquiry ID (from ugc concierge +inbox).",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "campaign_id",
+          "id"
+        ],
+        "type": "object"
+      },
+      "name": "ugc.concierge-dismiss",
+      "output_schema": {
+        "description": "dry_run, inquiry, expected_updated_at and result.",
+        "properties": {
+          "command": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "next_steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "organization": {
+            "description": "The organization this command addressed (id, name).",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "run": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "ok",
+          "command",
+          "data",
+          "run",
+          "warnings",
+          "next_steps"
+        ],
+        "type": "object"
+      },
+      "requires_confirmation": true,
+      "resource": "concierge",
+      "risk_level": "destructive",
+      "shortcut": "+dismiss",
+      "stability": "stable",
+      "summary": "Dismiss one Discord Concierge inquiry without posting a reply. Run it with --dry-run (or without --yes, which answers with the same preview), show the user, and rerun with --yes once they agree. MuseOn staff only (is_staff).",
+      "supports_dry_run": true,
+      "transport": "agent_cli_api"
+    },
+    "ugc.concierge-inbox": {
+      "authorization": {
+        "authentication_required": true,
+        "enforcement": "museon_server",
+        "organization_bound": true,
+        "required_roles": [
+          "staff"
+        ],
+        "required_scopes": [
+          "agent_cli.access"
+        ],
+        "resource_policy": "server_evaluated_organization_and_resource_access"
+      },
+      "capability_key": "ugc.concierge-inbox",
+      "cli": "museoncli ugc concierge +inbox",
+      "domain": "ugc",
+      "examples": [
+        "museoncli ugc concierge +inbox --campaign-id 11111111-1111-4111-8111-111111111111 --awaiting-only"
+      ],
+      "execution": "direct",
+      "input_schema": {
+        "properties": {
+          "awaiting_only": {
+            "description": "Exclude inquiries the team has already replied to in Discord.",
+            "type": "boolean"
+          },
+          "before": {
+            "description": "Return inquiries before this ISO-8601 timestamp.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "campaign_id": {
+            "description": "UGC Campaign ID (from campaign +list).",
+            "format": "uuid",
+            "type": "string"
+          },
+          "page_size": {
+            "description": "Inquiries per page (1-100, default 50).",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "status": {
+            "description": "Filter by inquiry status (repeatable).",
+            "items": {
+              "enum": [
+                "drafted",
+                "escalated",
+                "replied",
+                "auto-answered",
+                "dismissed"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "campaign_id"
+        ],
+        "type": "object"
+      },
+      "name": "ugc.concierge-inbox",
+      "output_schema": {
+        "description": "List of Concierge inquiries with message text, status and replies.",
+        "properties": {
+          "command": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "next_steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "organization": {
+            "description": "The organization this command addressed (id, name).",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "run": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "ok",
+          "command",
+          "data",
+          "run",
+          "warnings",
+          "next_steps"
+        ],
+        "type": "object"
+      },
+      "requires_confirmation": false,
+      "resource": "concierge",
+      "risk_level": "read",
+      "shortcut": "+inbox",
+      "stability": "stable",
+      "summary": "List Discord Concierge creator inquiries for a UGC Campaign (defaults to open drafted/escalated inquiries; pass --awaiting-only to hide those already answered in Discord). MuseOn staff only (is_staff).",
+      "supports_dry_run": false,
+      "transport": "agent_cli_api"
+    },
+    "ugc.concierge-reply": {
+      "authorization": {
+        "authentication_required": true,
+        "enforcement": "museon_server",
+        "organization_bound": true,
+        "required_roles": [
+          "staff"
+        ],
+        "required_scopes": [
+          "agent_cli.access"
+        ],
+        "resource_policy": "server_evaluated_organization_and_resource_access"
+      },
+      "capability_key": "ugc.concierge-reply",
+      "cli": "museoncli ugc concierge +reply",
+      "domain": "ugc",
+      "dry_run_reads_server": true,
+      "examples": [
+        "museoncli ugc concierge +reply --campaign-id 11111111-1111-4111-8111-111111111111 --id 77777777-7777-4777-8777-777777777777 --body 'Your payout is queued for Friday.' --dry-run"
+      ],
+      "execution": "direct",
+      "input_schema": {
+        "properties": {
+          "body": {
+            "description": "Reply text posted by MuseOn Bot (at most 2000 characters).",
+            "maxLength": 2000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "campaign_id": {
+            "description": "UGC Campaign ID (from campaign +list).",
+            "format": "uuid",
+            "type": "string"
+          },
+          "dry_run": {
+            "default": false,
+            "description": "Read the current state and show what would change, without writing anything.",
+            "type": "boolean"
+          },
+          "expected_updated_at": {
+            "description": "Optional compare-and-set updated_at token; read live when omitted.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "description": "Concierge inquiry ID (from ugc concierge +inbox).",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "campaign_id",
+          "id",
+          "body"
+        ],
+        "type": "object"
+      },
+      "name": "ugc.concierge-reply",
+      "output_schema": {
+        "description": "dry_run, inquiry, body, expected_updated_at and result.",
+        "properties": {
+          "command": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "next_steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "organization": {
+            "description": "The organization this command addressed (id, name).",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "run": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "ok",
+          "command",
+          "data",
+          "run",
+          "warnings",
+          "next_steps"
+        ],
+        "type": "object"
+      },
+      "requires_confirmation": true,
+      "resource": "concierge",
+      "risk_level": "destructive",
+      "shortcut": "+reply",
+      "stability": "stable",
+      "summary": "Reply to one Discord Concierge inquiry through MuseOn Bot (quotes the creator's message in Discord, or sends a DM when the inquiry is private). Run it with --dry-run (or without --yes, which answers with the same preview), show the user, and rerun with --yes once they agree. MuseOn staff only (is_staff).",
+      "supports_dry_run": true,
+      "transport": "agent_cli_api"
+    },
     "ugc.contract-template-get": {
       "authorization": {
         "authentication_required": true,
@@ -92603,6 +93257,412 @@
       "shortcut": "+update",
       "stability": "stable",
       "summary": "Change a Campaign's delivery target; figures and dates not passed keep their value, 'none' clears one. The dates are the target's window only; they do not move the Campaign's start day. --dry-run returns the changes without writing. The Agent runs it with --dry-run first, shows the user the result and asks before running it without --dry-run; the workbench itself asks nothing. Role: owner, admin, or an operator on the Campaign; the server decides.",
+      "supports_dry_run": true,
+      "transport": "agent_cli_api"
+    },
+    "ugc.discord-message-list": {
+      "authorization": {
+        "authentication_required": true,
+        "enforcement": "museon_server",
+        "organization_bound": true,
+        "required_roles": [
+          "staff"
+        ],
+        "required_scopes": [
+          "agent_cli.access"
+        ],
+        "resource_policy": "server_evaluated_organization_and_resource_access"
+      },
+      "capability_key": "ugc.discord-message-list",
+      "cli": "museoncli ugc discord-message +list",
+      "domain": "ugc",
+      "examples": [
+        "museoncli ugc discord-message +list --campaign-id 11111111-1111-4111-8111-111111111111 --enrollment-id 44444444-4444-4444-8444-444444444444 --page-size 20"
+      ],
+      "execution": "direct",
+      "input_schema": {
+        "properties": {
+          "author_id": {
+            "description": "Filter by Discord author snowflake ID.",
+            "pattern": "^[0-9]{17,22}$",
+            "type": "string"
+          },
+          "campaign_id": {
+            "description": "UGC Campaign ID (from campaign +list).",
+            "format": "uuid",
+            "type": "string"
+          },
+          "channel_id": {
+            "description": "Discord channel snowflake ID.",
+            "pattern": "^[0-9]{17,22}$",
+            "type": "string"
+          },
+          "cursor": {
+            "description": "next_cursor from the previous page.",
+            "maxLength": 2000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "enrollment_id": {
+            "description": "Enrollment ID (from ugc enrollment +list).",
+            "format": "uuid",
+            "type": "string"
+          },
+          "include_deleted": {
+            "description": "Include messages observed as deleted in Discord.",
+            "type": "boolean"
+          },
+          "page_size": {
+            "description": "Messages per page (1-100, default 50).",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "since": {
+            "description": "Messages on or after this ISO-8601 time.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "until": {
+            "description": "Messages on or before this ISO-8601 time.",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "campaign_id"
+        ],
+        "type": "object"
+      },
+      "name": "ugc.discord-message-list",
+      "output_schema": {
+        "description": "A page of Discord messages (items) and next_cursor.",
+        "properties": {
+          "command": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "next_steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "organization": {
+            "description": "The organization this command addressed (id, name).",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "run": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "ok",
+          "command",
+          "data",
+          "run",
+          "warnings",
+          "next_steps"
+        ],
+        "type": "object"
+      },
+      "requires_confirmation": false,
+      "resource": "discord-message",
+      "risk_level": "read",
+      "shortcut": "+list",
+      "stability": "stable",
+      "summary": "Read collected Discord messages from creators' bound private channels in a UGC Campaign, newest first. Filter by --enrollment-id or --channel-id for one creator. MuseOn staff only (is_staff).",
+      "supports_dry_run": false,
+      "transport": "agent_cli_api"
+    },
+    "ugc.discord-message-search": {
+      "authorization": {
+        "authentication_required": true,
+        "enforcement": "museon_server",
+        "organization_bound": true,
+        "required_roles": [
+          "staff"
+        ],
+        "required_scopes": [
+          "agent_cli.access"
+        ],
+        "resource_policy": "server_evaluated_organization_and_resource_access"
+      },
+      "capability_key": "ugc.discord-message-search",
+      "cli": "museoncli ugc discord-message +search",
+      "domain": "ugc",
+      "examples": [
+        "museoncli ugc discord-message +search --campaign-id 11111111-1111-4111-8111-111111111111 --search 'Wise' --page-size 20"
+      ],
+      "execution": "direct",
+      "input_schema": {
+        "properties": {
+          "campaign_id": {
+            "description": "UGC Campaign ID (from campaign +list).",
+            "format": "uuid",
+            "type": "string"
+          },
+          "channel_id": {
+            "description": "Limit search to one Discord channel snowflake ID.",
+            "pattern": "^[0-9]{17,22}$",
+            "type": "string"
+          },
+          "enrollment_id": {
+            "description": "Enrollment ID (from ugc enrollment +list).",
+            "format": "uuid",
+            "type": "string"
+          },
+          "include_deleted": {
+            "description": "Include messages observed as deleted in Discord.",
+            "type": "boolean"
+          },
+          "page": {
+            "description": "Page number, starting at 1.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "page_size": {
+            "description": "Messages per page (1-100, default 20).",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "search": {
+            "description": "Search query (at least 2 characters).",
+            "maxLength": 300,
+            "minLength": 2,
+            "type": "string"
+          },
+          "since": {
+            "description": "Messages on or after this ISO-8601 time.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "until": {
+            "description": "Messages on or before this ISO-8601 time.",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "campaign_id",
+          "search"
+        ],
+        "type": "object"
+      },
+      "name": "ugc.discord-message-search",
+      "output_schema": {
+        "description": "Matching Discord messages (items) and total_count.",
+        "properties": {
+          "command": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "next_steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "organization": {
+            "description": "The organization this command addressed (id, name).",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "run": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "ok",
+          "command",
+          "data",
+          "run",
+          "warnings",
+          "next_steps"
+        ],
+        "type": "object"
+      },
+      "requires_confirmation": false,
+      "resource": "discord-message",
+      "risk_level": "read",
+      "shortcut": "+search",
+      "stability": "stable",
+      "summary": "Search collected Discord private-channel messages across a UGC Campaign by keyword (e.g. payout, Wise, W-8, warmup). MuseOn staff only (is_staff).",
+      "supports_dry_run": false,
+      "transport": "agent_cli_api"
+    },
+    "ugc.discord-message-send": {
+      "authorization": {
+        "authentication_required": true,
+        "enforcement": "museon_server",
+        "organization_bound": true,
+        "required_roles": [
+          "staff"
+        ],
+        "required_scopes": [
+          "agent_cli.access"
+        ],
+        "resource_policy": "server_evaluated_organization_and_resource_access"
+      },
+      "capability_key": "ugc.discord-message-send",
+      "cli": "museoncli ugc discord-message +send",
+      "domain": "ugc",
+      "dry_run_reads_server": true,
+      "examples": [
+        "museoncli ugc discord-message +send --enrollment-id 44444444-4444-4444-8444-444444444444 --body 'Hi! Your settlement breakdown is ready.' --mention-creator --dry-run",
+        "museoncli ugc discord-message +send --enrollment-id 44444444-4444-4444-8444-444444444444 --body 'Thanks! We have submitted your payout.' --reply-to-message-id 1578491405939118124 --yes"
+      ],
+      "execution": "direct",
+      "input_schema": {
+        "properties": {
+          "body": {
+            "description": "Plain-text Discord message body (at most 2000 characters).",
+            "maxLength": 2000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "dry_run": {
+            "default": false,
+            "description": "Read the current state and show what would change, without writing anything.",
+            "type": "boolean"
+          },
+          "enrollment_id": {
+            "description": "Enrollment ID (from ugc enrollment +list).",
+            "format": "uuid",
+            "type": "string"
+          },
+          "idempotency_key": {
+            "description": "Stable key for this send; retry with the same key and text.",
+            "maxLength": 128,
+            "type": "string"
+          },
+          "mention_creator": {
+            "default": false,
+            "description": "Prefix and ping the creator's Discord account.",
+            "type": "boolean"
+          },
+          "reply_to_message_id": {
+            "description": "Optional Discord message ID in that channel to reply to.",
+            "pattern": "^[0-9]{17,22}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "enrollment_id",
+          "body"
+        ],
+        "type": "object"
+      },
+      "name": "ugc.discord-message-send",
+      "output_schema": {
+        "description": "dry_run, enrollment_id, discord, body, idempotency_key and message.",
+        "properties": {
+          "command": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "next_steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "organization": {
+            "description": "The organization this command addressed (id, name).",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "run": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "ok",
+          "command",
+          "data",
+          "run",
+          "warnings",
+          "next_steps"
+        ],
+        "type": "object"
+      },
+      "requires_confirmation": true,
+      "resource": "discord-message",
+      "risk_level": "destructive",
+      "shortcut": "+send",
+      "stability": "stable",
+      "summary": "Send a plain-text 1:1 message via MuseOn Bot into one enrolled creator's bound Discord private channel (optionally quoting --reply-to-message-id or pinging --mention-creator). Does not create a campaign broadcast. An idempotency key makes retries safe; the CLI makes one when left out and returns it. Run it with --dry-run (or without --yes, which answers with the same preview), show the user, and rerun with --yes once they agree. MuseOn staff only (is_staff).",
       "supports_dry_run": true,
       "transport": "agent_cli_api"
     },
