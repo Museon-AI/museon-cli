@@ -2,6 +2,15 @@
 
 Museon CLI follows semantic versioning for its package and command contract.
 
+## 3.9.0
+
+Staff: UGC Discord private-channel messaging, Discord Concierge inbox replies, and standalone manual publish verification.
+
+- New `ugc discord-message +list/+search/+send`: read and search collected Discord private-channel chat history and send plain-text 1:1 messages through MuseOn Bot (staff-only).
+- New `ugc concierge +inbox/+counts/+reply/+dismiss`: inspect open Discord Concierge inquiries and post replies or dismiss inquiries through MuseOn Bot (staff-only).
+- New `publish job +create-manual`: create a standalone manual verification publish job (staff-only).
+- The command contract revision moves with the package to 3.9.0. Sync the API's vendored `agent_cli_command_catalog.json` to this revision before tagging.
+
 ## 3.8.0
 
 Staff: `html-documents +update` refreshes a published HTML page at its existing share URL, and HTML uploads/updates support up to 5 MB.

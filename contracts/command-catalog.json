@@ -21289,7 +21289,7 @@
       "html-documents"
     ]
   },
-  "contract_revision": "3.8.0",
+  "contract_revision": "3.9.0",
   "package": "museoncli",
   "schema_version": 3,
   "schemas": {
