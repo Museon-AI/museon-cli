@@ -6454,7 +6454,7 @@
           "risk_level": "write",
           "shortcut": "+update",
           "stability": "stable",
-          "summary": "Change a UGC Campaign's settings as its setup page saves them: the whole settings object is written back with only the passed fields changed (approval and join mode, budget cap, post grouping, Format mode, platforms, Discord onboarding, and via --settings-json languages, countries, stay/warmup/trial rules, content intake and the apply form), plus the publishing-platform pay rule. --dry-run returns the changes and the current settings without writing. The Agent runs it with --dry-run first, shows the user the result and asks before running it without --dry-run; the workbench itself asks nothing. Role: owner, admin, or an operator on the Campaign; a brand editor may change only the non-team settings. The server decides.",
+          "summary": "Change a UGC Campaign's settings as its setup page saves them: the whole settings object is written back with only the passed fields changed (approval and join mode, budget cap, post grouping, Format mode, platforms, Discord onboarding, caption rules, brief reading start date, and via --settings-json languages, countries, stay/warmup/trial rules, content intake and the apply form), plus the publishing-platform pay rule. --dry-run returns the changes and the current settings without writing. The Agent runs it with --dry-run first, shows the user the result and asks before running it without --dry-run; the workbench itself asks nothing. Role: owner, admin, or an operator on the Campaign; a brand editor may change only the non-team settings. The server decides.",
           "supports_dry_run": true,
           "transport": "agent_cli_api"
         },
@@ -6611,7 +6611,7 @@
           "risk_level": "read",
           "shortcut": "+get",
           "stability": "stable",
-          "summary": "Read a Campaign's setup as its setup page does: type, status, settings (approval mode, platforms, budget cap, language), product and promotion context, readiness, confirmed steps and briefs; for the Campaign's team also payscales, pay defaults and the contract template. Anyone who may see the Campaign reads it.",
+          "summary": "Read a Campaign's setup as its setup page does: type, status, settings (approval mode, platforms, budget cap, language, caption rules, brief reading start date), product and promotion context, readiness, confirmed steps and briefs; for the Campaign's team also payscales, pay defaults and the contract template. Anyone who may see the Campaign reads it.",
           "supports_dry_run": false,
           "transport": "agent_cli_api"
         },
@@ -17750,7 +17750,7 @@
           "risk_level": "write",
           "shortcut": "+create",
           "stability": "stable",
-          "summary": "Assign one brief to one or more of a UGC campaign's enrollments, with optional video limit, due time, note and priority. --dry-run returns the brief, the terms and who would get it, with any assignment of this brief they already hold, without writing. The Agent runs it with --dry-run first, shows the user the result and asks before running it without --dry-run; the workbench itself asks nothing.",
+          "summary": "Assign one brief to one or more of a UGC campaign's enrollments, with optional video limit, due time, note, priority, and --no-notify for silent assignment (no Discord card, email, or due reminder). --dry-run returns the brief, the terms and who would get it, with any assignment of this brief they already hold, without writing. The Agent runs it with --dry-run first, shows the user the result and asks before running it without --dry-run; the workbench itself asks nothing.",
           "supports_dry_run": true,
           "transport": "agent_cli_api"
         },
@@ -41778,7 +41778,7 @@
       "risk_level": "read",
       "shortcut": "+get",
       "stability": "stable",
-      "summary": "Read a Campaign's setup as its setup page does: type, status, settings (approval mode, platforms, budget cap, language), product and promotion context, readiness, confirmed steps and briefs; for the Campaign's team also payscales, pay defaults and the contract template. Anyone who may see the Campaign reads it.",
+      "summary": "Read a Campaign's setup as its setup page does: type, status, settings (approval mode, platforms, budget cap, language, caption rules, brief reading start date), product and promotion context, readiness, confirmed steps and briefs; for the Campaign's team also payscales, pay defaults and the contract template. Anyone who may see the Campaign reads it.",
       "supports_dry_run": false,
       "transport": "agent_cli_api"
     },
@@ -41801,6 +41801,7 @@
       "dry_run_reads_server": true,
       "examples": [
         "museoncli campaign settings +update --campaign-id 11111111-1111-4111-8111-111111111111 --approval-mode manual --budget-cap-cents 500000 --dry-run",
+        "museoncli campaign settings +update --campaign-id 11111111-1111-4111-8111-111111111111 --caption-rules-json '{\"groups\": [{\"any_of\": [\"#brandpartner\", \"#brandcreator\"], \"level\": \"hard\"}]}' --brief-reading-starts-on 2026-12-01 --dry-run",
         "museoncli campaign settings +update --campaign-id 11111111-1111-4111-8111-111111111111 --settings-json '{\"stay_rules\": {\"inactivity_days\": 7}}' --dry-run"
       ],
       "execution": "direct",
@@ -41879,6 +41880,14 @@
             ],
             "type": "string"
           },
+          "brief_reading_starts_on": {
+            "description": "First UTC calendar day (YYYY-MM-DD) whose pending posts are eligible for AI brief reading; 'none' clears it. Does not trim campaign dashboard history.",
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "budget_cap_cents": {
             "description": "Campaign budget cap in cents. 'none' clears it.",
             "type": [
@@ -41891,6 +41900,13 @@
             "description": "UGC Campaign ID (from campaign +list).",
             "format": "uuid",
             "type": "string"
+          },
+          "caption_rules_json": {
+            "description": "Campaign-level required caption/tag rule groups as JSON ({\"groups\": [{\"any_of\": [\"#tag1\", \"#tag2\"], \"level\": \"hard\"}]}), where groups are ANDed, any_of terms are ORed, and level is hard or soft; 'none' clears it.",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "discord_onboarding": {
             "description": "Onboard creators through the Campaign's Discord server.",
@@ -41948,7 +41964,7 @@
             "type": "array"
           },
           "settings_json": {
-            "description": "JSON object of other settings: content_languages (['en']), target_countries (['US']), content_intake, stay_rules, warmup_rules, trial_rules (each changes only the keys given) and application_form (replaced whole).",
+            "description": "JSON object of other settings: content_languages (['en']), target_countries (['US']), content_intake, stay_rules, warmup_rules, trial_rules (each changes only the keys given), application_form (replaced whole), caption_rules, and brief_reading_starts_on.",
             "type": "string"
           }
         },
@@ -42025,7 +42041,7 @@
       "risk_level": "write",
       "shortcut": "+update",
       "stability": "stable",
-      "summary": "Change a UGC Campaign's settings as its setup page saves them: the whole settings object is written back with only the passed fields changed (approval and join mode, budget cap, post grouping, Format mode, platforms, Discord onboarding, and via --settings-json languages, countries, stay/warmup/trial rules, content intake and the apply form), plus the publishing-platform pay rule. --dry-run returns the changes and the current settings without writing. The Agent runs it with --dry-run first, shows the user the result and asks before running it without --dry-run; the workbench itself asks nothing. Role: owner, admin, or an operator on the Campaign; a brand editor may change only the non-team settings. The server decides.",
+      "summary": "Change a UGC Campaign's settings as its setup page saves them: the whole settings object is written back with only the passed fields changed (approval and join mode, budget cap, post grouping, Format mode, platforms, Discord onboarding, caption rules, brief reading start date, and via --settings-json languages, countries, stay/warmup/trial rules, content intake and the apply form), plus the publishing-platform pay rule. --dry-run returns the changes and the current settings without writing. The Agent runs it with --dry-run first, shows the user the result and asks before running it without --dry-run; the workbench itself asks nothing. Role: owner, admin, or an operator on the Campaign; a brand editor may change only the non-team settings. The server decides.",
       "supports_dry_run": true,
       "transport": "agent_cli_api"
     },
@@ -85694,7 +85710,8 @@
       "domain": "ugc",
       "dry_run_reads_server": true,
       "examples": [
-        "museoncli ugc assignment +create --campaign-id 11111111-1111-4111-8111-111111111111 --brief-id 22222222-2222-4222-8222-222222222222 --enrollment-id 44444444-4444-4444-8444-444444444444 --video-limit 3 --dry-run"
+        "museoncli ugc assignment +create --campaign-id 11111111-1111-4111-8111-111111111111 --brief-id 22222222-2222-4222-8222-222222222222 --enrollment-id 44444444-4444-4444-8444-444444444444 --video-limit 3 --dry-run",
+        "museoncli ugc assignment +create --campaign-id 11111111-1111-4111-8111-111111111111 --brief-id 22222222-2222-4222-8222-222222222222 --enrollment-id 44444444-4444-4444-8444-444444444444 --no-notify --dry-run"
       ],
       "execution": "direct",
       "input_schema": {
@@ -85739,6 +85756,11 @@
               "string",
               "null"
             ]
+          },
+          "notify": {
+            "default": true,
+            "description": "Send creators the Brief card and due reminders (default true); pass --no-notify to record the assignment silently without Discord cards, emails, or due reminders.",
+            "type": "boolean"
           },
           "priority": {
             "enum": [
@@ -85825,7 +85847,7 @@
       "risk_level": "write",
       "shortcut": "+create",
       "stability": "stable",
-      "summary": "Assign one brief to one or more of a UGC campaign's enrollments, with optional video limit, due time, note and priority. --dry-run returns the brief, the terms and who would get it, with any assignment of this brief they already hold, without writing. The Agent runs it with --dry-run first, shows the user the result and asks before running it without --dry-run; the workbench itself asks nothing.",
+      "summary": "Assign one brief to one or more of a UGC campaign's enrollments, with optional video limit, due time, note, priority, and --no-notify for silent assignment (no Discord card, email, or due reminder). --dry-run returns the brief, the terms and who would get it, with any assignment of this brief they already hold, without writing. The Agent runs it with --dry-run first, shows the user the result and asks before running it without --dry-run; the workbench itself asks nothing.",
       "supports_dry_run": true,
       "transport": "agent_cli_api"
     },
@@ -86597,6 +86619,14 @@
             "format": "uuid",
             "type": "string"
           },
+          "publish_deadline_at": {
+            "description": "Script-level latest public posting time with a timezone offset; 'none' clears it. Advisory only (does not send Discord reminders or auto-block payout).",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "references_json": {
             "description": "JSON array of references (at most 20): {\"type\":\"link\",\"url\"}, {\"type\":\"file\",\"media_id\"} or {\"type\":\"stored\",\"kind\",\"url\",\"name\"}, each with an optional note. Upload a file first with ugc brief +upload-media.",
             "type": "string"
@@ -86608,6 +86638,14 @@
           "required_caption": {
             "description": "Caption every post must carry.",
             "maxLength": 2200,
+            "type": "string"
+          },
+          "required_caption_level": {
+            "description": "Enforcement level for required_caption: hard blocks settlement on miss (default); soft only surfaces an advisory warning.",
+            "enum": [
+              "hard",
+              "soft"
+            ],
             "type": "string"
           },
           "title": {
@@ -87065,6 +87103,14 @@
             "maxLength": 128,
             "type": "string"
           },
+          "publish_deadline_at": {
+            "description": "Script-level latest public posting time with a timezone offset; 'none' clears it. Advisory only (does not send Discord reminders or auto-block payout).",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "references_json": {
             "description": "JSON array of references (at most 20): {\"type\":\"link\",\"url\"}, {\"type\":\"file\",\"media_id\"} or {\"type\":\"stored\",\"kind\",\"url\",\"name\"}, each with an optional note. Upload a file first with ugc brief +upload-media.",
             "type": "string"
@@ -87076,6 +87122,14 @@
           "required_caption": {
             "description": "Caption every post must carry.",
             "maxLength": 2200,
+            "type": "string"
+          },
+          "required_caption_level": {
+            "description": "Enforcement level for required_caption: hard blocks settlement on miss (default); soft only surfaces an advisory warning.",
+            "enum": [
+              "hard",
+              "soft"
+            ],
             "type": "string"
           },
           "title": {
@@ -87421,6 +87475,14 @@
             "format": "uuid",
             "type": "string"
           },
+          "publish_deadline_at": {
+            "description": "Script-level latest public posting time with a timezone offset; 'none' clears it. Advisory only (does not send Discord reminders or auto-block payout).",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "references_json": {
             "description": "JSON array of references (at most 20): {\"type\":\"link\",\"url\"}, {\"type\":\"file\",\"media_id\"} or {\"type\":\"stored\",\"kind\",\"url\",\"name\"}, each with an optional note. Upload a file first with ugc brief +upload-media.",
             "type": "string"
@@ -87432,6 +87494,14 @@
           "required_caption": {
             "description": "Caption every post must carry.",
             "maxLength": 2200,
+            "type": "string"
+          },
+          "required_caption_level": {
+            "description": "Enforcement level for required_caption: hard blocks settlement on miss (default); soft only surfaces an advisory warning.",
+            "enum": [
+              "hard",
+              "soft"
+            ],
             "type": "string"
           },
           "title": {
@@ -88006,6 +88076,14 @@
             "description": "Send every creator on a live assignment of this brief a 'Your brief was updated' card.",
             "type": "boolean"
           },
+          "publish_deadline_at": {
+            "description": "Script-level latest public posting time with a timezone offset; 'none' clears it. Advisory only (does not send Discord reminders or auto-block payout).",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "references_json": {
             "description": "JSON array replacing every reference (at most 20): {\"type\":\"link\",\"url\"}, {\"type\":\"file\",\"media_id\"} or {\"type\":\"stored\",\"kind\",\"url\",\"name\"}, each with an optional note. Start from document.references of +get.",
             "type": "string"
@@ -88017,6 +88095,14 @@
           "required_caption": {
             "description": "Caption every post must carry; blank removes it.",
             "maxLength": 2200,
+            "type": "string"
+          },
+          "required_caption_level": {
+            "description": "Enforcement level for required_caption: hard blocks settlement on miss (default); soft only surfaces an advisory warning.",
+            "enum": [
+              "hard",
+              "soft"
+            ],
             "type": "string"
           },
           "title": {

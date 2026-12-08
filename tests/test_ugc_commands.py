@@ -277,3 +277,174 @@ def test_campaign_list_reads_the_campaigns_page_route(
     assert result["data"]["next_cursor"] == "next"
 
 
+def test_brief_update_supports_publish_deadline_and_required_caption_level(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    view = _brief_view()
+    view["current"]["required_caption_level"] = "hard"
+    view["current"]["publish_deadline_at"] = "2026-12-31T15:59:59+00:00"
+    patched: dict[str, Any] = {}
+
+    def patch(kwargs: dict[str, Any]) -> dict[str, Any]:
+        patched.clear()
+        patched.update(kwargs["json_body"])
+        return {"brief": {"id": BRIEF, "title": "Morning hook", "current_version": 4}}
+
+    workbench = _Workbench(
+        {
+            ("GET", DOC_PATH): view,
+            ("GET", ASSIGNMENTS_PATH): _paged([[]]),
+            ("PATCH", DOC_PATH): patch,
+        }
+    )
+
+    # Same instant in a different timezone is treated as unchanged (no-op).
+    noop = _run(
+        monkeypatch,
+        workbench,
+        _update_argv("--publish-deadline-at", "2026-12-31T23:59:59+08:00"),
+    )
+    assert noop["data"]["changes"] == []
+    assert workbench.writes() == []
+
+    # Updating deadline and switching caption level to soft.
+    result = _run(
+        monkeypatch,
+        workbench,
+        _update_argv(
+            "--publish-deadline-at",
+            "2027-01-15T23:59:59+08:00",
+            "--required-caption-level",
+            "soft",
+        ),
+    )
+    assert patched["publish_deadline_at"] == "2027-01-15T23:59:59+08:00"
+    assert patched["required_caption_level"] == "soft"
+    assert result["data"]["changes"] == [
+        {"field": "required_caption_level", "before": "hard", "after": "soft"},
+        {
+            "field": "publish_deadline_at",
+            "before": "2026-12-31T15:59:59+00:00",
+            "after": "2027-01-15T23:59:59+08:00",
+        },
+    ]
+    assert any("new caption rule" in warning for warning in result["warnings"])
+
+    # Clearing publish_deadline_at with 'none' sends explicit null.
+    cleared = _run(monkeypatch, workbench, _update_argv("--publish-deadline-at", "none"))
+    assert patched["publish_deadline_at"] is None
+    assert cleared["data"]["changes"] == [
+        {
+            "field": "publish_deadline_at",
+            "before": "2026-12-31T15:59:59+00:00",
+            "after": None,
+        }
+    ]
+
+
+def test_brief_update_rejects_naive_publish_deadline(monkeypatch: pytest.MonkeyPatch) -> None:
+    workbench = _Workbench({("GET", DOC_PATH): _brief_view()})
+    with pytest.raises(ValueError, match="timezone offset"):
+        _run(
+            monkeypatch,
+            workbench,
+            _update_argv("--publish-deadline-at", "2026-12-31T23:59:59"),
+        )
+    assert workbench.calls == []
+
+
+def test_assignment_create_supports_silent_no_notify_flag(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    enrollment = "40000000-0000-4000-8000-000000000001"
+    posted: list[dict[str, Any]] = []
+
+    def create(kwargs: dict[str, Any]) -> dict[str, Any]:
+        posted.append(kwargs["json_body"])
+        return {
+            "results": [
+                {
+                    "enrollment_id": enrollment,
+                    "assigned": True,
+                    "assignment_id": "50000000-0000-4000-8000-000000000009",
+                    "error_code": None,
+                }
+            ]
+        }
+
+    workbench = _Workbench(
+        {
+            ("GET", f"/ugc/campaigns/{CAMPAIGN}/briefs"): [
+                {"id": BRIEF, "title": "Morning hook", "status": "active"}
+            ],
+            ("GET", ASSIGNMENTS_PATH): _paged([[]]),
+            ("POST", ASSIGNMENTS_PATH): create,
+        }
+    )
+
+    dry = _run(
+        monkeypatch,
+        workbench,
+        [
+            "ugc",
+            "assignment",
+            "+create",
+            "--campaign-id",
+            CAMPAIGN,
+            "--brief-id",
+            BRIEF,
+            "--enrollment-id",
+            enrollment,
+            "--no-notify",
+            "--dry-run",
+        ],
+    )
+    assert dry["data"]["notify"] is False
+    assert any("--no-notify" in warning for warning in dry["warnings"])
+    assert workbench.writes() == []
+
+    # Silent live create explicitly sends notify=False.
+    _run(
+        monkeypatch,
+        workbench,
+        [
+            "ugc",
+            "assignment",
+            "+create",
+            "--campaign-id",
+            CAMPAIGN,
+            "--brief-id",
+            BRIEF,
+            "--enrollment-id",
+            enrollment,
+            "--no-notify",
+        ],
+    )
+    assert posted[-1] == {
+        "brief_id": BRIEF,
+        "enrollment_ids": [enrollment],
+        "notify": False,
+    }
+
+    # Default create omits notify for backward compatibility.
+    _run(
+        monkeypatch,
+        workbench,
+        [
+            "ugc",
+            "assignment",
+            "+create",
+            "--campaign-id",
+            CAMPAIGN,
+            "--brief-id",
+            BRIEF,
+            "--enrollment-id",
+            enrollment,
+        ],
+    )
+    assert posted[-1] == {
+        "brief_id": BRIEF,
+        "enrollment_ids": [enrollment],
+    }
+
+

@@ -17,7 +17,9 @@ from typing import Any
 from museoncli.domains import _ugc_write as w
 from museoncli.domains._model import CommandSpec
 from museoncli.domains.ugc import (
+    CAPTION_RULE_LEVELS,
     _brief_line,
+    _optional_datetime,
     _plural,
     _references,
     _with_notes,
@@ -342,7 +344,9 @@ def _add_document_arguments(parser: argparse.ArgumentParser) -> None:
     content.add_argument("--content-file")
     parser.add_argument("--references-json")
     parser.add_argument("--required-caption")
+    parser.add_argument("--required-caption-level", choices=CAPTION_RULE_LEVELS)
     parser.add_argument("--require-ad-disclosure", action="store_true")
+    parser.add_argument("--publish-deadline-at")
 
 
 def _document(args: argparse.Namespace) -> dict[str, Any]:
@@ -366,13 +370,19 @@ def _document(args: argparse.Namespace) -> dict[str, Any]:
     caption = (args.required_caption or "").strip() or None
     if caption and len(caption) > 2200:
         raise ValueError("--required-caption is at most 2200 characters.")
-    return {
+    deadline = _optional_datetime(args.publish_deadline_at, flag="--publish-deadline-at")
+    doc: dict[str, Any] = {
         "title": title,
         "content": content,
         "references": references,
         "required_caption": caption,
         "require_ad_disclosure": bool(args.require_ad_disclosure),
     }
+    if args.required_caption_level is not None:
+        doc["required_caption_level"] = args.required_caption_level
+    if deadline is not ...:
+        doc["publish_deadline_at"] = deadline
+    return doc
 
 
 def _add_library_list_arguments(parser: argparse.ArgumentParser) -> None:
@@ -427,9 +437,11 @@ def _add_library_update_arguments(parser: argparse.ArgumentParser) -> None:
     content.add_argument("--content-file")
     parser.add_argument("--references-json")
     parser.add_argument("--required-caption")
+    parser.add_argument("--required-caption-level", choices=CAPTION_RULE_LEVELS)
     parser.add_argument(
         "--require-ad-disclosure", action=argparse.BooleanOptionalAction, default=None
     )
+    parser.add_argument("--publish-deadline-at")
     w.add_dry_run(parser)
 
 
@@ -445,12 +457,18 @@ def _build_library_update_arguments(args: argparse.Namespace) -> dict[str, Any]:
         edits["references"] = _references(args.references_json)
     if args.required_caption is not None:
         edits["required_caption"] = args.required_caption.strip() or None
+    if args.required_caption_level is not None:
+        edits["required_caption_level"] = args.required_caption_level
     if args.require_ad_disclosure is not None:
         edits["require_ad_disclosure"] = bool(args.require_ad_disclosure)
+    deadline = _optional_datetime(args.publish_deadline_at, flag="--publish-deadline-at")
+    if deadline is not ...:
+        edits["publish_deadline_at"] = deadline
     if not edits:
         raise ValueError(
             "Pass at least one field to change: --title, --content/--content-file, "
-            "--references-json, --required-caption or --[no-]require-ad-disclosure."
+            "--references-json, --required-caption, --required-caption-level, "
+            "--[no-]require-ad-disclosure or --publish-deadline-at."
         )
     return {
         "id": w._uuid(args.id, flag="--id"),
@@ -587,9 +605,25 @@ _DOCUMENT = {
         "maxLength": 2200,
         "description": "Caption every post must carry.",
     },
+    "required_caption_level": {
+        "type": "string",
+        "enum": CAPTION_RULE_LEVELS,
+        "description": (
+            "Enforcement level for required_caption: hard blocks settlement on miss (default); "
+            "soft only surfaces an advisory warning."
+        ),
+    },
     "require_ad_disclosure": {
         "type": "boolean",
         "description": "Posts must carry an ad disclosure.",
+    },
+    "publish_deadline_at": {
+        "type": ["string", "null"],
+        "format": "date-time",
+        "description": (
+            "Script-level latest public posting time with a timezone offset; 'none' clears it. "
+            "Advisory only (does not send Discord reminders or auto-block payout)."
+        ),
     },
 }
 _VERSION = {
