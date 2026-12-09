@@ -352,7 +352,8 @@ chapters:
           - ugc.enrollment-list
           - ugc.enrollment-pause: "Their posts are not collected or settled until resumed."
           - ugc.enrollment-resume
-          - ugc.enrollment-remove: "Up to 1000 (repeat --id), compare-and-set on each."
+          - ugc.enrollment-remove: "Up to 1000 (repeat --id), compare-and-set on each; optional --kick-discord and --delete-channel."
+          - ugc.enrollment-cleanup-discord: "For already-removed creators only (never offboarding): --kick-discord and/or --delete-channel."
       - id: ugc-daily-tasks
         title: Work through today's tasks
         when: ["tasks", "todo", "what needs doing", "task queue", "claim task", "today", "任务", "待办", "今天做什么", "认领"]

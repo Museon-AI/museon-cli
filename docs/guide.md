@@ -231,7 +231,8 @@ Applications wait in the onboarding queue. The task's own approve/reject and the
 1. `museoncli ugc enrollment +list --campaign-id <campaign-id>` (read)
 2. `museoncli ugc enrollment +pause --campaign-id <campaign-id> --id <enrollment-id>` (write): Their posts are not collected or settled until resumed.
 3. `museoncli ugc enrollment +resume --campaign-id <campaign-id> --id <enrollment-id>` (write)
-4. `museoncli ugc enrollment +remove --campaign-id <campaign-id> --id <ids>` (destructive, needs --yes): Up to 1000 (repeat --id), compare-and-set on each.
+4. `museoncli ugc enrollment +remove --campaign-id <campaign-id> --id <ids>` (destructive, needs --yes): Up to 1000 (repeat --id), compare-and-set on each; optional --kick-discord and --delete-channel.
+5. `museoncli ugc enrollment +cleanup-discord --campaign-id <campaign-id> --id <ids>` (destructive, needs --yes): For already-removed creators only (never offboarding): --kick-discord and/or --delete-channel.
 
 ### Work through today's tasks
 

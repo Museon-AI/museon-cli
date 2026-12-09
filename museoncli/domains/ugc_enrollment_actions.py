@@ -197,6 +197,8 @@ async def _execute_resume(ctx: CommandContext) -> Any:
 async def _execute_remove(ctx: CommandContext) -> Any:
     args = ctx.arguments
     ids: list[str] = args["ids"]
+    kick_discord = bool(args.get("kick_discord"))
+    delete_channel = bool(args.get("delete_channel"))
     rows = await _rows(ctx, ids)
     blocked = {
         key: list(row.get("remove_blockers") or [])
@@ -220,14 +222,84 @@ async def _execute_remove(ctx: CommandContext) -> Any:
         "dry_run": args["dry_run"],
         "enrollments": [_row(rows[key]) for key in ids],
     }
+    if kick_discord or delete_channel:
+        data["kick_discord"] = kick_discord
+        data["delete_channel"] = delete_channel
     warnings = [
         f"Removing takes {_plural(len(ids), 'creator', 'creators')} out of the Campaign; "
         "the CLI cannot undo it."
     ]
+    if kick_discord:
+        warnings.append(
+            "--kick-discord also queues kicking each removed creator from the Campaign's "
+            "Discord server (skipping staff and creators still in another campaign on that server)."
+        )
+    if delete_channel:
+        warnings.append(
+            "--delete-channel also queues permanently deleting each removed creator's bound "
+            "private Discord channel after archiving its latest messages; deletion cannot be undone."
+        )
     if args["dry_run"]:
         return data, warnings, [_ask_next_step("who would be removed")]
+    body: dict[str, Any] = {"items": items}
+    if kick_discord:
+        body["kick_discord"] = True
+    if delete_channel:
+        body["delete_channel"] = True
     data["result"] = await call(
-        ctx, "POST", f"/campaigns/{args['campaign_id']}/enrollments/remove", {"items": items}
+        ctx, "POST", f"/campaigns/{args['campaign_id']}/enrollments/remove", body
+    )
+    return data, [], []
+
+
+async def _execute_cleanup_discord(ctx: CommandContext) -> Any:
+    args = ctx.arguments
+    ids: list[str] = args["ids"]
+    kick_discord = bool(args.get("kick_discord"))
+    delete_channel = bool(args.get("delete_channel"))
+    rows = await _rows(ctx, ids)
+    if not kick_discord and not delete_channel:
+        raise ValueError("pass at least one of --kick-discord or --delete-channel")
+    non_removed = {
+        key: rows[key].get("status")
+        for key in ids
+        if rows[key].get("status") != "removed"
+    }
+    if non_removed:
+        raise RuntimeError(
+            "conflict: enrollment_not_removed: Discord cleanup is only allowed for removed "
+            "enrollments (offboarding and active creators are never kicked or deleted): "
+            + "; ".join(f"{key} (status={status})" for key, status in non_removed.items())
+        )
+    data: dict[str, Any] = {
+        "dry_run": args["dry_run"],
+        "kick_discord": kick_discord,
+        "delete_channel": delete_channel,
+        "enrollments": [_row(rows[key]) for key in ids],
+    }
+    warnings: list[str] = []
+    if kick_discord:
+        warnings.append(
+            f"Queues kicking {_plural(len(ids), 'removed creator', 'removed creators')} from the "
+            "Campaign's Discord server (skipping staff and creators still in another campaign on "
+            "that server)."
+        )
+    if delete_channel:
+        warnings.append(
+            "Queues permanently deleting each removed creator's bound private Discord channel "
+            "after archiving its latest messages; deletion cannot be undone."
+        )
+    if args["dry_run"]:
+        return data, warnings, [_ask_next_step("which removed creators' Discord access/channels to clean up")]
+    data["result"] = await call(
+        ctx,
+        "POST",
+        f"/campaigns/{args['campaign_id']}/enrollments/cleanup-discord",
+        {
+            "enrollment_ids": ids,
+            "kick_discord": kick_discord,
+            "delete_channel": delete_channel,
+        },
     )
     return data, [], []
 
@@ -389,13 +461,55 @@ def _many_args(args: argparse.Namespace, *, limit: int) -> dict[str, Any]:
     }
 
 
+def _add_discord_cleanup_flags(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--kick-discord",
+        action="store_true",
+        help=(
+            "Also kick each removed creator from the Campaign's Discord server "
+            "(skips staff and creators still active/pending/offboarding in another campaign)."
+        ),
+    )
+    parser.add_argument(
+        "--delete-channel",
+        action="store_true",
+        help=(
+            "Also permanently delete each removed creator's bound private Discord channel "
+            "after archiving its latest messages (refuses public, shared, or system channels)."
+        ),
+    )
+
+
 def _add_remove(parser: argparse.ArgumentParser) -> None:
     _add_many(parser)
+    _add_discord_cleanup_flags(parser)
     add_yes(parser)
 
 
 def _remove_args(args: argparse.Namespace) -> dict[str, Any]:
-    return _many_args(args, limit=1000)
+    return {
+        **_many_args(args, limit=1000),
+        "kick_discord": bool(args.kick_discord),
+        "delete_channel": bool(args.delete_channel),
+    }
+
+
+def _add_cleanup_discord(parser: argparse.ArgumentParser) -> None:
+    _add_many(parser)
+    _add_discord_cleanup_flags(parser)
+    add_yes(parser)
+
+
+def _cleanup_discord_args(args: argparse.Namespace) -> dict[str, Any]:
+    kick_discord = bool(args.kick_discord)
+    delete_channel = bool(args.delete_channel)
+    if not kick_discord and not delete_channel:
+        raise ValueError("pass at least one of --kick-discord or --delete-channel")
+    return {
+        **_many_args(args, limit=1000),
+        "kick_discord": kick_discord,
+        "delete_channel": delete_channel,
+    }
 
 
 def _add_set_persona(parser: argparse.ArgumentParser) -> None:
@@ -552,11 +666,27 @@ def specs() -> list[CommandSpec]:
             "+remove",
             "Remove up to 1000 creators from a UGC campaign (repeat --id), each compare-and-set "
             "on the status and updated_at the CLI reads first. Enrollments with remove blockers "
-            "are refused before anything is written." + OUTBOUND_NOTE,
+            "are refused before anything is written. Pass --kick-discord to also kick removed "
+            "creators from Discord and/or --delete-channel to permanently delete their bound "
+            "private channel after archiving its latest messages (both off by default)."
+            + OUTBOUND_NOTE,
             input_schema=_schema(
                 {
                     "campaign_id": CAMPAIGN_ID,
                     "ids": {**_ENROLLMENT_IDS, "maxItems": 1000},
+                    "kick_discord": {
+                        "type": "boolean",
+                        "default": False,
+                        "description": "Also kick each removed creator from the Campaign's Discord server.",
+                    },
+                    "delete_channel": {
+                        "type": "boolean",
+                        "default": False,
+                        "description": (
+                            "Also permanently delete each removed creator's bound private Discord "
+                            "channel after archiving its latest messages."
+                        ),
+                    },
                     "dry_run": DRY_RUN,
                 },
                 ["campaign_id", "ids"],
@@ -566,10 +696,51 @@ def specs() -> list[CommandSpec]:
             ),
             examples=[
                 f"museoncli ugc enrollment +remove --campaign-id {campaign} --id {enrollment} "
-                "--dry-run"
+                "--dry-run",
+                f"museoncli ugc enrollment +remove --campaign-id {campaign} --id {enrollment} "
+                "--kick-discord --delete-channel --dry-run",
             ],
             add_arguments=_add_remove,
             build_arguments=_remove_args,
+            **OUTBOUND,
+        ),
+        spec(
+            "+cleanup-discord",
+            "Kick already-removed creators from the Campaign's Discord server and/or permanently "
+            "delete their bound private Discord channels after archiving latest messages (up to "
+            "1000, repeat --id). Refused if any named enrollment is not in status=removed "
+            "(offboarding and active creators are never touched). Requires at least one of "
+            "--kick-discord or --delete-channel." + OUTBOUND_NOTE,
+            input_schema=_schema(
+                {
+                    "campaign_id": CAMPAIGN_ID,
+                    "ids": {**_ENROLLMENT_IDS, "maxItems": 1000},
+                    "kick_discord": {
+                        "type": "boolean",
+                        "default": False,
+                        "description": "Kick each removed creator from the Campaign's Discord server.",
+                    },
+                    "delete_channel": {
+                        "type": "boolean",
+                        "default": False,
+                        "description": (
+                            "Permanently delete each removed creator's bound private Discord "
+                            "channel after archiving its latest messages."
+                        ),
+                    },
+                    "dry_run": DRY_RUN,
+                },
+                ["campaign_id", "ids"],
+            ),
+            output_schema=_direct_output_schema(
+                "dry_run, kick_discord, delete_channel, enrollments and result."
+            ),
+            examples=[
+                f"museoncli ugc enrollment +cleanup-discord --campaign-id {campaign} "
+                f"--id {enrollment} --kick-discord --delete-channel --dry-run"
+            ],
+            add_arguments=_add_cleanup_discord,
+            build_arguments=_cleanup_discord_args,
             **OUTBOUND,
         ),
         spec(
@@ -634,6 +805,7 @@ EXECUTORS = {
     "ugc.enrollment-pause": _with_notes(_execute_pause),
     "ugc.enrollment-resume": _with_notes(_execute_resume),
     "ugc.enrollment-remove": _with_notes(_execute_remove),
+    "ugc.enrollment-cleanup-discord": _with_notes(_execute_cleanup_discord),
     "ugc.enrollment-set-persona": _with_notes(_execute_set_persona),
     "ugc.enrollment-set-payscale": _with_notes(_execute_set_payscale),
     "ugc.enrollment-graduate-trial": _with_notes(_execute_graduate_trial),

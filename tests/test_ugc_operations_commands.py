@@ -497,6 +497,162 @@ def test_enrollment_remove_refuses_blocked_rows(monkeypatch: pytest.MonkeyPatch)
     assert workbench.writes() == []
 
 
+def test_enrollment_remove_passes_explicit_discord_cleanup_flags(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    workbench = _Workbench(
+        {
+            ("GET", ROSTER): _roster(_enrollment(status="active")),
+            ("POST", f"/ugc/campaigns/{CAMPAIGN}/enrollments/remove"): {
+                "campaign_id": CAMPAIGN,
+                "enrollment_ids": [ENROLLMENT],
+            },
+        }
+    )
+
+    _run(
+        monkeypatch,
+        workbench,
+        [
+            "ugc",
+            "enrollment",
+            "+remove",
+            "--campaign-id",
+            CAMPAIGN,
+            "--id",
+            ENROLLMENT,
+            "--kick-discord",
+            "--delete-channel",
+            "--yes",
+        ],
+    )
+
+    assert workbench.writes()[0]["json_body"] == {
+        "items": [
+            {
+                "enrollment_id": ENROLLMENT,
+                "expected_status": "active",
+                "expected_updated_at": UPDATED,
+            }
+        ],
+        "kick_discord": True,
+        "delete_channel": True,
+    }
+
+
+def test_enrollment_cleanup_discord_sends_removed_ids_and_flags(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    workbench = _Workbench(
+        {
+            ("GET", ROSTER): _roster(
+                _enrollment(status="removed"),
+                _enrollment(OTHER_ENROLLMENT, status="removed"),
+            ),
+            ("POST", f"/ugc/campaigns/{CAMPAIGN}/enrollments/cleanup-discord"): {
+                "campaign_id": CAMPAIGN,
+                "enrollment_ids": [ENROLLMENT, OTHER_ENROLLMENT],
+                "kick_discord": True,
+                "delete_channel": True,
+            },
+        }
+    )
+
+    _run(
+        monkeypatch,
+        workbench,
+        [
+            "ugc",
+            "enrollment",
+            "+cleanup-discord",
+            "--campaign-id",
+            CAMPAIGN,
+            "--id",
+            ENROLLMENT,
+            "--id",
+            OTHER_ENROLLMENT,
+            "--kick-discord",
+            "--delete-channel",
+            "--yes",
+        ],
+    )
+
+    assert workbench.writes()[0]["json_body"] == {
+        "enrollment_ids": [ENROLLMENT, OTHER_ENROLLMENT],
+        "kick_discord": True,
+        "delete_channel": True,
+    }
+
+
+def test_enrollment_cleanup_discord_without_yes_requires_confirmation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    workbench = _Workbench({("GET", ROSTER): _roster(_enrollment(status="removed"))})
+
+    with pytest.raises(cli.ConfirmationRequired) as refused:
+        _run(
+            monkeypatch,
+            workbench,
+            [
+                "ugc",
+                "enrollment",
+                "+cleanup-discord",
+                "--campaign-id",
+                CAMPAIGN,
+                "--id",
+                ENROLLMENT,
+                "--kick-discord",
+            ],
+        )
+
+    assert workbench.writes() == []
+    assert refused.value.preview["data"]["kick_discord"] is True
+    assert refused.value.preview["data"]["delete_channel"] is False
+
+
+def test_enrollment_cleanup_discord_refuses_non_removed_and_empty_flags(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    workbench = _Workbench(
+        {("GET", ROSTER): _roster(_enrollment(status="offboarding"))}
+    )
+
+    with pytest.raises(RuntimeError, match="enrollment_not_removed"):
+        _run(
+            monkeypatch,
+            workbench,
+            [
+                "ugc",
+                "enrollment",
+                "+cleanup-discord",
+                "--campaign-id",
+                CAMPAIGN,
+                "--id",
+                ENROLLMENT,
+                "--kick-discord",
+                "--yes",
+            ],
+        )
+    assert workbench.writes() == []
+
+    with pytest.raises(ValueError, match="--kick-discord or --delete-channel"):
+        _run(
+            monkeypatch,
+            workbench,
+            [
+                "ugc",
+                "enrollment",
+                "+cleanup-discord",
+                "--campaign-id",
+                CAMPAIGN,
+                "--id",
+                ENROLLMENT,
+                "--yes",
+            ],
+        )
+    assert workbench.writes() == []
+
+
 def test_enrollment_not_in_the_campaign_is_not_found(monkeypatch: pytest.MonkeyPatch) -> None:
     workbench = _Workbench({("GET", ROSTER): _roster(_enrollment(OTHER_ENROLLMENT))})
 
