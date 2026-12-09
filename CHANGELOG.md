@@ -2,6 +2,14 @@
 
 Museon CLI follows semantic versioning for its package and command contract.
 
+## 3.11.0
+
+UGC enrollment Discord kick and private-channel deletion (opt-in on removal or post-removal cleanup).
+
+- `ugc enrollment +remove`: add opt-in `--kick-discord` and `--delete-channel` flags (both default `false`, preserving existing removal semantics unless explicitly requested).
+- `ugc enrollment +cleanup-discord`: new command to kick removed creators from Discord and/or permanently delete their bound private channels (archives messages before deletion; strictly refuses any non-`removed` enrollment such as `offboarding`).
+- The command contract revision moves with the package to 3.11.0.
+
 ## 3.10.0
 
 UGC briefs, campaign compliance rules, AI brief-reading start date, and silent brief assignments.
