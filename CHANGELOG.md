@@ -2,6 +2,19 @@
 
 Museon CLI follows semantic versioning for its package and command contract.
 
+## 3.12.0
+
+Staff-only External Creators sourcing pool (`/creators?pool=external`, 外部博主) under `museoncli ugc sourcing`.
+
+- `ugc sourcing +external-summary`: read external creator library counts and valid filter buckets (`languages`, `archetypes`, `style_matches`).
+- `ugc sourcing +external-list`: search, filter and sort external creators discovered through social video analysis (with brand overlaps, MuseOn collaboration tags and optional organization notes).
+- `ugc sourcing +external-top-videos`: batch top-scoring analyzed videos for up to 100 external creators in one read.
+- `ugc sourcing +external-videos`: list analyzed videos for one external creator or across the external library.
+- `ugc sourcing +external-notes`: read the selected organization's notes on one external creator.
+- `ugc sourcing +external-add`: submit up to 10 Instagram usernames or profile URLs to analyse their top recent Reels and add them to the external creator library (`--dry-run` preview + `--request-key` idempotency).
+- `ugc sourcing +external-runs`: check recent external creator and format intake runs and progress.
+- The command contract revision moves with the package to 3.12.0.
+
 ## 3.11.0
 
 UGC enrollment Discord kick and private-channel deletion (opt-in on removal or post-removal cleanup).

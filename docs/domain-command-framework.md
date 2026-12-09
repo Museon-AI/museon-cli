@@ -59,7 +59,7 @@ The tables below are generated — edit code, then run
 
 <!-- BEGIN GENERATED COMMANDS (scripts/gen_command_docs.py) -->
 
-557 commands across 18 domains (source of truth: `museoncli schema`).
+564 commands across 18 domains (source of truth: `museoncli schema`).
 
 ### research
 
@@ -639,6 +639,13 @@ The tables below are generated — edit code, then run
 | `ugc sourcing +questions` | read | — | — | direct | List the form questions creators in scope answered, most answered first: each question's label and type, how many people answered it, and for a choice question how many chose each value. Use a label and value with `sourcing +list --answer 'QUESTION::VALUE'`. MuseOn staff only, as in the web. |
 | `ugc sourcing +forms` | read | — | — | direct | Read every form one creator filled in, newest first: the community registration form (naming the project it was sent with, if any) and each project application with its answers, accounts and sample videos. MuseOn staff only, as in the web. |
 | `ugc sourcing +works` | read | — | — | direct | Read one creator's newest works in our projects (up to `limit`): each cut's still, media and original links, project, platform, publish date and views of its latest post. MuseOn staff only, as in the web. |
+| `ugc sourcing +external-summary` | read | — | — | direct | Read summary counts and filter buckets of the external creator library (total videos, external creators, recommended videos, and valid values for --language, --archetype and --style-match). MuseOn staff only, as in the web. |
+| `ugc sourcing +external-list` | read | — | — | direct | Find external creators discovered through social video analysis (the 外部博主 tab on /creators): filter by search, language, archetype, style match, recommendation, brand, followers and average plays. Each row carries content_brands, museon_brands (whether already cooperated with MuseOn) and the selected organization's latest_note / note_count. MuseOn staff only, as in the web. |
+| `ugc sourcing +external-top-videos` | read | — | — | direct | Read the top-scoring analyzed videos for up to 100 external creators in one batch request, matching the 外部博主 table preview. MuseOn staff only, as in the web. |
+| `ugc sourcing +external-videos` | read | — | — | direct | List analyzed videos in the external creator library, optionally narrowed to one external creator (--creator), one promoted brand (--brand-key) or the caller's own submissions (--mine). MuseOn staff only, as in the web. |
+| `ugc sourcing +external-notes` | read | — | — | direct | Read the selected organization's notes on one external creator, newest first. MuseOn staff only, as in the web. |
+| `ugc sourcing +external-add` | write | yes | — | direct | Submit up to 10 external Instagram creators (usernames or profile URLs) to analyse their most played recent Reels and add them to the external creator library. Run with --dry-run first to preview; pass --request-key for idempotent retries. MuseOn staff only, as in the web. |
+| `ugc sourcing +external-runs` | read | — | — | direct | Read the caller's recent external creator and format intake runs and their analysis progress. MuseOn staff only, as in the web. |
 | `ugc client-report +list` | read | — | — | direct | List a Campaign's generated client reports (daily and weekly), newest first: type, title, status (draft, in review, ready, sent, skipped), period, revision and due time. The operating organization's owner, admin and the Campaign's operators; a shared Campaign's partner cannot read them. |
 | `ugc client-report +get` | read | — | — | direct | Read one client report in full: its Markdown, language variants, data scope, history and the actions the caller may take. Same visibility as client-report +list. |
 | `ugc client-report-config +get` | read | — | — | direct | Read a Campaign's client report settings: which reports are on, the client and internal groups they go to, schedule and language, with the settings' version that a settings write needs. Same visibility as client-report +list. |

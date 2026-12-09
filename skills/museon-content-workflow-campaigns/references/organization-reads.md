@@ -40,6 +40,8 @@ HTTP status (a member reads `settings` only). Report what is unavailable; don't 
 | Need | Command | Who |
 | --- | --- | --- |
 | The organization's creators across Campaigns | `ugc creator +list [--search <text>]`, `ugc creator +get --id <id>` | operating organization's owner/admin/operators |
+| Internal Creator Sourcing pool (已入库/已报名) | `ugc sourcing +questions`, `ugc sourcing +list`, `+forms --id <id>`, `+works --id <id>` | MuseOn staff only |
+| External Creators pool (外部博主) | `ugc sourcing +external-summary`, `+external-list`, `+external-top-videos`, `+external-videos`, `+external-notes`, `+external-add`, `+external-runs` | MuseOn staff only |
 | The conversation with one enrolled creator | `ugc message +list --enrollment-id <id>` | owner, admin, the Campaign's operators |
 | One enrollment's contract | `ugc enrollment +get-contract --enrollment-id <id>` | same |
 
