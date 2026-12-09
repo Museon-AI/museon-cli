@@ -18272,7 +18272,35 @@
           "risk_level": "destructive",
           "shortcut": "+remove",
           "stability": "stable",
-          "summary": "Remove up to 1000 creators from a UGC campaign (repeat --id), each compare-and-set on the status and updated_at the CLI reads first. Enrollments with remove blockers are refused before anything is written. Run it with --dry-run (or without --yes, which answers with the same preview), show the user, and rerun with --yes once they agree. Role: owner, admin, or an operator assigned to the Campaign (the operating team); members and Brand viewers cannot.",
+          "summary": "Remove up to 1000 creators from a UGC campaign (repeat --id), each compare-and-set on the status and updated_at the CLI reads first. Enrollments with remove blockers are refused before anything is written. Pass --kick-discord to also kick removed creators from Discord and/or --delete-channel to permanently delete their bound private channel after archiving its latest messages (both off by default). Run it with --dry-run (or without --yes, which answers with the same preview), show the user, and rerun with --yes once they agree. Role: owner, admin, or an operator assigned to the Campaign (the operating team); members and Brand viewers cannot.",
+          "supports_dry_run": true,
+          "transport": "agent_cli_api"
+        },
+        {
+          "authorization": {
+            "authentication_required": true,
+            "enforcement": "museon_server",
+            "organization_bound": true,
+            "required_roles": [
+              "organization_member"
+            ],
+            "required_scopes": [
+              "agent_cli.access"
+            ],
+            "resource_policy": "server_evaluated_organization_and_resource_access"
+          },
+          "capability_key": "ugc.enrollment-cleanup-discord",
+          "cli": "museoncli ugc enrollment +cleanup-discord",
+          "domain": "ugc",
+          "dry_run_reads_server": true,
+          "execution": "direct",
+          "name": "ugc.enrollment-cleanup-discord",
+          "requires_confirmation": true,
+          "resource": "enrollment",
+          "risk_level": "destructive",
+          "shortcut": "+cleanup-discord",
+          "stability": "stable",
+          "summary": "Kick already-removed creators from the Campaign's Discord server and/or permanently delete their bound private Discord channels after archiving latest messages (up to 1000, repeat --id). Refused if any named enrollment is not in status=removed (offboarding and active creators are never touched). Requires at least one of --kick-discord or --delete-channel. Run it with --dry-run (or without --yes, which answers with the same preview), show the user, and rerun with --yes once they agree. Role: owner, admin, or an operator assigned to the Campaign (the operating team); members and Brand viewers cannot.",
           "supports_dry_run": true,
           "transport": "agent_cli_api"
         },
@@ -95160,6 +95188,131 @@
       "supports_dry_run": true,
       "transport": "agent_cli_api"
     },
+    "ugc.enrollment-cleanup-discord": {
+      "authorization": {
+        "authentication_required": true,
+        "enforcement": "museon_server",
+        "organization_bound": true,
+        "required_roles": [
+          "organization_member"
+        ],
+        "required_scopes": [
+          "agent_cli.access"
+        ],
+        "resource_policy": "server_evaluated_organization_and_resource_access"
+      },
+      "capability_key": "ugc.enrollment-cleanup-discord",
+      "cli": "museoncli ugc enrollment +cleanup-discord",
+      "domain": "ugc",
+      "dry_run_reads_server": true,
+      "examples": [
+        "museoncli ugc enrollment +cleanup-discord --campaign-id 11111111-1111-4111-8111-111111111111 --id 44444444-4444-4444-8444-444444444444 --kick-discord --delete-channel --dry-run"
+      ],
+      "execution": "direct",
+      "input_schema": {
+        "properties": {
+          "campaign_id": {
+            "description": "UGC Campaign ID (from campaign +list).",
+            "format": "uuid",
+            "type": "string"
+          },
+          "delete_channel": {
+            "default": false,
+            "description": "Permanently delete each removed creator's bound private Discord channel after archiving its latest messages.",
+            "type": "boolean"
+          },
+          "dry_run": {
+            "default": false,
+            "description": "Read the current state and show what would change, without writing anything.",
+            "type": "boolean"
+          },
+          "ids": {
+            "description": "Enrollment IDs (repeat --id).",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 1000,
+            "minItems": 1,
+            "type": "array"
+          },
+          "kick_discord": {
+            "default": false,
+            "description": "Kick each removed creator from the Campaign's Discord server.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "campaign_id",
+          "ids"
+        ],
+        "type": "object"
+      },
+      "name": "ugc.enrollment-cleanup-discord",
+      "output_schema": {
+        "description": "dry_run, kick_discord, delete_channel, enrollments and result.",
+        "properties": {
+          "command": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "next_steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "organization": {
+            "description": "The organization this command addressed (id, name).",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "run": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "ok",
+          "command",
+          "data",
+          "run",
+          "warnings",
+          "next_steps"
+        ],
+        "type": "object"
+      },
+      "requires_confirmation": true,
+      "resource": "enrollment",
+      "risk_level": "destructive",
+      "shortcut": "+cleanup-discord",
+      "stability": "stable",
+      "summary": "Kick already-removed creators from the Campaign's Discord server and/or permanently delete their bound private Discord channels after archiving latest messages (up to 1000, repeat --id). Refused if any named enrollment is not in status=removed (offboarding and active creators are never touched). Requires at least one of --kick-discord or --delete-channel. Run it with --dry-run (or without --yes, which answers with the same preview), show the user, and rerun with --yes once they agree. Role: owner, admin, or an operator assigned to the Campaign (the operating team); members and Brand viewers cannot.",
+      "supports_dry_run": true,
+      "transport": "agent_cli_api"
+    },
     "ugc.enrollment-get-contract": {
       "authorization": {
         "authentication_required": true,
@@ -95914,7 +96067,8 @@
       "domain": "ugc",
       "dry_run_reads_server": true,
       "examples": [
-        "museoncli ugc enrollment +remove --campaign-id 11111111-1111-4111-8111-111111111111 --id 44444444-4444-4444-8444-444444444444 --dry-run"
+        "museoncli ugc enrollment +remove --campaign-id 11111111-1111-4111-8111-111111111111 --id 44444444-4444-4444-8444-444444444444 --dry-run",
+        "museoncli ugc enrollment +remove --campaign-id 11111111-1111-4111-8111-111111111111 --id 44444444-4444-4444-8444-444444444444 --kick-discord --delete-channel --dry-run"
       ],
       "execution": "direct",
       "input_schema": {
@@ -95923,6 +96077,11 @@
             "description": "UGC Campaign ID (from campaign +list).",
             "format": "uuid",
             "type": "string"
+          },
+          "delete_channel": {
+            "default": false,
+            "description": "Also permanently delete each removed creator's bound private Discord channel after archiving its latest messages.",
+            "type": "boolean"
           },
           "dry_run": {
             "default": false,
@@ -95938,6 +96097,11 @@
             "maxItems": 1000,
             "minItems": 1,
             "type": "array"
+          },
+          "kick_discord": {
+            "default": false,
+            "description": "Also kick each removed creator from the Campaign's Discord server.",
+            "type": "boolean"
           }
         },
         "required": [
@@ -96007,7 +96171,7 @@
       "risk_level": "destructive",
       "shortcut": "+remove",
       "stability": "stable",
-      "summary": "Remove up to 1000 creators from a UGC campaign (repeat --id), each compare-and-set on the status and updated_at the CLI reads first. Enrollments with remove blockers are refused before anything is written. Run it with --dry-run (or without --yes, which answers with the same preview), show the user, and rerun with --yes once they agree. Role: owner, admin, or an operator assigned to the Campaign (the operating team); members and Brand viewers cannot.",
+      "summary": "Remove up to 1000 creators from a UGC campaign (repeat --id), each compare-and-set on the status and updated_at the CLI reads first. Enrollments with remove blockers are refused before anything is written. Pass --kick-discord to also kick removed creators from Discord and/or --delete-channel to permanently delete their bound private channel after archiving its latest messages (both off by default). Run it with --dry-run (or without --yes, which answers with the same preview), show the user, and rerun with --yes once they agree. Role: owner, admin, or an operator assigned to the Campaign (the operating team); members and Brand viewers cannot.",
       "supports_dry_run": true,
       "transport": "agent_cli_api"
     },

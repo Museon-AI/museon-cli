@@ -63,7 +63,8 @@ museoncli ugc task +run-action --id <task> --action reject --comments "Show the 
 | Reject one (`--note` is written to the creator; `--ban` also bans from Discord) | `ugc enrollment +reject --campaign-id <c> --id <enrollment> --note "..." --yes` |
 | Admit an onboarding creator by hand | `ugc enrollment +admit --campaign-id <c> --id <enrollment> --note "why"` (`--warmup-not-ready` to admit before warmup) |
 | Pause / resume a creator | `ugc enrollment +pause ...` / `ugc enrollment +resume ...` |
-| Remove creators (up to 1000) | `ugc enrollment +remove --campaign-id <c> --id <e1> --id <e2> --yes` |
+| Remove creators (up to 1000; optional `--kick-discord`, `--delete-channel`) | `ugc enrollment +remove --campaign-id <c> --id <e1> --id <e2> --yes` |
+| Kick / delete private Discord channel for already-removed creators (`status=removed` only; never touches `offboarding`) | `ugc enrollment +cleanup-discord --campaign-id <c> --id <e1> --kick-discord --delete-channel --yes` |
 | Give enrollments a persona | `ugc enrollment +set-persona --campaign-id <c> --id <e> --persona-id <persona>` (`none` clears) |
 | Change one creator's payment structure | `ugc enrollment +set-payscale --campaign-id <c> --id <e> --payscale-id <payscale>` |
 | End a trial | `ugc enrollment +graduate-trial --campaign-id <c> --id <e>` |
