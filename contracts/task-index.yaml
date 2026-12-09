@@ -473,13 +473,20 @@ chapters:
         see: [creator-ids]
       - id: ugc-creator-sourcing
         title: Find creators for a new project (MuseOn staff)
-        when: ["creator sourcing", "source creators", "find creators for a project", "creator forms", "creator works", "form answers", "创作者寻源", "找创作者", "报名表", "大群注册表", "表单回答", "作品"]
-        before: MuseOn staff only, as the Creator Sourcing page; the team's notes are edited in the web.
+        when: ["creator sourcing", "source creators", "find creators for a project", "creator forms", "creator works", "form answers", "external creators", "创作者寻源", "找创作者", "报名表", "大群注册表", "表单回答", "作品", "外部博主", "外部达人"]
+        before: MuseOn staff only, as the Creators library page (/creators); team notes are edited in the web.
         steps:
-          - ugc.sourcing-questions: "The form questions people answered and each choice's count: the labels and values for --answer."
-          - ugc.sourcing-list: "Everyone who joined the community or applied, with their latest form answers; filter by country, language, topic, platform, views, --answer 'QUESTION::VALUE'; --search also matches answers; --sort avg-views."
-          - ugc.sourcing-forms: "Every form one person filled in: the community registration and each project application."
-          - ugc.sourcing-works: "Their newest works in our projects with views, stills and media links."
+          - ugc.sourcing-questions: "Internal pool: form questions people answered and each choice's count (labels and values for --answer)."
+          - ugc.sourcing-list: "Internal pool (已入库/已报名): everyone who joined the community or applied, with latest form answers; filter by country, language, topic, platform, views, --answer 'QUESTION::VALUE'; --sort avg-views."
+          - ugc.sourcing-forms: "Internal pool: every form one person filled in (community registration and project applications)."
+          - ugc.sourcing-works: "Internal pool: their newest works in our projects with views, stills and media links."
+          - ugc.sourcing-external-summary: "External pool (外部博主): summary counts and valid --language, --archetype and --style-match buckets."
+          - ugc.sourcing-external-list: "External pool (外部博主): filter external creators by language, archetype, brand, followers and avg plays; shows content_brands, museon_brands and organization notes."
+          - ugc.sourcing-external-top-videos: "External pool: batch top-scoring analyzed videos for up to 100 external creators in one read."
+          - ugc.sourcing-external-videos: "External pool: list analyzed videos for one external creator (--creator) or across the library."
+          - ugc.sourcing-external-notes: "External pool: read the selected organization's notes on one external creator."
+          - ugc.sourcing-external-add: "External pool: submit up to 10 Instagram creators to analyse and add to the library (--dry-run first)."
+          - ugc.sourcing-external-runs: "External pool: check recent external creator intake runs and progress."
         see: [creator-ids]
       - id: ugc-settlement-reads
         title: Read settlement, payouts and payments (reads only)

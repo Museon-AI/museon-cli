@@ -70,6 +70,7 @@ STAFF_COMMANDS = {
     "ugc.concierge-counts",
     "ugc.concierge-reply",
     "ugc.concierge-dismiss",
+    "ugc.sourcing-external-add",
 }
 # positional mode selectors (never IDs)
 ALLOWED_POSITIONALS = {"routines.record": ["kind"]}

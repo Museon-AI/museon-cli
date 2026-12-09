@@ -21219,6 +21219,195 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
+              "staff"
+            ],
+            "required_scopes": [
+              "agent_cli.access"
+            ],
+            "resource_policy": "staff_with_organization_creator_read"
+          },
+          "capability_key": "ugc.sourcing-external-summary",
+          "cli": "museoncli ugc sourcing +external-summary",
+          "domain": "ugc",
+          "execution": "direct",
+          "name": "ugc.sourcing-external-summary",
+          "requires_confirmation": false,
+          "resource": "sourcing",
+          "risk_level": "read",
+          "shortcut": "+external-summary",
+          "stability": "stable",
+          "summary": "Read summary counts and filter buckets of the external creator library (total videos, external creators, recommended videos, and valid values for --language, --archetype and --style-match). MuseOn staff only, as in the web.",
+          "supports_dry_run": false,
+          "transport": "agent_cli_api"
+        },
+        {
+          "authorization": {
+            "authentication_required": true,
+            "enforcement": "museon_server",
+            "organization_bound": true,
+            "required_roles": [
+              "staff"
+            ],
+            "required_scopes": [
+              "agent_cli.access"
+            ],
+            "resource_policy": "staff_with_organization_creator_read"
+          },
+          "capability_key": "ugc.sourcing-external-list",
+          "cli": "museoncli ugc sourcing +external-list",
+          "domain": "ugc",
+          "execution": "direct",
+          "name": "ugc.sourcing-external-list",
+          "requires_confirmation": false,
+          "resource": "sourcing",
+          "risk_level": "read",
+          "shortcut": "+external-list",
+          "stability": "stable",
+          "summary": "Find external creators discovered through social video analysis (the 外部博主 tab on /creators): filter by search, language, archetype, style match, recommendation, brand, followers and average plays. Each row carries content_brands, museon_brands (whether already cooperated with MuseOn) and the selected organization's latest_note / note_count. MuseOn staff only, as in the web.",
+          "supports_dry_run": false,
+          "transport": "agent_cli_api"
+        },
+        {
+          "authorization": {
+            "authentication_required": true,
+            "enforcement": "museon_server",
+            "organization_bound": true,
+            "required_roles": [
+              "staff"
+            ],
+            "required_scopes": [
+              "agent_cli.access"
+            ],
+            "resource_policy": "staff_with_organization_creator_read"
+          },
+          "capability_key": "ugc.sourcing-external-top-videos",
+          "cli": "museoncli ugc sourcing +external-top-videos",
+          "domain": "ugc",
+          "execution": "direct",
+          "name": "ugc.sourcing-external-top-videos",
+          "requires_confirmation": false,
+          "resource": "sourcing",
+          "risk_level": "read",
+          "shortcut": "+external-top-videos",
+          "stability": "stable",
+          "summary": "Read the top-scoring analyzed videos for up to 100 external creators in one batch request, matching the 外部博主 table preview. MuseOn staff only, as in the web.",
+          "supports_dry_run": false,
+          "transport": "agent_cli_api"
+        },
+        {
+          "authorization": {
+            "authentication_required": true,
+            "enforcement": "museon_server",
+            "organization_bound": true,
+            "required_roles": [
+              "staff"
+            ],
+            "required_scopes": [
+              "agent_cli.access"
+            ],
+            "resource_policy": "staff_with_organization_creator_read"
+          },
+          "capability_key": "ugc.sourcing-external-videos",
+          "cli": "museoncli ugc sourcing +external-videos",
+          "domain": "ugc",
+          "execution": "direct",
+          "name": "ugc.sourcing-external-videos",
+          "requires_confirmation": false,
+          "resource": "sourcing",
+          "risk_level": "read",
+          "shortcut": "+external-videos",
+          "stability": "stable",
+          "summary": "List analyzed videos in the external creator library, optionally narrowed to one external creator (--creator), one promoted brand (--brand-key) or the caller's own submissions (--mine). MuseOn staff only, as in the web.",
+          "supports_dry_run": false,
+          "transport": "agent_cli_api"
+        },
+        {
+          "authorization": {
+            "authentication_required": true,
+            "enforcement": "museon_server",
+            "organization_bound": true,
+            "required_roles": [
+              "staff"
+            ],
+            "required_scopes": [
+              "agent_cli.access"
+            ],
+            "resource_policy": "staff_with_organization_creator_read"
+          },
+          "capability_key": "ugc.sourcing-external-notes",
+          "cli": "museoncli ugc sourcing +external-notes",
+          "domain": "ugc",
+          "execution": "direct",
+          "name": "ugc.sourcing-external-notes",
+          "requires_confirmation": false,
+          "resource": "sourcing",
+          "risk_level": "read",
+          "shortcut": "+external-notes",
+          "stability": "stable",
+          "summary": "Read the selected organization's notes on one external creator, newest first. MuseOn staff only, as in the web.",
+          "supports_dry_run": false,
+          "transport": "agent_cli_api"
+        },
+        {
+          "authorization": {
+            "authentication_required": true,
+            "enforcement": "museon_server",
+            "organization_bound": true,
+            "required_roles": [
+              "staff"
+            ],
+            "required_scopes": [
+              "agent_cli.access"
+            ],
+            "resource_policy": "staff_social_hook_library_access"
+          },
+          "capability_key": "ugc.sourcing-external-add",
+          "cli": "museoncli ugc sourcing +external-add",
+          "domain": "ugc",
+          "execution": "direct",
+          "name": "ugc.sourcing-external-add",
+          "requires_confirmation": false,
+          "resource": "sourcing",
+          "risk_level": "write",
+          "shortcut": "+external-add",
+          "stability": "stable",
+          "summary": "Submit up to 10 external Instagram creators (usernames or profile URLs) to analyse their most played recent Reels and add them to the external creator library. Run with --dry-run first to preview; pass --request-key for idempotent retries. MuseOn staff only, as in the web.",
+          "supports_dry_run": true,
+          "transport": "agent_cli_api"
+        },
+        {
+          "authorization": {
+            "authentication_required": true,
+            "enforcement": "museon_server",
+            "organization_bound": true,
+            "required_roles": [
+              "staff"
+            ],
+            "required_scopes": [
+              "agent_cli.access"
+            ],
+            "resource_policy": "staff_with_organization_creator_read"
+          },
+          "capability_key": "ugc.sourcing-external-runs",
+          "cli": "museoncli ugc sourcing +external-runs",
+          "domain": "ugc",
+          "execution": "direct",
+          "name": "ugc.sourcing-external-runs",
+          "requires_confirmation": false,
+          "resource": "sourcing",
+          "risk_level": "read",
+          "shortcut": "+external-runs",
+          "stability": "stable",
+          "summary": "Read the caller's recent external creator and format intake runs and their analysis progress. MuseOn staff only, as in the web.",
+          "supports_dry_run": false,
+          "transport": "agent_cli_api"
+        },
+        {
+          "authorization": {
+            "authentication_required": true,
+            "enforcement": "museon_server",
+            "organization_bound": true,
+            "required_roles": [
               "organization_member"
             ],
             "required_scopes": [
@@ -21317,7 +21506,7 @@
       "html-documents"
     ]
   },
-  "contract_revision": "3.11.0",
+  "contract_revision": "3.12.0",
   "package": "museoncli",
   "schema_version": 3,
   "schemas": {
@@ -100444,6 +100633,1005 @@
       "stability": "stable",
       "summary": "Change a Campaign's own reminder policy: Feishu on/off, workdays, days off, which task kinds are reminded, digest times, overdue escalation, timezone. inherit falls back to the organization's. Fails if someone saved since your read. --dry-run returns the changes without writing. For the Campaign's operations team (owner, admin, or an operator on it).",
       "supports_dry_run": true,
+      "transport": "agent_cli_api"
+    },
+    "ugc.sourcing-external-add": {
+      "authorization": {
+        "authentication_required": true,
+        "enforcement": "museon_server",
+        "organization_bound": true,
+        "required_roles": [
+          "staff"
+        ],
+        "required_scopes": [
+          "agent_cli.access"
+        ],
+        "resource_policy": "staff_social_hook_library_access"
+      },
+      "capability_key": "ugc.sourcing-external-add",
+      "cli": "museoncli ugc sourcing +external-add",
+      "domain": "ugc",
+      "examples": [
+        "museoncli ugc sourcing +external-add --creator rinar.creates --creator anricoben --videos-per-creator 3 --dry-run"
+      ],
+      "execution": "direct",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "creator": {
+            "description": "Instagram username or profile URL to analyse and add (1-10). Repeatable.",
+            "items": {
+              "description": "Instagram username or profile URL.",
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "type": "array"
+          },
+          "dry_run": {
+            "description": "Preview the normalized creator intake payload without starting analysis.",
+            "type": "boolean"
+          },
+          "request_key": {
+            "description": "Idempotency key (8-64 ASCII letters, digits or hyphens); generated if omitted.",
+            "maxLength": 64,
+            "minLength": 8,
+            "pattern": "^[A-Za-z0-9-]{8,64}$",
+            "type": "string"
+          },
+          "videos_per_creator": {
+            "description": "Top recent Reels to analyse per creator (1-5, default 3).",
+            "maximum": 5,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "creator"
+        ],
+        "type": "object"
+      },
+      "name": "ugc.sourcing-external-add",
+      "output_schema": {
+        "description": "Per-creator submission statuses (entries) and created analysis run_ids.",
+        "properties": {
+          "command": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "next_steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "organization": {
+            "description": "The organization this command addressed (id, name).",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "run": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "ok",
+          "command",
+          "data",
+          "run",
+          "warnings",
+          "next_steps"
+        ],
+        "type": "object"
+      },
+      "requires_confirmation": false,
+      "resource": "sourcing",
+      "risk_level": "write",
+      "shortcut": "+external-add",
+      "stability": "stable",
+      "summary": "Submit up to 10 external Instagram creators (usernames or profile URLs) to analyse their most played recent Reels and add them to the external creator library. Run with --dry-run first to preview; pass --request-key for idempotent retries. MuseOn staff only, as in the web.",
+      "supports_dry_run": true,
+      "transport": "agent_cli_api"
+    },
+    "ugc.sourcing-external-list": {
+      "authorization": {
+        "authentication_required": true,
+        "enforcement": "museon_server",
+        "organization_bound": true,
+        "required_roles": [
+          "staff"
+        ],
+        "required_scopes": [
+          "agent_cli.access"
+        ],
+        "resource_policy": "staff_with_organization_creator_read"
+      },
+      "capability_key": "ugc.sourcing-external-list",
+      "cli": "museoncli ugc sourcing +external-list",
+      "domain": "ugc",
+      "examples": [
+        "museoncli ugc sourcing +external-list --language ja --min-followers 1000 --min-avg-plays 2000 --sort plays --page-size 20"
+      ],
+      "execution": "direct",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "archetype": {
+            "description": "Hook archetype bucket from `sourcing +external-summary`. Repeatable.",
+            "items": {
+              "description": "Archetype bucket from sourcing +external-summary.",
+              "maxLength": 80,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "minItems": 0,
+            "type": "array"
+          },
+          "brand": {
+            "description": "Keep creators promoting or having collaborated with a brand containing this.",
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "include_notes": {
+            "description": "Attach the selected organization's notes and match them with --search (default true when an organization is selected; pass --no-include-notes to browse without organization notes).",
+            "type": "boolean"
+          },
+          "language": {
+            "description": "Language bucket from `sourcing +external-summary` (e.g. en, ja, unlabeled). Repeatable.",
+            "items": {
+              "description": "Language bucket from sourcing +external-summary.",
+              "maxLength": 40,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "minItems": 0,
+            "type": "array"
+          },
+          "max_avg_plays": {
+            "description": "Maximum average play count across matching videos.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "max_followers": {
+            "description": "Maximum follower count.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "min_avg_plays": {
+            "description": "Minimum average play count across matching videos.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "min_followers": {
+            "description": "Minimum follower count.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "min_recommended": {
+            "description": "Minimum number of recommended videos.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "page": {
+            "description": "Page number, starting at 1.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "page_size": {
+            "description": "Records per page (1-100, default 50).",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "published_from": {
+            "description": "Inclusive start publish date (YYYY-MM-DD) in --timezone.",
+            "format": "date",
+            "type": "string"
+          },
+          "published_to": {
+            "description": "Inclusive end publish date (YYYY-MM-DD) in --timezone.",
+            "format": "date",
+            "type": "string"
+          },
+          "recommendation": {
+            "description": "Keep only recommended or not-recommended videos/creators.",
+            "enum": [
+              "recommended",
+              "not-recommended"
+            ],
+            "type": "string"
+          },
+          "search": {
+            "description": "Matches creator handle, nickname, bio, video text, or organization notes.",
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "sort": {
+            "description": "Order (default plays).",
+            "enum": [
+              "plays",
+              "videos",
+              "score",
+              "followers"
+            ],
+            "type": "string"
+          },
+          "style_match": {
+            "description": "Style-match bucket from `sourcing +external-summary`. Repeatable.",
+            "items": {
+              "description": "Style match bucket from sourcing +external-summary.",
+              "maxLength": 80,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "minItems": 0,
+            "type": "array"
+          },
+          "timezone": {
+            "description": "IANA timezone for --published-from / --published-to (default UTC).",
+            "format": "timezone",
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "name": "ugc.sourcing-external-list",
+      "output_schema": {
+        "description": "A page of external creators (items), total, page and page_size.",
+        "properties": {
+          "command": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "next_steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "organization": {
+            "description": "The organization this command addressed (id, name).",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "run": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "ok",
+          "command",
+          "data",
+          "run",
+          "warnings",
+          "next_steps"
+        ],
+        "type": "object"
+      },
+      "requires_confirmation": false,
+      "resource": "sourcing",
+      "risk_level": "read",
+      "shortcut": "+external-list",
+      "stability": "stable",
+      "summary": "Find external creators discovered through social video analysis (the 外部博主 tab on /creators): filter by search, language, archetype, style match, recommendation, brand, followers and average plays. Each row carries content_brands, museon_brands (whether already cooperated with MuseOn) and the selected organization's latest_note / note_count. MuseOn staff only, as in the web.",
+      "supports_dry_run": false,
+      "transport": "agent_cli_api"
+    },
+    "ugc.sourcing-external-notes": {
+      "authorization": {
+        "authentication_required": true,
+        "enforcement": "museon_server",
+        "organization_bound": true,
+        "required_roles": [
+          "staff"
+        ],
+        "required_scopes": [
+          "agent_cli.access"
+        ],
+        "resource_policy": "staff_with_organization_creator_read"
+      },
+      "capability_key": "ugc.sourcing-external-notes",
+      "cli": "museoncli ugc sourcing +external-notes",
+      "domain": "ugc",
+      "examples": [
+        "museoncli ugc sourcing +external-notes --creator rinar.creates"
+      ],
+      "execution": "direct",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "creator": {
+            "description": "External creator Instagram username (without @).",
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "creator"
+        ],
+        "type": "object"
+      },
+      "name": "ugc.sourcing-external-notes",
+      "output_schema": {
+        "description": "items list of organization notes for that creator.",
+        "properties": {
+          "command": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "next_steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "organization": {
+            "description": "The organization this command addressed (id, name).",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "run": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "ok",
+          "command",
+          "data",
+          "run",
+          "warnings",
+          "next_steps"
+        ],
+        "type": "object"
+      },
+      "requires_confirmation": false,
+      "resource": "sourcing",
+      "risk_level": "read",
+      "shortcut": "+external-notes",
+      "stability": "stable",
+      "summary": "Read the selected organization's notes on one external creator, newest first. MuseOn staff only, as in the web.",
+      "supports_dry_run": false,
+      "transport": "agent_cli_api"
+    },
+    "ugc.sourcing-external-runs": {
+      "authorization": {
+        "authentication_required": true,
+        "enforcement": "museon_server",
+        "organization_bound": true,
+        "required_roles": [
+          "staff"
+        ],
+        "required_scopes": [
+          "agent_cli.access"
+        ],
+        "resource_policy": "staff_with_organization_creator_read"
+      },
+      "capability_key": "ugc.sourcing-external-runs",
+      "cli": "museoncli ugc sourcing +external-runs",
+      "domain": "ugc",
+      "examples": [
+        "museoncli ugc sourcing +external-runs"
+      ],
+      "execution": "direct",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "name": "ugc.sourcing-external-runs",
+      "output_schema": {
+        "description": "items list of recent intake runs with phase, counts and issues.",
+        "properties": {
+          "command": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "next_steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "organization": {
+            "description": "The organization this command addressed (id, name).",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "run": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "ok",
+          "command",
+          "data",
+          "run",
+          "warnings",
+          "next_steps"
+        ],
+        "type": "object"
+      },
+      "requires_confirmation": false,
+      "resource": "sourcing",
+      "risk_level": "read",
+      "shortcut": "+external-runs",
+      "stability": "stable",
+      "summary": "Read the caller's recent external creator and format intake runs and their analysis progress. MuseOn staff only, as in the web.",
+      "supports_dry_run": false,
+      "transport": "agent_cli_api"
+    },
+    "ugc.sourcing-external-summary": {
+      "authorization": {
+        "authentication_required": true,
+        "enforcement": "museon_server",
+        "organization_bound": true,
+        "required_roles": [
+          "staff"
+        ],
+        "required_scopes": [
+          "agent_cli.access"
+        ],
+        "resource_policy": "staff_with_organization_creator_read"
+      },
+      "capability_key": "ugc.sourcing-external-summary",
+      "cli": "museoncli ugc sourcing +external-summary",
+      "domain": "ugc",
+      "examples": [
+        "museoncli ugc sourcing +external-summary"
+      ],
+      "execution": "direct",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "timezone": {
+            "description": "IANA timezone for the daily trend buckets (default UTC).",
+            "format": "timezone",
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "name": "ugc.sourcing-external-summary",
+      "output_schema": {
+        "description": "video_count, creator_count, recommended_count, languages, archetypes, style_matches and trend.",
+        "properties": {
+          "command": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "next_steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "organization": {
+            "description": "The organization this command addressed (id, name).",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "run": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "ok",
+          "command",
+          "data",
+          "run",
+          "warnings",
+          "next_steps"
+        ],
+        "type": "object"
+      },
+      "requires_confirmation": false,
+      "resource": "sourcing",
+      "risk_level": "read",
+      "shortcut": "+external-summary",
+      "stability": "stable",
+      "summary": "Read summary counts and filter buckets of the external creator library (total videos, external creators, recommended videos, and valid values for --language, --archetype and --style-match). MuseOn staff only, as in the web.",
+      "supports_dry_run": false,
+      "transport": "agent_cli_api"
+    },
+    "ugc.sourcing-external-top-videos": {
+      "authorization": {
+        "authentication_required": true,
+        "enforcement": "museon_server",
+        "organization_bound": true,
+        "required_roles": [
+          "staff"
+        ],
+        "required_scopes": [
+          "agent_cli.access"
+        ],
+        "resource_policy": "staff_with_organization_creator_read"
+      },
+      "capability_key": "ugc.sourcing-external-top-videos",
+      "cli": "museoncli ugc sourcing +external-top-videos",
+      "domain": "ugc",
+      "examples": [
+        "museoncli ugc sourcing +external-top-videos --creator rinar.creates --creator anricoben --per-creator 3"
+      ],
+      "execution": "direct",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "archetype": {
+            "description": "Hook archetype bucket from `sourcing +external-summary`. Repeatable.",
+            "items": {
+              "description": "Archetype bucket from sourcing +external-summary.",
+              "maxLength": 80,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "minItems": 0,
+            "type": "array"
+          },
+          "creator": {
+            "description": "External creator Instagram username (1-100). Repeatable.",
+            "items": {
+              "description": "Instagram username (without @).",
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "type": "array"
+          },
+          "include_notes": {
+            "description": "Pass the selected organization so --search matches the same way as sourcing +external-list (default true when an organization is selected).",
+            "type": "boolean"
+          },
+          "language": {
+            "description": "Language bucket from `sourcing +external-summary` (e.g. en, ja, unlabeled). Repeatable.",
+            "items": {
+              "description": "Language bucket from sourcing +external-summary.",
+              "maxLength": 40,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "minItems": 0,
+            "type": "array"
+          },
+          "per_creator": {
+            "description": "Videos returned per creator (1-6, default 4).",
+            "maximum": 6,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "published_from": {
+            "description": "Inclusive start publish date (YYYY-MM-DD) in --timezone.",
+            "format": "date",
+            "type": "string"
+          },
+          "published_to": {
+            "description": "Inclusive end publish date (YYYY-MM-DD) in --timezone.",
+            "format": "date",
+            "type": "string"
+          },
+          "recommendation": {
+            "description": "Keep only recommended or not-recommended videos/creators.",
+            "enum": [
+              "recommended",
+              "not-recommended"
+            ],
+            "type": "string"
+          },
+          "search": {
+            "description": "Matches creator handle, nickname, bio, video text, or organization notes.",
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "style_match": {
+            "description": "Style-match bucket from `sourcing +external-summary`. Repeatable.",
+            "items": {
+              "description": "Style match bucket from sourcing +external-summary.",
+              "maxLength": 80,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "minItems": 0,
+            "type": "array"
+          },
+          "timezone": {
+            "description": "IANA timezone for --published-from / --published-to (default UTC).",
+            "format": "timezone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "creator"
+        ],
+        "type": "object"
+      },
+      "name": "ugc.sourcing-external-top-videos",
+      "output_schema": {
+        "description": "items list of {creator_username, videos}.",
+        "properties": {
+          "command": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "next_steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "organization": {
+            "description": "The organization this command addressed (id, name).",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "run": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "ok",
+          "command",
+          "data",
+          "run",
+          "warnings",
+          "next_steps"
+        ],
+        "type": "object"
+      },
+      "requires_confirmation": false,
+      "resource": "sourcing",
+      "risk_level": "read",
+      "shortcut": "+external-top-videos",
+      "stability": "stable",
+      "summary": "Read the top-scoring analyzed videos for up to 100 external creators in one batch request, matching the 外部博主 table preview. MuseOn staff only, as in the web.",
+      "supports_dry_run": false,
+      "transport": "agent_cli_api"
+    },
+    "ugc.sourcing-external-videos": {
+      "authorization": {
+        "authentication_required": true,
+        "enforcement": "museon_server",
+        "organization_bound": true,
+        "required_roles": [
+          "staff"
+        ],
+        "required_scopes": [
+          "agent_cli.access"
+        ],
+        "resource_policy": "staff_with_organization_creator_read"
+      },
+      "capability_key": "ugc.sourcing-external-videos",
+      "cli": "museoncli ugc sourcing +external-videos",
+      "domain": "ugc",
+      "examples": [
+        "museoncli ugc sourcing +external-videos --creator rinar.creates --sort score --page-size 12"
+      ],
+      "execution": "direct",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "archetype": {
+            "description": "Hook archetype bucket from `sourcing +external-summary`. Repeatable.",
+            "items": {
+              "description": "Archetype bucket from sourcing +external-summary.",
+              "maxLength": 80,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "minItems": 0,
+            "type": "array"
+          },
+          "brand_key": {
+            "description": "Keep only videos promoting this brand key.",
+            "maxLength": 120,
+            "minLength": 2,
+            "pattern": "^[a-z0-9]{2,120}$",
+            "type": "string"
+          },
+          "creator": {
+            "description": "Single external creator Instagram username (without @).",
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "language": {
+            "description": "Language bucket from `sourcing +external-summary` (e.g. en, ja, unlabeled). Repeatable.",
+            "items": {
+              "description": "Language bucket from sourcing +external-summary.",
+              "maxLength": 40,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "minItems": 0,
+            "type": "array"
+          },
+          "mine": {
+            "description": "Keep only videos submitted by the signed-in caller.",
+            "type": "boolean"
+          },
+          "page": {
+            "description": "Page number, starting at 1.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "page_size": {
+            "description": "Records per page (1-100, default 50).",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "published_from": {
+            "description": "Inclusive start publish date (YYYY-MM-DD) in --timezone.",
+            "format": "date",
+            "type": "string"
+          },
+          "published_to": {
+            "description": "Inclusive end publish date (YYYY-MM-DD) in --timezone.",
+            "format": "date",
+            "type": "string"
+          },
+          "recommendation": {
+            "description": "Keep only recommended or not-recommended videos/creators.",
+            "enum": [
+              "recommended",
+              "not-recommended"
+            ],
+            "type": "string"
+          },
+          "search": {
+            "description": "Matches creator handle, nickname, bio, video text, or organization notes.",
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "sort": {
+            "description": "Order (default newest).",
+            "enum": [
+              "newest",
+              "score",
+              "plays"
+            ],
+            "type": "string"
+          },
+          "style_match": {
+            "description": "Style-match bucket from `sourcing +external-summary`. Repeatable.",
+            "items": {
+              "description": "Style match bucket from sourcing +external-summary.",
+              "maxLength": 80,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "minItems": 0,
+            "type": "array"
+          },
+          "timezone": {
+            "description": "IANA timezone for --published-from / --published-to (default UTC).",
+            "format": "timezone",
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "name": "ugc.sourcing-external-videos",
+      "output_schema": {
+        "description": "A page of analyzed videos (items), total, page and page_size.",
+        "properties": {
+          "command": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "next_steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "organization": {
+            "description": "The organization this command addressed (id, name).",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "run": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "ok",
+          "command",
+          "data",
+          "run",
+          "warnings",
+          "next_steps"
+        ],
+        "type": "object"
+      },
+      "requires_confirmation": false,
+      "resource": "sourcing",
+      "risk_level": "read",
+      "shortcut": "+external-videos",
+      "stability": "stable",
+      "summary": "List analyzed videos in the external creator library, optionally narrowed to one external creator (--creator), one promoted brand (--brand-key) or the caller's own submissions (--mine). MuseOn staff only, as in the web.",
+      "supports_dry_run": false,
       "transport": "agent_cli_api"
     },
     "ugc.sourcing-forms": {
