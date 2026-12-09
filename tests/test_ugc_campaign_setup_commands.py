@@ -938,3 +938,201 @@ def test_persona_update_patches_only_the_edit_and_delete_needs_yes(cli_run) -> N
     assert result["reason"] == "confirmation_required"
     cli_run(server, "ugc", "persona", "+delete", "--id", PERSONA, "--yes")
     assert server.only_write().method == "DELETE"
+
+
+def test_settings_update_sets_and_clears_caption_rules_and_brief_reading_starts_on(cli_run) -> None:
+    caption_rules = {
+        "groups": [
+            {"any_of": ["#manuspartner", "#manuscreator"], "level": "hard"},
+            {"any_of": ["try manus"], "level": "soft"},
+        ]
+    }
+    server = Server(_settings_routes(caption_rules=None, brief_reading_starts_on=None))
+
+    # Dry run previews the diff without writing.
+    code, dry = cli_run(
+        server,
+        "campaign",
+        "settings",
+        "+update",
+        "--campaign-id",
+        CAMPAIGN,
+        "--caption-rules-json",
+        json.dumps(caption_rules),
+        "--brief-reading-starts-on",
+        "2026-12-01",
+        "--dry-run",
+    )
+    assert code == 0, dry
+    assert server.writes() == []
+    assert dry["data"]["changes"] == [
+        {"field": "caption_rules", "before": None, "after": caption_rules},
+        {"field": "brief_reading_starts_on", "before": None, "after": "2026-12-01"},
+    ]
+
+    # Real write sends caption_rules and brief_reading_starts_on.
+    code, _ = cli_run(
+        server,
+        "campaign",
+        "settings",
+        "+update",
+        "--campaign-id",
+        CAMPAIGN,
+        "--caption-rules-json",
+        json.dumps(caption_rules),
+        "--brief-reading-starts-on",
+        "2026-12-01",
+    )
+    assert code == 0
+    sent = body(server.only_write())
+    assert sent["caption_rules"] == caption_rules
+    assert sent["brief_reading_starts_on"] == "2026-12-01"
+
+    # Clearing both with 'none' sends explicit nulls.
+    clear_server = Server(
+        _settings_routes(caption_rules=caption_rules, brief_reading_starts_on="2026-12-01")
+    )
+    code, cleared = cli_run(
+        clear_server,
+        "campaign",
+        "settings",
+        "+update",
+        "--campaign-id",
+        CAMPAIGN,
+        "--caption-rules-json",
+        "none",
+        "--brief-reading-starts-on",
+        "none",
+    )
+    assert code == 0, cleared
+    sent_clear = body(clear_server.only_write())
+    assert sent_clear["caption_rules"] is None
+    assert sent_clear["brief_reading_starts_on"] is None
+    assert cleared["data"]["changes"] == [
+        {"field": "caption_rules", "before": caption_rules, "after": None},
+        {"field": "brief_reading_starts_on", "before": "2026-12-01", "after": None},
+    ]
+
+
+def test_settings_update_validates_caption_rules_and_brief_reading_starts_on(cli_run) -> None:
+    server = Server(_settings_routes())
+
+    code, bad_rules = cli_run(
+        server,
+        "campaign",
+        "settings",
+        "+update",
+        "--campaign-id",
+        CAMPAIGN,
+        "--caption-rules-json",
+        '{"groups": [{"any_of": ["#ok"], "level": "invalid"}]}',
+    )
+    assert code == cli.EXIT_FAILURE
+    assert bad_rules["reason"] == "invalid_input"
+
+    code, bad_date = cli_run(
+        server,
+        "campaign",
+        "settings",
+        "+update",
+        "--campaign-id",
+        CAMPAIGN,
+        "--brief-reading-starts-on",
+        "2026-02-31",
+    )
+    assert code == cli.EXIT_FAILURE
+    assert bad_date["reason"] == "invalid_input"
+
+    code, conflict_flags = cli_run(
+        server,
+        "campaign",
+        "settings",
+        "+update",
+        "--campaign-id",
+        CAMPAIGN,
+        "--brief-reading-starts-on",
+        "2026-12-01",
+        "--settings-json",
+        '{"brief_reading_starts_on": "2026-12-02"}',
+    )
+    assert code == cli.EXIT_FAILURE
+    assert conflict_flags["reason"] == "invalid_input"
+    assert server.writes() == []
+
+
+def test_brief_create_and_library_update_support_deadline_and_caption_level(cli_run) -> None:
+    view_with_new = _brief_view(version=2)
+    view_with_new["current"]["required_caption_level"] = "hard"
+    view_with_new["current"]["publish_deadline_at"] = "2026-12-31T15:59:59+00:00"
+    server = Server(
+        {
+            ("GET", f"{UGC}/campaigns/{CAMPAIGN}/briefs"): [],
+            ("POST", f"{UGC}/campaigns/{CAMPAIGN}/brief-documents"): (201, _brief_view(version=1)),
+            ("POST", f"{UGC}/briefs"): (201, _brief_view(version=1)),
+            ("GET", f"{UGC}/briefs/{BRIEF}"): view_with_new,
+            ("PATCH", f"{UGC}/briefs/{BRIEF}"): _brief_view(version=3),
+        }
+    )
+
+    code, _ = cli_run(
+        server,
+        "ugc",
+        "brief",
+        "+create",
+        "--campaign-id",
+        CAMPAIGN,
+        "--title",
+        "Hook",
+        "--content",
+        "Open on it.",
+        "--required-caption",
+        "#manus",
+        "--required-caption-level",
+        "soft",
+        "--publish-deadline-at",
+        "2026-12-31T23:59:59+08:00",
+    )
+    assert code == 0
+    created_body = body(server.only_write())
+    assert created_body["required_caption_level"] == "soft"
+    assert created_body["publish_deadline_at"] == "2026-12-31T23:59:59+08:00"
+
+    server.requests.clear()
+    code, _ = cli_run(
+        server,
+        "ugc",
+        "brief-library",
+        "+create",
+        "--title",
+        "Hook",
+        "--content",
+        "Open on it.",
+        "--required-caption-level",
+        "soft",
+        "--publish-deadline-at",
+        "2026-12-31T23:59:59+08:00",
+    )
+    assert code == 0
+    lib_created = body(server.only_write())
+    assert lib_created["required_caption_level"] == "soft"
+    assert lib_created["publish_deadline_at"] == "2026-12-31T23:59:59+08:00"
+
+    server.requests.clear()
+    code, _ = cli_run(
+        server,
+        "ugc",
+        "brief-library",
+        "+update",
+        "--id",
+        BRIEF,
+        "--expected-version",
+        "2",
+        "--required-caption-level",
+        "soft",
+        "--publish-deadline-at",
+        "none",
+    )
+    assert code == 0
+    lib_updated = body(server.only_write())
+    assert lib_updated["required_caption_level"] == "soft"
+    assert lib_updated["publish_deadline_at"] is None

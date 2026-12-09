@@ -103,9 +103,10 @@ def specs() -> list[CommandSpec]:
             "get",
             "",
             "Read a Campaign's setup as its setup page does: type, status, settings (approval "
-            "mode, platforms, budget cap, language), product and promotion context, readiness, "
-            "confirmed steps and briefs; for the Campaign's team also payscales, pay defaults "
-            "and the contract template. Anyone who may see the Campaign reads it.",
+            "mode, platforms, budget cap, language, caption rules, brief reading start date), "
+            "product and promotion context, readiness, confirmed steps and briefs; for the "
+            "Campaign's team also payscales, pay defaults and the contract template. Anyone who "
+            "may see the Campaign reads it.",
             Domain.CAMPAIGN,
         ),
         _one(

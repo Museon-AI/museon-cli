@@ -16,6 +16,7 @@ import argparse
 import json
 import mimetypes
 from collections.abc import AsyncIterator, Callable
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 from uuid import UUID
@@ -49,9 +50,18 @@ ENROLLMENT_STATUSES = [
 BRIEF_STATUSES = ["active", "archived"]
 CREATIVE_REVIEW_STATUSES = ["needs_review", "approved", "rejected", "excluded"]
 ASSIGNMENT_PRIORITIES = ["high", "normal", "low"]
+CAPTION_RULE_LEVELS = ["hard", "soft"]
 WITHDRAWN = "withdrawn"
-DOCUMENT_FIELDS = ("title", "content", "references", "required_caption", "require_ad_disclosure")
-CAPTION_RULE_FIELDS = {"required_caption", "require_ad_disclosure"}
+DOCUMENT_FIELDS = (
+    "title",
+    "content",
+    "references",
+    "required_caption",
+    "required_caption_level",
+    "require_ad_disclosure",
+    "publish_deadline_at",
+)
+CAPTION_RULE_FIELDS = {"required_caption", "required_caption_level", "require_ad_disclosure"}
 NONE = "none"
 
 _CONFIRM_FIRST = (
@@ -183,6 +193,38 @@ def write_reference(reference: dict[str, Any]) -> dict[str, Any]:
     return {key: value for key, value in shaped.items() if value is not None}
 
 
+def _optional_datetime(value: str | None, *, flag: str) -> Any:
+    """`...` when not passed; `'none'` clears to `None`; else ISO-8601 with timezone offset."""
+    if value is None:
+        return ...
+    text = value.strip()
+    if text.lower() == NONE:
+        return None
+    try:
+        moment = datetime.fromisoformat(text)
+    except ValueError:
+        raise ValueError(
+            f"{flag} must be an ISO-8601 date-time with a timezone offset "
+            "(e.g. 2026-12-31T23:59:59+08:00) or 'none'."
+        ) from None
+    if moment.tzinfo is None or moment.utcoffset() is None:
+        raise ValueError(
+            f"{flag} needs a timezone offset (e.g. 2026-12-31T23:59:59+08:00) or 'none'."
+        )
+    return moment.isoformat()
+
+
+def _same_instant(before: Any, after: Any) -> bool:
+    if before == after:
+        return True
+    if isinstance(before, str) and isinstance(after, str):
+        try:
+            return datetime.fromisoformat(before) == datetime.fromisoformat(after)
+        except ValueError:
+            return False
+    return False
+
+
 def brief_document(view: dict[str, Any]) -> dict[str, Any]:
     """The editable document of a brief's current version (`BriefDocumentWrite` fields).
 
@@ -197,13 +239,18 @@ def brief_document(view: dict[str, Any]) -> dict[str, Any]:
         item.get("type") == "link" and item.get("url") == legacy for item in references
     ):
         references.append({"type": "link", "url": legacy})
-    return {
+    document: dict[str, Any] = {
         "title": brief.get("title") or "",
         "content": current.get("content") or "",
         "references": references,
         "required_caption": current.get("required_caption"),
         "require_ad_disclosure": bool(current.get("require_ad_disclosure")),
     }
+    if "required_caption_level" in current:
+        document["required_caption_level"] = current.get("required_caption_level") or "hard"
+    if "publish_deadline_at" in current:
+        document["publish_deadline_at"] = current.get("publish_deadline_at")
+    return document
 
 
 def merge_document(
@@ -218,9 +265,15 @@ def merge_document(
         value = edits[field]
         if field == "references":
             value = [write_reference(item) for item in value]
+        before = current.get(field)
+        if field == "required_caption_level" and before is None:
+            before = "hard"
         merged[field] = value
-        if value != current.get(field):
-            changes.append({"field": field, "before": current.get(field), "after": value})
+        unchanged = (
+            _same_instant(before, value) if field == "publish_deadline_at" else value == before
+        )
+        if not unchanged:
+            changes.append({"field": field, "before": before, "after": value})
     return merged, changes
 
 
@@ -233,6 +286,7 @@ def _brief_line(summary: dict[str, Any]) -> dict[str, Any]:
             "status",
             "persona_id",
             "current_version",
+            "publish_deadline_at",
             "description",
             "attachment_count",
             "updated_at",
@@ -638,8 +692,16 @@ async def _execute_assignment_create(ctx: CommandContext) -> Any:
     args = ctx.arguments
     campaign_id, brief_id = args["campaign_id"], args["brief_id"]
     enrollment_ids: list[str] = args["enrollment_ids"]
+    notify = bool(args.get("notify", True))
     terms = {key: args.get(key) for key in ("due_at", "video_limit", "note", "priority")}
-    body = {"brief_id": brief_id, "enrollment_ids": enrollment_ids, **compact_params(terms)}
+    body: dict[str, Any] = {
+        "brief_id": brief_id,
+        "enrollment_ids": enrollment_ids,
+        **compact_params(terms),
+    }
+    if not notify:
+        # Sent only when suppressing notifications so older workbenches still accept plain creates.
+        body["notify"] = False
     if not args["dry_run"]:
         return await _send(ctx, "POST", f"/campaigns/{campaign_id}/assignments", body), [], []
     briefs = {item.get("id"): item for item in await _campaign_briefs(ctx, campaign_id)}
@@ -650,6 +712,7 @@ async def _execute_assignment_create(ctx: CommandContext) -> Any:
         "dry_run": True,
         "brief": {"id": brief_id, "title": brief.get("title"), "status": brief.get("status")},
         "terms": terms,
+        "notify": notify,
         "enrollments": [
             {
                 "enrollment_id": enrollment_id,
@@ -666,6 +729,11 @@ async def _execute_assignment_create(ctx: CommandContext) -> Any:
         ],
     }
     warnings: list[str] = []
+    if not notify:
+        warnings.append(
+            "Silent assignment (--no-notify): creators will not receive Discord cards, emails, "
+            "or due reminders."
+        )
     if not brief:
         warnings.append(
             "The campaign does not link this brief; the workbench refuses the whole request."
@@ -877,9 +945,11 @@ def _add_brief_update_arguments(parser: argparse.ArgumentParser) -> None:
     content.add_argument("--content-file")
     parser.add_argument("--references-json")
     parser.add_argument("--required-caption")
+    parser.add_argument("--required-caption-level", choices=CAPTION_RULE_LEVELS)
     parser.add_argument(
         "--require-ad-disclosure", action=argparse.BooleanOptionalAction, default=None
     )
+    parser.add_argument("--publish-deadline-at")
     parser.add_argument("--notify", action="store_true")
     _add_dry_run(parser)
 
@@ -906,12 +976,18 @@ def _build_brief_update_arguments(args: argparse.Namespace) -> dict[str, Any]:
         edits["references"] = _references(args.references_json)
     if args.required_caption is not None:
         edits["required_caption"] = args.required_caption.strip() or None
+    if args.required_caption_level is not None:
+        edits["required_caption_level"] = args.required_caption_level
     if args.require_ad_disclosure is not None:
         edits["require_ad_disclosure"] = bool(args.require_ad_disclosure)
+    deadline = _optional_datetime(args.publish_deadline_at, flag="--publish-deadline-at")
+    if deadline is not ...:
+        edits["publish_deadline_at"] = deadline
     if not edits:
         raise ValueError(
             "Pass at least one field to change: --title, --content/--content-file, "
-            "--references-json, --required-caption or --[no-]require-ad-disclosure."
+            "--references-json, --required-caption, --required-caption-level, "
+            "--[no-]require-ad-disclosure or --publish-deadline-at."
         )
     return {
         **_campaign_args(args),
@@ -981,6 +1057,7 @@ def _add_assignment_create_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--brief-id", required=True)
     parser.add_argument("--enrollment-id", action="append", dest="enrollment_ids", required=True)
     _add_terms_arguments(parser)
+    parser.add_argument("--notify", action=argparse.BooleanOptionalAction, default=True)
     _add_dry_run(parser)
 
 
@@ -995,6 +1072,7 @@ def _build_assignment_create_arguments(args: argparse.Namespace) -> dict[str, An
         "brief_id": _uuid(args.brief_id, flag="--brief-id"),
         "enrollment_ids": enrollment_ids,
         **_terms(args),
+        "notify": bool(args.notify),
         "dry_run": bool(args.dry_run),
     }
 
@@ -1352,9 +1430,26 @@ def specs() -> list[CommandSpec]:
                         "maxLength": 2200,
                         "description": "Caption every post must carry; blank removes it.",
                     },
+                    "required_caption_level": {
+                        "type": "string",
+                        "enum": CAPTION_RULE_LEVELS,
+                        "description": (
+                            "Enforcement level for required_caption: hard blocks settlement on "
+                            "miss (default); soft only surfaces an advisory warning."
+                        ),
+                    },
                     "require_ad_disclosure": {
                         "type": "boolean",
                         "description": "Whether posts must carry an ad disclosure.",
+                    },
+                    "publish_deadline_at": {
+                        "type": ["string", "null"],
+                        "format": "date-time",
+                        "description": (
+                            "Script-level latest public posting time with a timezone offset; "
+                            "'none' clears it. Advisory only (does not send Discord reminders or "
+                            "auto-block payout)."
+                        ),
                     },
                     "notify": {
                         "type": "boolean",
@@ -1414,7 +1509,8 @@ def specs() -> list[CommandSpec]:
             shortcut="+create",
             summary=(
                 "Assign one brief to one or more of a UGC campaign's enrollments, with optional "
-                "video limit, due time, note and priority. --dry-run returns the brief, the "
+                "video limit, due time, note, priority, and --no-notify for silent assignment "
+                "(no Discord card, email, or due reminder). --dry-run returns the brief, the "
                 "terms and who would get it, with any assignment of this brief they already "
                 "hold, without writing." + _CONFIRM_FIRST
             ),
@@ -1431,6 +1527,15 @@ def specs() -> list[CommandSpec]:
                         "description": "Enrollment IDs from ugc enrollment +list",
                     },
                     **_TERMS,
+                    "notify": {
+                        "type": "boolean",
+                        "default": True,
+                        "description": (
+                            "Send creators the Brief card and due reminders (default true); "
+                            "pass --no-notify to record the assignment silently without Discord "
+                            "cards, emails, or due reminders."
+                        ),
+                    },
                     "dry_run": _DRY_RUN,
                 },
                 ["campaign_id", "brief_id", "enrollment_ids"],
@@ -1440,7 +1545,9 @@ def specs() -> list[CommandSpec]:
             ),
             examples=[
                 f"museoncli ugc assignment +create --campaign-id {campaign} --brief-id {brief} "
-                f"--enrollment-id {enrollment} --video-limit 3 --dry-run"
+                f"--enrollment-id {enrollment} --video-limit 3 --dry-run",
+                f"museoncli ugc assignment +create --campaign-id {campaign} --brief-id {brief} "
+                f"--enrollment-id {enrollment} --no-notify --dry-run",
             ],
             add_arguments=_add_assignment_create_arguments,
             build_arguments=_build_assignment_create_arguments,

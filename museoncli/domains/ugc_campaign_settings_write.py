@@ -18,6 +18,7 @@ also returns what it read. Permissions are decided by the server.
 from __future__ import annotations
 
 import argparse
+from datetime import date
 import re
 from typing import Any
 from urllib.parse import urlparse
@@ -61,9 +62,17 @@ JSON_SETTINGS = {
     "application_form",
     "content_languages",
     "target_countries",
+    "caption_rules",
+    "brief_reading_starts_on",
 }
-"""Fields only `--settings-json` sets (the flags cover the rest). The paid view window and the
-Trial Reels switch are not editable on the setup page, so not here either."""
+"""Fields `--settings-json` accepts (`caption_rules` and `brief_reading_starts_on` also have
+their own flags). The paid view window and the Trial Reels switch are not editable on the setup
+page, so not here either."""
+OPTIONAL_WRITE_SETTINGS = ("application_form", "caption_rules", "brief_reading_starts_on")
+CAPTION_RULE_LEVELS = ("hard", "soft")
+MAX_CAPTION_RULE_GROUPS = 10
+MAX_CAPTION_RULE_ALTERNATIVES = 20
+MAX_CAPTION_RULE_TERM_LENGTH = 200
 APPROVAL_MODES = ["auto", "manual"]
 JOIN_MODES = ["open", "invite_only"]
 POST_GROUPINGS = ["highest_platform", "combined_views", "per_post"]
@@ -116,9 +125,78 @@ def _validate_settings(settings: dict[str, Any], edited: set[str]) -> None:
         raise ValueError("target_countries takes at most 50 two-letter uppercase codes (US, GB).")
 
 
+def _validate_caption_rules(value: Any, *, flag: str) -> dict[str, Any] | None:
+    if value is None:
+        return None
+    if not isinstance(value, dict):
+        raise ValueError(
+            f'{flag} must be a JSON object like {{"groups": [{{"any_of": ["#tag"], "level": "hard"}}]}} '
+            "or 'none'."
+        )
+    unknown = sorted(set(value) - {"groups"})
+    if unknown:
+        raise ValueError(f"{flag} only takes 'groups', got unexpected keys: {', '.join(unknown)}.")
+    raw_groups = value.get("groups")
+    if (
+        not isinstance(raw_groups, list)
+        or not 1 <= len(raw_groups) <= MAX_CAPTION_RULE_GROUPS
+    ):
+        raise ValueError(
+            f"{flag} needs 'groups' with 1 to {MAX_CAPTION_RULE_GROUPS} rule groups (or 'none' to clear)."
+        )
+    groups: list[dict[str, Any]] = []
+    for index, group in enumerate(raw_groups, start=1):
+        if not isinstance(group, dict):
+            raise ValueError(f"{flag} group {index} must be an object with 'any_of' and optional 'level'.")
+        bad_keys = sorted(set(group) - {"any_of", "level"})
+        if bad_keys:
+            raise ValueError(
+                f"{flag} group {index} has unexpected keys: {', '.join(bad_keys)}."
+            )
+        raw_terms = group.get("any_of")
+        if (
+            not isinstance(raw_terms, list)
+            or not 1 <= len(raw_terms) <= MAX_CAPTION_RULE_ALTERNATIVES
+            or not all(isinstance(term, str) for term in raw_terms)
+        ):
+            raise ValueError(
+                f"{flag} group {index} needs 'any_of' with 1 to {MAX_CAPTION_RULE_ALTERNATIVES} strings."
+            )
+        cleaned: list[str] = []
+        seen: set[str] = set()
+        for raw_term in raw_terms:
+            term = raw_term.strip()
+            if not term:
+                raise ValueError(f"{flag} group {index} caption rule terms must be non-empty.")
+            if len(term) > MAX_CAPTION_RULE_TERM_LENGTH:
+                raise ValueError(
+                    f"{flag} group {index} term exceeds {MAX_CAPTION_RULE_TERM_LENGTH} characters."
+                )
+            key = " ".join(term.split()).casefold()
+            if key not in seen:
+                seen.add(key)
+                cleaned.append(term)
+        level = group.get("level", "hard")
+        if level not in CAPTION_RULE_LEVELS:
+            raise ValueError(f"{flag} group {index} level must be 'hard' or 'soft'.")
+        groups.append({"any_of": cleaned, "level": level})
+    return {"groups": groups}
+
+
+def _parse_caption_rules_flag(value: str | None) -> Any:
+    if value is None:
+        return ...
+    if value.strip().lower() == w.NONE:
+        return None
+    parsed = w.json_value(value, flag="--caption-rules-json")
+    return _validate_caption_rules(parsed, flag="--caption-rules-json")
+
+
 def _merge_settings(current: dict[str, Any], edits: dict[str, Any]) -> dict[str, Any]:
     merged = dict(current)
     for field, value in edits.items():
+        if field in OPTIONAL_WRITE_SETTINGS:
+            continue
         if isinstance(value, dict) and isinstance(current.get(field), dict):
             # A nested rule set changes only the keys given.
             merged[field] = {**current[field], **value}
@@ -140,14 +218,17 @@ async def _execute_settings_update(ctx: CommandContext) -> Any:
     merged = _merge_settings(current, edits)
     _validate_settings(merged, set(edits))
     diff = w.changes(current, merged, [*SETTINGS_FIELDS])
-    if "application_form" in edits:
-        diff.append(
-            {
-                "field": "application_form",
-                "before": stored.get("application_form"),
-                "after": edits["application_form"],
-            }
-        )
+    for optional_field in OPTIONAL_WRITE_SETTINGS:
+        if optional_field in edits and (
+            optional_field == "application_form" or edits[optional_field] != stored.get(optional_field)
+        ):
+            diff.append(
+                {
+                    "field": optional_field,
+                    "before": stored.get(optional_field),
+                    "after": edits[optional_field],
+                }
+            )
     rules_change = None
     if rules is not ... and rules != stored.get("platform_pay_rules"):
         rules_change = {
@@ -177,13 +258,18 @@ async def _execute_settings_update(ctx: CommandContext) -> Any:
             "change to them is refused."
         )
     if args["dry_run"]:
-        data["settings"] = current
+        preview_settings = dict(current)
+        for field in ("caption_rules", "brief_reading_starts_on"):
+            if field in stored or field in edits:
+                preview_settings[field] = stored.get(field)
+        data["settings"] = preview_settings
         return data, warnings, w.ask("these setting changes")
 
     async def write_settings(at: str) -> str:
         body = {**merged, "expected_updated_at": at}
-        if "application_form" in edits:
-            body["application_form"] = edits["application_form"]
+        for optional_field in OPTIONAL_WRITE_SETTINGS:
+            if optional_field in edits:
+                body[optional_field] = edits[optional_field]
         written = await w.call(ctx, "PUT", f"/campaigns/{campaign_id}/settings", body=body)
         return written.get("updated_at") if isinstance(written, dict) else at
 
@@ -927,6 +1013,8 @@ def _add_settings_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--no-required-platforms", action="store_true")
     parser.add_argument("--files-only", action=argparse.BooleanOptionalAction, default=None)
     parser.add_argument("--discord-onboarding", action=argparse.BooleanOptionalAction, default=None)
+    parser.add_argument("--caption-rules-json")
+    parser.add_argument("--brief-reading-starts-on")
     parser.add_argument("--settings-json")
     parser.add_argument("--platform-pay-rules-json")
     _add_expected_updated_at(parser)
@@ -943,7 +1031,41 @@ def _build_settings_arguments(args: argparse.Namespace) -> dict[str, Any]:
             f"{', '.join(sorted(JSON_SETTINGS))} (the rest have their own flags; the name "
             "changes with campaign +rename)."
         )
+    if "caption_rules" in extra:
+        extra["caption_rules"] = _validate_caption_rules(
+            extra["caption_rules"], flag="--settings-json caption_rules"
+        )
+    if "brief_reading_starts_on" in extra:
+        raw_start = extra["brief_reading_starts_on"]
+        if raw_start is not None:
+            if not isinstance(raw_start, str) or not re.match(r"^\d{4}-\d{2}-\d{2}$", raw_start):
+                raise ValueError(
+                    "--settings-json brief_reading_starts_on must be YYYY-MM-DD or null."
+                )
+            try:
+                date.fromisoformat(raw_start)
+            except ValueError:
+                raise ValueError(
+                    "--settings-json brief_reading_starts_on must be a valid calendar date (YYYY-MM-DD)."
+                ) from None
     edits.update(extra)
+    caption_rules = _parse_caption_rules_flag(args.caption_rules_json)
+    if caption_rules is not ...:
+        if "caption_rules" in extra:
+            raise ValueError(
+                "Pass caption_rules via --caption-rules-json or --settings-json, not both."
+            )
+        edits["caption_rules"] = caption_rules
+    brief_reading_starts_on = _date(
+        args.brief_reading_starts_on, flag="--brief-reading-starts-on"
+    )
+    if brief_reading_starts_on is not ...:
+        if "brief_reading_starts_on" in extra:
+            raise ValueError(
+                "Pass brief_reading_starts_on via --brief-reading-starts-on or --settings-json, "
+                "not both."
+            )
+        edits["brief_reading_starts_on"] = brief_reading_starts_on
     if args.approval_mode:
         edits["approval_mode"] = args.approval_mode
     if args.join_mode:
@@ -1028,6 +1150,10 @@ def _date(value: str | None, *, flag: str) -> Any:
         return text
     if not re.match(r"^\d{4}-\d{2}-\d{2}$", text):
         raise ValueError(f"{flag} must be a date, YYYY-MM-DD, or 'none'.")
+    try:
+        date.fromisoformat(text)
+    except ValueError:
+        raise ValueError(f"{flag} must be a valid calendar date, YYYY-MM-DD, or 'none'.") from None
     return text
 
 
@@ -1337,10 +1463,11 @@ def specs() -> list[CommandSpec]:
             summary=(
                 "Change a UGC Campaign's settings as its setup page saves them: the whole settings "
                 "object is written back with only the passed fields changed (approval and join "
-                "mode, budget cap, post grouping, Format mode, platforms, Discord onboarding, and "
-                "via --settings-json languages, countries, stay/warmup/trial rules, content intake "
-                "and the apply form), plus the publishing-platform pay rule. --dry-run returns "
-                "the changes and the current settings without writing."
+                "mode, budget cap, post grouping, Format mode, platforms, Discord onboarding, "
+                "caption rules, brief reading start date, and via --settings-json languages, "
+                "countries, stay/warmup/trial rules, content intake and the apply form), plus the "
+                "publishing-platform pay rule. --dry-run returns the changes and the current "
+                "settings without writing."
                 + w.CONFIRM_FIRST
                 + _SETTINGS_ROLE
             ),
@@ -1387,12 +1514,30 @@ def specs() -> list[CommandSpec]:
                     "type": "boolean",
                     "description": "Onboard creators through the Campaign's Discord server.",
                 },
+                "caption_rules_json": {
+                    "type": ["string", "null"],
+                    "description": (
+                        "Campaign-level required caption/tag rule groups as JSON "
+                        '({"groups": [{"any_of": ["#tag1", "#tag2"], "level": "hard"}]}), '
+                        "where groups are ANDed, any_of terms are ORed, and level is hard or soft; "
+                        "'none' clears it."
+                    ),
+                },
+                "brief_reading_starts_on": {
+                    "type": ["string", "null"],
+                    "format": "date",
+                    "description": (
+                        "First UTC calendar day (YYYY-MM-DD) whose pending posts are eligible for "
+                        "AI brief reading; 'none' clears it. Does not trim campaign dashboard history."
+                    ),
+                },
                 "settings_json": {
                     "type": "string",
                     "description": (
                         "JSON object of other settings: content_languages (['en']), "
-                        "target_countries (['US']), content_intake, stay_rules, warmup_rules, trial_rules (each changes only "
-                        "the keys given) and application_form (replaced whole)."
+                        "target_countries (['US']), content_intake, stay_rules, warmup_rules, "
+                        "trial_rules (each changes only the keys given), application_form "
+                        "(replaced whole), caption_rules, and brief_reading_starts_on."
                     ),
                 },
                 "platform_pay_rules_json": {
@@ -1410,6 +1555,7 @@ def specs() -> list[CommandSpec]:
             output_description="dry_run, campaign, expected_updated_at, changes (field, before, after); settings on a dry run.",
             examples=[
                 f"museoncli campaign settings +update --campaign-id {c} --approval-mode manual --budget-cap-cents 500000 --dry-run",
+                f'museoncli campaign settings +update --campaign-id {c} --caption-rules-json \'{{"groups": [{{"any_of": ["#brandpartner", "#brandcreator"], "level": "hard"}}]}}\' --brief-reading-starts-on 2026-12-01 --dry-run',
                 f'museoncli campaign settings +update --campaign-id {c} --settings-json \'{{"stay_rules": {{"inactivity_days": 7}}}}\' --dry-run',
             ],
             add_arguments=_add_settings_arguments,
