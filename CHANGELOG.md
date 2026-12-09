@@ -2,6 +2,15 @@
 
 Museon CLI follows semantic versioning for its package and command contract.
 
+## 3.10.0
+
+UGC briefs, campaign compliance rules, AI brief-reading start date, and silent brief assignments.
+
+- `ugc brief +create/+update` and `ugc brief-library +create/+update`: add `--publish-deadline-at` (ISO-8601 datetime with timezone offset, or `none` to clear) and `--required-caption-level` (`hard|soft`); `ugc brief +list/+get` and `ugc brief-library +list/+get` surface both fields.
+- `campaign settings +update` (and `+get`): add `--caption-rules-json` (campaign-level AND/OR caption rule groups with `hard|soft` levels, or `none` to clear) and `--brief-reading-starts-on` (`YYYY-MM-DD`, or `none` to clear), also accepted via `--settings-json`.
+- `ugc assignment +create`: add `--no-notify` to record assignments silently without Discord cards, emails, or due reminders.
+- The command contract revision moves with the package to 3.10.0.
+
 ## 3.9.0
 
 Staff: UGC Discord private-channel messaging, Discord Concierge inbox replies, and standalone manual publish verification.
