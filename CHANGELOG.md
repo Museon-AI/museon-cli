@@ -4,7 +4,7 @@ Museon CLI follows semantic versioning for its package and command contract.
 
 ## Unreleased
 
-- `ai-slideshow generation +create` accepts `--idempotency-key`. Each generation spends credits; reuse the key when retrying after a timeout and the server returns the generation the first request started instead of starting (and charging for) another. Reusing a key for different inputs is refused with a conflict. Optional: without a key the command behaves as before, and servers that do not know the key ignore it.
+- `ai-slideshow generation +create` accepts `--idempotency-key`. Each generation spends credits; reuse the key when retrying after a timeout and the server returns the generation the first request started instead of starting (and charging for) another. Reusing a key for different inputs is refused with a conflict. While the first request with a key is still running the server answers `idempotency_key_in_progress`, which the CLI now reports as retryable. A generation that failed to start stays the answer for its key; retry that with a new key. Optional: without a key the command behaves as before, and servers that do not know the key ignore it.
 
 ## 3.13.0
 

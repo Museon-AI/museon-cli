@@ -27616,7 +27616,7 @@
           },
           "idempotency_key": {
             "description": "Reuse the same key when retrying: the retry returns the generation the first request started instead of starting (and charging for) another.",
-            "maxLength": 200,
+            "maxLength": 240,
             "minLength": 1,
             "type": "string"
           },

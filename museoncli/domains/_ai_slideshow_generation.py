@@ -19,7 +19,7 @@ from museoncli.domains._shared import (
 
 
 GENERATION_TYPE_CHOICES = ["slideshow"]
-IDEMPOTENCY_KEY_MAX_LENGTH = 200
+IDEMPOTENCY_KEY_MAX_LENGTH = 240
 
 
 def _add_generation_create_arguments(parser: argparse.ArgumentParser) -> None:

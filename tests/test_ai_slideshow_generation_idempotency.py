@@ -37,3 +37,17 @@ def test_without_a_key_the_request_is_unchanged() -> None:
 def test_blank_key_is_refused_before_any_request() -> None:
     with pytest.raises(ValueError, match="--idempotency-key"):
         _payload("--idempotency-key", "  ")
+
+
+def test_a_key_still_in_flight_is_reported_retryable() -> None:
+    # The server answers 409 while the first request with this key runs; the Agent should
+    # retry the same command, not give up or switch to a new key (which would charge twice).
+    payload, _ = cli.error_envelope(
+        cli.ApiRequestError(
+            409, {"code": "idempotency_key_in_progress", "message": "retry shortly"}
+        ),
+        command="ai-slideshow.generation-create",
+    )
+
+    assert payload["error"]["server_code"] == "idempotency_key_in_progress"
+    assert payload["error"]["retryable"] is True
