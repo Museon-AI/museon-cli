@@ -3,14 +3,16 @@
 The API decides every call (D-113: owner, admin, an operator, a member who only reads, a
 Campaign's assigned team); a command spec only declares it, in ``required_roles``:
 
-- ``organization_member``: any role in the organization, a member included.
+- ``organization_member``: any role in the organization, a member included (in at least one
+  kind of organization, brand or operator).
 - ``organization_operator``: owner, admin or operator (on a Campaign, its operating team); a
   member's role does not cover what its routes need.
 - ``organization_admin_or_staff``: owner or admin, or staff.
 - ``staff``: MuseOn staff (``is_staff``) only.
 
 The tier is the lowest organization role whose catalog role covers the route's requirement in
-the API's role matrix (``ROLE_SEED``), or what a handler's own admin guard adds. Staff commands
+the API's role matrix (``ROLE_SEED``), raised by the handler's own guards: a workspace-editor
+check (which no member passes) needs an operator, an owner/admin check an admin. Staff commands
 say so in their own spec; operator and admin commands are listed here and applied by
 ``with_declared_role``, so one table holds them. The Museon
 API repository checks these declarations against its routes in both directions
@@ -42,6 +44,9 @@ OPERATOR_COMMANDS: frozenset[str] = frozenset(
         "agentic-campaign.plan-update",
         "agentic-campaign.proposal-withdraw",
         "agentic-campaign.schedule-rollout-preflight",
+        "ai-slideshow.asset-create",
+        "ai-slideshow.asset-delete",
+        "ai-slideshow.asset-update",
         "ai-slideshow.cta-target-retire",
         "ai-slideshow.publish-activate-version",
         "ai-slideshow.publish-bulk-set-asset-pools",
@@ -56,6 +61,11 @@ OPERATOR_COMMANDS: frozenset[str] = frozenset(
         "ai-slideshow.publish-submit-schedule-plan",
         "ai-slideshow.publish-update-config",
         "ai-slideshow.publish-update-schedule",
+        "ai-slideshow.review-adjust",
+        "ai-slideshow.review-approve",
+        "ai-slideshow.review-reject",
+        "ai-slideshow.review-retry",
+        "ai-slideshow.review-unreview",
         "analytics.board-create",
         "analytics.board-delete",
         "analytics.board-set-source",
@@ -81,13 +91,26 @@ OPERATOR_COMMANDS: frozenset[str] = frozenset(
         "campaign.setup-get",
         "campaign.staff-list",
         "campaign.staff-set",
+        "content-analysis.run",
         "media.collection-add",
         "media.collection-create",
         "media.collection-delete",
         "media.collection-remove",
         "media.collection-update",
+        "media.generate",
+        "media.import",
+        "media.upload",
         "organization.member-list",
         "publish.job-cancel",
+        "research.analyze-visual",
+        "research.check-hooks-analyzed",
+        "research.create-ads-search",
+        "research.create-hook-analysis",
+        "research.search-community",
+        "research.search-social-media",
+        "research.search-web",
+        "research.submit-hook-candidates",
+        "skills.create",
         "social-account.bulk-generate-avatars",
         "social-account.bulk-submit-profile-edit",
         "social-account.connect-adb",

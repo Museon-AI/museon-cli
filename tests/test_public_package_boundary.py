@@ -146,13 +146,8 @@ def test_release_workflow_publishes_deterministic_skills_asset(tmp_path: Path) -
 # commands are MuseOn's internal operations, not part of what customers install or read.
 _STAFF_DOCS_PENDING_PLUGIN = frozenset(
     {
-        # HireAICreator's own guides move with the staff commands into the private plugin.
-        "docs/hireaicreator-api-reference.md",
-        "docs/hireaicreator-formats.md",
+        # HireAICreator's test map names its commands; it moves into the private plugin.
         "docs/hireaicreator-test-coverage.md",
-        "docs/hireaicreator-test-groups.md",
-        "docs/hireaicreator-video-operations.md",
-        "docs/hireaicreator-warmup.md",
     }
 )
 
