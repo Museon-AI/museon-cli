@@ -291,10 +291,6 @@ Applications wait in the onboarding queue. The task's own approve/reject and the
 
 1. `museoncli ugc reminder +get --campaign-id <campaign-id>` (read): The Campaign's own policy, the organization's it inherits, the effective one.
 2. `museoncli ugc reminder +update --campaign-id <campaign-id>` (write): inherit falls back to the organization; none empties a list.
-3. `museoncli ugc reminder +test --campaign-id <campaign-id>` (write, needs --yes): Sends only you what the group would get now. MuseOn staff only.
-4. `museoncli ugc reminder +subscribe --campaign-id <campaign-id> --subscribed` (write): Your own DM list of this Campaign's tasks at each digest.
-5. `museoncli ugc reminder-delegation +create --campaign-id <campaign-id> --user-id <user-id> --delegate-user-id <delegate-user-id> --starts-at 2026-10-01T09:00:00+08:00 --ends-at 2026-10-01T09:00:00+08:00` (write): Someone's reminders go to a colleague while they are away; no access moves.
-6. `museoncli ugc reminder-delegation +cancel --campaign-id <campaign-id> --id <reminder-delegation-id>` (write, needs --yes)
 
 ### Review creators' videos and give feedback
 
@@ -611,8 +607,7 @@ See: `safe-writes`, `campaign-kinds`
 4. `museoncli ai-slideshow publish +update-schedule --id <account-id> --schedule-item-id <schedule-item-id> --args-file input.json` (write)
 5. `museoncli ai-slideshow publish +generate-schedule --id <account-id> --schedule-item-id <schedule-item-id> --args-file input.json` (write): Start content for one item.
 6. `museoncli ai-slideshow publish +delete-schedule --id <account-id> --schedule-item-id <schedule-item-id> --args-file input.json` (write)
-7. `museoncli ai-slideshow publish +schedule-approve --account-id <account-id> --schedule-item-id <schedule-item-id>` (write): Items of accounts that require approval (staff only).
-8. `museoncli ai-slideshow publish +retry-failed --task-id <task-id>` (destructive, needs --yes): Only failures that produced no post; check publish job +list --task-id before and after.
+7. `museoncli ai-slideshow publish +retry-failed --task-id <task-id>` (destructive, needs --yes): Only failures that produced no post; check publish job +list --task-id before and after.
 
 ### Change many accounts' pools or schedule plans at once
 
@@ -634,10 +629,7 @@ Preview, then submit with the preview token and a stable idempotency key; the jo
 
 `museoncli guide slideshow-cta` · when: cta; call to action; link in bio target; 引导; 落地页
 
-1. `museoncli ai-slideshow cta-target +list --product-id <product-id>` (read)
-2. `museoncli ai-slideshow cta-target +create --product-id <product-id> --title <title> --content-markdown <content-markdown>` (write): No idempotency key: after an unknown outcome, list first.
-3. `museoncli ai-slideshow cta-target +update --product-id <product-id> --id <cta-target-id>` (write)
-4. `museoncli ai-slideshow cta-target +retire --product-id <product-id> --id <cta-target-id>` (write, needs --yes)
+1. `museoncli ai-slideshow cta-target +retire --product-id <product-id> --id <cta-target-id>` (write, needs --yes)
 
 ### Keep image posts publishing daily (Agentic Creative Campaign)
 

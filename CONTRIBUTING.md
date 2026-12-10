@@ -21,6 +21,7 @@ uv run ruff check .
 uv run pytest -q
 uv run python scripts/gen_command_docs.py --check
 uv run python scripts/gen_command_contract.py --check
+uv run python scripts/gen_command_routes.py --check
 uv run python scripts/gen_task_index.py --check
 uv build --wheel
 uv run python scripts/verify_public_artifacts.py
@@ -43,7 +44,13 @@ When adding or changing a command:
    uv run python scripts/gen_task_index.py
    ```
 
-6. Do not add Museon service credentials, private host prompts, customer data,
+6. Declare who may run it: `required_roles` in the spec for staff (`staff`) and
+   owner/admin (`organization_admin_or_staff`) commands, `OPERATOR_COMMANDS` in
+   `museoncli/domains/_roles.py` when its routes need more than read. The Museon API
+   checks the declaration against the routes `scripts/gen_command_routes.py` records;
+   `--check` fails when the probe cannot reach a command's write: give it input in
+   `PROBE_INPUT`.
+7. Do not add Museon service credentials, private host prompts, customer data,
    internal runbooks, or server implementation code to this repository.
 
 ## Pull requests

@@ -59,7 +59,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_admin_or_staff"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -87,7 +87,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -115,7 +115,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -171,7 +171,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -227,7 +227,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -261,7 +261,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -289,7 +289,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -407,7 +407,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -435,7 +435,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -463,7 +463,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -491,7 +491,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -519,7 +519,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -547,7 +547,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -575,7 +575,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -1197,7 +1197,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -1300,7 +1300,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -1403,7 +1403,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -1725,7 +1725,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -1791,7 +1791,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -1857,7 +1857,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -1923,7 +1923,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -1989,7 +1989,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -2022,7 +2022,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -2121,7 +2121,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -2154,7 +2154,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -2253,7 +2253,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -2286,7 +2286,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -2319,7 +2319,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -2352,7 +2352,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -2385,7 +2385,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -2412,7 +2412,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -2439,7 +2439,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -2466,7 +2466,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -2493,7 +2493,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -2520,7 +2520,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -2547,7 +2547,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -2574,7 +2574,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -2601,7 +2601,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -2628,7 +2628,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -2655,7 +2655,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -2685,7 +2685,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -2713,7 +2713,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -2741,7 +2741,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -2769,7 +2769,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -2925,7 +2925,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -2974,7 +2974,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -3023,7 +3023,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -3343,7 +3343,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -3422,7 +3422,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -3501,7 +3501,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -3580,7 +3580,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -3659,7 +3659,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -3738,7 +3738,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -3817,7 +3817,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -3896,7 +3896,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -4380,7 +4380,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -4463,7 +4463,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -4629,7 +4629,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -4712,7 +4712,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -4795,7 +4795,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -6385,7 +6385,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -6464,7 +6464,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -7591,7 +7591,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -12046,7 +12046,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -12106,7 +12106,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -12133,7 +12133,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -12268,7 +12268,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -12295,7 +12295,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -12322,7 +12322,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -12350,7 +12350,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -12377,7 +12377,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -12490,7 +12490,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -12571,7 +12571,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -12654,7 +12654,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -12687,7 +12687,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -12720,7 +12720,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -12753,7 +12753,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -12786,7 +12786,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -12951,7 +12951,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -12984,7 +12984,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -13083,7 +13083,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -13216,7 +13216,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -13265,7 +13265,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -13314,7 +13314,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -13363,7 +13363,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -13412,7 +13412,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -13461,7 +13461,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -13510,7 +13510,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -13614,7 +13614,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -14240,7 +14240,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -14304,7 +14304,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -14362,7 +14362,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -14426,7 +14426,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -14578,7 +14578,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -14642,7 +14642,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -14706,7 +14706,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -14834,7 +14834,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -14962,7 +14962,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -15021,7 +15021,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -15080,7 +15080,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -16067,7 +16067,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -16125,7 +16125,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -16357,7 +16357,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -16531,7 +16531,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -16589,7 +16589,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -16705,7 +16705,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -16763,7 +16763,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -16821,7 +16821,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -17169,7 +17169,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -17227,7 +17227,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -17285,7 +17285,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -17621,7 +17621,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -17649,7 +17649,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -17677,7 +17677,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -17705,7 +17705,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -17732,7 +17732,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -17760,7 +17760,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -17788,7 +17788,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -17918,7 +17918,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -17946,7 +17946,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -17974,7 +17974,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -18002,7 +18002,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -18030,7 +18030,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -18058,7 +18058,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -18086,7 +18086,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -18114,7 +18114,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -18142,7 +18142,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -18170,7 +18170,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -18198,7 +18198,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -18226,7 +18226,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -18254,7 +18254,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -18282,7 +18282,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -18310,7 +18310,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -18338,7 +18338,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -18366,7 +18366,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -18394,7 +18394,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -18422,7 +18422,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -18450,7 +18450,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -18478,7 +18478,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -18506,7 +18506,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -18534,7 +18534,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -18562,7 +18562,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -18590,7 +18590,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -18618,7 +18618,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -18646,7 +18646,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -18674,7 +18674,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -18702,7 +18702,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -18730,7 +18730,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -18977,7 +18977,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -19005,7 +19005,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -19033,7 +19033,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -19088,7 +19088,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -19116,7 +19116,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -19144,7 +19144,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -19172,7 +19172,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -19200,7 +19200,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -19228,7 +19228,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -19256,7 +19256,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -19284,7 +19284,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -19312,7 +19312,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -19340,7 +19340,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -19368,7 +19368,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -19396,7 +19396,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -19424,7 +19424,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -19452,7 +19452,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -19480,7 +19480,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -19508,7 +19508,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -19536,7 +19536,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -19564,7 +19564,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -19646,7 +19646,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -19674,7 +19674,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -19702,7 +19702,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -19730,7 +19730,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -19758,7 +19758,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -19786,7 +19786,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -19814,7 +19814,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -19842,7 +19842,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -19897,7 +19897,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -19925,7 +19925,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -19953,7 +19953,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -20062,7 +20062,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -20090,7 +20090,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -20118,7 +20118,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -20146,7 +20146,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -20174,7 +20174,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -20202,7 +20202,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -20230,7 +20230,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -20258,7 +20258,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -20313,7 +20313,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -20341,7 +20341,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -20369,7 +20369,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -20397,7 +20397,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -20425,7 +20425,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -20480,7 +20480,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -20508,7 +20508,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -20536,7 +20536,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -20564,7 +20564,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -20592,7 +20592,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -20620,7 +20620,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -20648,7 +20648,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -20676,7 +20676,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -20704,7 +20704,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -20732,7 +20732,7 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "organization_operator"
             ],
             "required_scopes": [
               "agent_cli.access"
@@ -21516,7 +21516,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -21848,7 +21848,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -21962,7 +21962,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -22076,7 +22076,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -22288,7 +22288,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -22402,7 +22402,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -22515,7 +22515,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -22754,7 +22754,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -23130,7 +23130,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_admin_or_staff"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -23400,7 +23400,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -23533,7 +23533,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -24501,7 +24501,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -24929,7 +24929,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -25194,7 +25194,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -25565,7 +25565,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -25885,7 +25885,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -26761,7 +26761,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -27080,7 +27080,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -27207,7 +27207,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -27306,7 +27306,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -27411,7 +27411,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -28057,7 +28057,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -28975,7 +28975,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -29693,7 +29693,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -29828,7 +29828,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -29943,7 +29943,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -30058,7 +30058,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -30296,7 +30296,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -30414,7 +30414,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -30657,7 +30657,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -31864,7 +31864,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -31969,7 +31969,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -32078,7 +32078,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -32427,7 +32427,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -32566,7 +32566,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -32809,7 +32809,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -32979,7 +32979,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -33082,7 +33082,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -33185,7 +33185,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -33288,7 +33288,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -33391,7 +33391,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -33591,7 +33591,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -34050,7 +34050,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -34182,7 +34182,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -34612,7 +34612,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -34736,7 +34736,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -34860,7 +34860,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -35492,7 +35492,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -35842,7 +35842,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -36008,7 +36008,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -36204,7 +36204,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -36649,7 +36649,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -36812,7 +36812,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -36982,7 +36982,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -37654,7 +37654,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -39218,7 +39218,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -39727,7 +39727,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -40939,7 +40939,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -41285,7 +41285,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -41451,7 +41451,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -42005,7 +42005,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -42759,7 +42759,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -47070,7 +47070,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -68277,7 +68277,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -68387,7 +68387,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -68491,7 +68491,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -68920,7 +68920,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -69035,7 +69035,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -69141,7 +69141,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -69487,7 +69487,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -69589,7 +69589,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -70019,7 +70019,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -70567,7 +70567,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -70746,7 +70746,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -71034,7 +71034,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -71144,7 +71144,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -71322,7 +71322,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -72132,7 +72132,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -72344,7 +72344,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -72570,7 +72570,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -72740,7 +72740,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -72881,7 +72881,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -73001,7 +73001,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -73121,7 +73121,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -73364,7 +73364,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -73995,7 +73995,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -74115,7 +74115,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -74383,7 +74383,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -74545,7 +74545,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -75098,7 +75098,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -75274,7 +75274,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -75495,7 +75495,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -75662,7 +75662,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -77346,7 +77346,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -78761,7 +78761,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -79338,7 +79338,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -79909,7 +79909,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -80383,7 +80383,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -80589,7 +80589,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -80905,7 +80905,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -82853,7 +82853,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -83012,7 +83012,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -83242,7 +83242,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -83376,7 +83376,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -83503,7 +83503,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -83650,7 +83650,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -83797,7 +83797,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -83944,7 +83944,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -84079,7 +84079,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -84756,7 +84756,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -84968,7 +84968,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -85915,7 +85915,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -86201,7 +86201,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -86343,7 +86343,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -86551,7 +86551,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -86660,7 +86660,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -86790,7 +86790,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -87060,7 +87060,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -87170,7 +87170,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -87284,7 +87284,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -87651,7 +87651,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -87804,7 +87804,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -88132,7 +88132,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -88242,7 +88242,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -88406,7 +88406,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -88614,7 +88614,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -88771,7 +88771,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -89116,7 +89116,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -89226,7 +89226,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -89342,7 +89342,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -89453,7 +89453,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -89563,7 +89563,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -89726,7 +89726,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -89836,7 +89836,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -90050,7 +90050,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -90159,7 +90159,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -90513,7 +90513,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -90635,7 +90635,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -90750,7 +90750,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -90865,7 +90865,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -90991,7 +90991,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -91112,7 +91112,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -91797,7 +91797,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -91924,7 +91924,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -92147,7 +92147,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -92268,7 +92268,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -92404,7 +92404,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -92520,7 +92520,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -93078,7 +93078,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -93208,7 +93208,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -93421,7 +93421,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -94074,7 +94074,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -94184,7 +94184,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -94288,7 +94288,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -94525,7 +94525,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -94821,7 +94821,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -95026,7 +95026,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -95146,7 +95146,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -95268,7 +95268,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -95383,7 +95383,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -95607,7 +95607,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -95875,7 +95875,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -95991,7 +95991,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -96113,7 +96113,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -96244,7 +96244,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -96370,7 +96370,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -96492,7 +96492,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -96608,7 +96608,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -96731,7 +96731,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -96857,7 +96857,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -96984,7 +96984,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -97108,7 +97108,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -97340,7 +97340,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -97450,7 +97450,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -97671,7 +97671,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -97783,7 +97783,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -97893,7 +97893,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -98032,7 +98032,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -98157,7 +98157,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -98267,7 +98267,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -98382,7 +98382,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -98501,7 +98501,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -98710,7 +98710,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -98840,7 +98840,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -98948,7 +98948,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -99142,7 +99142,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -99255,7 +99255,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -99365,7 +99365,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -99480,7 +99480,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -99737,7 +99737,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -99847,7 +99847,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -99986,7 +99986,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -100096,7 +100096,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -100320,7 +100320,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -100428,7 +100428,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -100532,7 +100532,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -102222,7 +102222,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -102326,7 +102326,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -102436,7 +102436,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -102855,7 +102855,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -102959,7 +102959,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -103083,7 +103083,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"
@@ -103205,7 +103205,7 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "organization_operator"
         ],
         "required_scopes": [
           "agent_cli.access"

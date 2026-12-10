@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import subprocess
 import sys
 import tarfile
@@ -139,3 +140,60 @@ def test_release_workflow_publishes_deterministic_skills_asset(tmp_path: Path) -
     assert "(cd release && sha256sum -- * > checksums.txt)" in workflow
     assert "skills_url: $skills_url" in workflow
     assert "skills_sha256: $skills_sha256" in workflow
+
+
+# The public docs and changelog entries from here on name no staff command (M-338): staff
+# commands are MuseOn's internal operations, not part of what customers install or read.
+_PUBLIC_DOCS = (
+    "README.md",
+    "README.zh-CN.md",
+    "docs/install.md",
+    "docs/guide.md",
+    "docs/llms.txt",
+    "docs/domain-command-framework.md",
+    "docs/agent-discoverability.md",
+)
+_LAST_CHANGELOG_WITH_STAFF_ENTRIES = (3, 13, 0)
+
+
+def _staff_command_pattern() -> re.Pattern[str]:
+    from museoncli.domains import command_specs
+
+    names = sorted(
+        {
+            spec.cli_path.removeprefix("museoncli ")
+            for spec in command_specs()
+            if spec.is_staff_only
+        },
+        key=len,
+        reverse=True,
+    )
+    return re.compile(
+        r"(?<![\w-])(?:" + "|".join(re.escape(name) for name in names) + r")(?![\w-])"
+    )
+
+
+def _changelog_entries_after_last_staff_release() -> str:
+    text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    kept: list[str] = []
+    for section in re.split(r"(?m)^(?=## )", text):
+        heading = re.match(r"## (?:\[?v?(\d+)\.(\d+)\.(\d+))", section)
+        if heading is None:
+            if section.startswith("## "):
+                kept.append(section)  # Unreleased and the like
+            continue
+        if tuple(int(part) for part in heading.groups()) > _LAST_CHANGELOG_WITH_STAFF_ENTRIES:
+            kept.append(section)
+    return "".join(kept)
+
+
+def test_public_docs_and_new_changelog_entries_name_no_staff_command() -> None:
+    pattern = _staff_command_pattern()
+    sources = {name: (ROOT / name).read_text(encoding="utf-8") for name in _PUBLIC_DOCS}
+    sources["CHANGELOG.md (after 3.13.0)"] = _changelog_entries_after_last_staff_release()
+    found = {
+        name: sorted(set(pattern.findall(text)))
+        for name, text in sources.items()
+        if pattern.search(text)
+    }
+    assert not found, f"public docs name staff commands: {found}"

@@ -12,6 +12,7 @@ import re
 import shlex
 
 from museoncli.domains import command_specs
+from museoncli.domains._roles import OPERATOR_COMMANDS, OPERATOR_COMMANDS_NOT_PROBED
 
 # commands where --limit is a true "top N" cap (server has no offset paging)
 LIMIT_CAP_COMMANDS = {
@@ -27,7 +28,6 @@ LIMIT_CAP_COMMANDS = {
 }
 ADMIN_OR_STAFF_COMMANDS = {
     "agentic-campaign.plan-supply-update",
-    "agentic-campaign.plan-account-control",
     "agentic-campaign.plan-members-reconcile",
 }
 STAFF_COMMANDS = {
@@ -71,6 +71,15 @@ STAFF_COMMANDS = {
     "ugc.concierge-reply",
     "ugc.concierge-dismiss",
     "ugc.sourcing-external-add",
+    # M-338: the API answers these to staff only (platform_staff routes).
+    "ai-slideshow.cta-target-list",
+    "ai-slideshow.cta-target-create",
+    "ai-slideshow.cta-target-update",
+    "ai-slideshow.publish-schedule-approve",
+    "ugc.reminder-test",
+    "ugc.reminder-subscribe",
+    "ugc.reminder-delegation-create",
+    "ugc.reminder-delegation-cancel",
 }
 # positional mode selectors (never IDs)
 ALLOWED_POSITIONALS = {"routines.record": ["kind"]}
@@ -233,6 +242,8 @@ def test_command_specs_publish_auth_and_capability_metadata() -> None:
                 assert spec.required_roles == ("staff",)
             elif spec.schema_name in ADMIN_OR_STAFF_COMMANDS:
                 assert spec.required_roles == ("organization_admin_or_staff",)
+            elif spec.schema_name in OPERATOR_COMMANDS | OPERATOR_COMMANDS_NOT_PROBED:
+                assert spec.required_roles == ("organization_operator",)
             else:
                 assert spec.required_roles == ("organization_member",)
             if spec.resource_policy == "staff_with_organization_asset_access":

@@ -586,6 +586,7 @@ def specs() -> list[CommandSpec]:
                 "refused with a preview." + _STAFF
             ),
             adapter_tool_name="ugc_reminder_test",
+            required_roles=("staff",),
             input_schema=schema({"campaign_id": _CAMPAIGN_ID, "dry_run": DRY_RUN}, ["campaign_id"]),
             output_schema=_direct_output_schema(
                 "test.outcome: sent, already_sent, no_direct_chat or unavailable."
@@ -604,6 +605,7 @@ def specs() -> list[CommandSpec]:
                 "(--subscribed) or off (--no-subscribed). --dry-run shows the change." + _STAFF
             ),
             adapter_tool_name="ugc_reminder_subscribe",
+            required_roles=("staff",),
             input_schema=schema(
                 {
                     "campaign_id": _CAMPAIGN_ID,
@@ -628,6 +630,7 @@ def specs() -> list[CommandSpec]:
                 "delegation and the member's current ones." + _STAFF
             ),
             adapter_tool_name="ugc_reminder_delegation_create",
+            required_roles=("staff",),
             input_schema=schema(
                 {
                     "campaign_id": _CAMPAIGN_ID,
@@ -658,6 +661,7 @@ def specs() -> list[CommandSpec]:
                 "Without --yes it is refused with a preview of the delegation." + _STAFF
             ),
             adapter_tool_name="ugc_reminder_delegation_cancel",
+            required_roles=("staff",),
             input_schema=schema(
                 {
                     "campaign_id": _CAMPAIGN_ID,

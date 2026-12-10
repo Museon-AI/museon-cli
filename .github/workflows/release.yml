@@ -32,6 +32,7 @@ jobs:
           uv run pytest -q
           uv run python scripts/gen_command_docs.py --check
           uv run python scripts/gen_command_contract.py --check
+          uv run python scripts/gen_command_routes.py --check
           uv run python scripts/gen_task_index.py --check
           uv build --wheel
           uv run python scripts/verify_public_artifacts.py

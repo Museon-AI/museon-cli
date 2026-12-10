@@ -219,6 +219,7 @@ def specs() -> list[CommandSpec]:
             ),
             risk_level="read",
             adapter_tool_name="product_cta_target_list",
+            required_roles=("staff",),
             input_schema=schema(_LIST, ["product_id"]),
             output_schema=output_schema("data: the product's CTA targets."),
             examples=[f"museoncli ai-slideshow cta-target +list --product-id {_P}"],
@@ -235,6 +236,7 @@ def specs() -> list[CommandSpec]:
             ),
             risk_level="write",
             adapter_tool_name="product_cta_target_create",
+            required_roles=("staff",),
             input_schema=schema(_CREATE, ["product_id", "title", "content_markdown"]),
             output_schema=output_schema("data: the created CTA target."),
             examples=[
@@ -254,6 +256,7 @@ def specs() -> list[CommandSpec]:
             ),
             risk_level="write",
             adapter_tool_name="product_cta_target_update",
+            required_roles=("staff",),
             input_schema=schema(_UPDATE, ["product_id", "id"]),
             output_schema=output_schema("data: the CTA target after the change."),
             examples=[

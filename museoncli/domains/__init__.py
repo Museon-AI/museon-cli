@@ -26,6 +26,7 @@ from museoncli.domains._discovery import (
 )
 from museoncli.domains._legacy_workspace import legacy_workspace_spec
 from museoncli.domains._removed import removed_schema_name
+from museoncli.domains._roles import with_declared_role
 from museoncli.domains._shared import (
     _spec_schema_payload,
     _spec_summary_payload,
@@ -143,7 +144,7 @@ _DOMAIN_MODULES = (
 def command_specs() -> list[CommandSpec]:
     specs: list[CommandSpec] = []
     for module in _DOMAIN_MODULES:
-        specs.extend(legacy_workspace_spec(spec) for spec in module.specs())
+        specs.extend(with_declared_role(legacy_workspace_spec(spec)) for spec in module.specs())
     return specs
 
 

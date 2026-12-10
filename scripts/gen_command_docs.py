@@ -29,14 +29,15 @@ DOCS = [
 def render_tables() -> str:
     lines: list[str] = [MARKER_BEGIN, ""]
     by_domain: dict[str, list] = {}
-    for spec in discoverable_command_specs():
+    # Public docs list what a customer can run; staff commands stay out (M-338).
+    for spec in discoverable_command_specs(include_staff=False):
         by_domain.setdefault(spec.domain.value, []).append(spec)
     total = sum(len(specs) for specs in by_domain.values())
     lines.append(
         f"{total} commands across {len(by_domain)} domains (source of truth: `museoncli schema`)."
     )
     lines.append("")
-    for domain in fixed_domain_values():
+    for domain in fixed_domain_values(include_staff=False):
         specs = by_domain.get(domain)
         if not specs:
             continue

@@ -70,14 +70,12 @@ at the last published release until a separate release is approved.
 | Outcome | Domains |
 | --- | --- |
 | Research public content and Hooks | `research` |
-| Plan, inspect, edit and verify HireAICreator content | `hireaicreator` |
 | List, create, launch and set up Campaigns of both kinds (UGC and content tracking); read their Dashboard figures; track creators and posts | `campaign` |
 | Edit UGC briefs, brief assignments and which brief a creative cites; run a UGC campaign day to day (tasks, roster, creator messages, content review, recruiting); broadcast to creators, set team reminders and automatic creator nudges; generate, review and send client reports | `ugc` |
 | Create, edit and delete multi-Campaign analytics boards | `analytics` |
 | Analyze video content | `content-analysis` |
 | Upload files, import image URLs and read media records | `media` |
 | Validate, host and share durable reports | `artifacts` |
-| Upload HTML pages and share them with customers without a login | `html-documents` |
 | Connect and inspect accounts, use bound phones, read performance and edit profiles | `social-account` |
 | Schedule Agent work and retain run memory | `routines` |
 | Discover organization methodology | `skills` |
@@ -86,24 +84,6 @@ Eight bundled Skills teach discovery, research, durable artifacts, account acces
 The CLI executes atomic operations; the Agent composes workflows. Museon checks user,
 organization role and Campaign scope for every request. Verify writes with
 readback from the owning domain, not with a request receipt alone.
-
-HTML uploads now enable link sharing by default. Use
-`museoncli html-documents +upload --file ./proposal.html --title "Customer proposal"`
-and give the customer the returned `data.share_url`. Anyone with that link can open it.
-For internal material, add `--private`; existing documents remain private until explicitly
-shared with `html-documents +share --id <document-id>`. `+unshare --id <document-id>`
-stops new visits through the current link; sharing again restores a custom name
-or creates a new random link. Add `--share-slug manus-proposal` when uploading or
-sharing to choose `museon.ai/share/manus-proposal`. A private upload can reserve
-that name without making the document public. To return to a random link, use
-`html-documents +share --id <document-id> --random-link`.
-
-To refresh the content at an existing link, find the document ID with
-`museoncli html-documents +list` and run
-`museoncli html-documents +update --id <document-id> --file ./academy.html`.
-The page keeps its current share URL and sharing status.
-Use `+list` to recover document IDs and share URLs after an uncertain upload result;
-uploading again creates another document. This change requires the HTML-sharing API release.
 
 Which command does a job? `museoncli guide` lists every task by chapter (UGC Campaign
 operations in the order the work happens, tracking, analytics, accounts and publishing,
@@ -114,7 +94,6 @@ needs no login. The same guide is published as [`guide.md`](docs/guide.md) and i
 [`llms.txt`](docs/llms.txt).
 
 See [the migration guide](docs/cli-2-migration.md) before replacing an older CLI.
-The HireAICreator domain is included in this unpublished candidate.
 
 ## Organizations only (1.0.0)
 

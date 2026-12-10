@@ -2035,7 +2035,6 @@ def _account_control_spec() -> CommandSpec:
         examples=[],
         supports_dry_run=True,
         requires_confirmation=True,
-        required_roles=("organization_admin_or_staff",),
         add_arguments=_add_account_control_arguments,
         build_arguments=_build_account_control_arguments,
     )
