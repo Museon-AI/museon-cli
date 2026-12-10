@@ -19,6 +19,7 @@ from museoncli import __version__, guide, updates
 from museoncli.auth import (
     ORGANIZATION_HEADER,
     auth_headers,
+    caller_is_hosted_agent,
     caller_is_staff,
     finish_pending_web_approval_login,
     run_web_approval_login,
@@ -41,6 +42,7 @@ from museoncli.domains import (
     get_command_spec,
     schema_payload,
 )
+from museoncli.domains._model import hosted_agent_caller
 from museoncli.domains._removed import RemovedCommandError, removed_invocation
 from museoncli.domains._legacy_workspace import (
     ORGANIZATION_WORKSPACE_MISMATCH_MESSAGE,
@@ -219,6 +221,11 @@ class JsonArgumentParser(argparse.ArgumentParser):
 
 
 def main(*, update: dict[str, Any] | None = None) -> None:
+    with hosted_agent_caller(_current_caller_is_hosted_agent()):
+        _main(update=update)
+
+
+def _main(*, update: dict[str, Any] | None) -> None:
     _configure_utf8_stdout()
     argv = sys.argv[1:]
     removed = removed_invocation([item for item in argv if item != "--json"])
@@ -357,6 +364,13 @@ def _configure_utf8_stdout() -> None:
 def _current_caller_is_staff() -> bool:
     try:
         return caller_is_staff(load_config())
+    except Exception:  # noqa: BLE001 - fail closed when config cannot be read
+        return False
+
+
+def _current_caller_is_hosted_agent() -> bool:
+    try:
+        return caller_is_hosted_agent(load_config())
     except Exception:  # noqa: BLE001 - fail closed when config cannot be read
         return False
 

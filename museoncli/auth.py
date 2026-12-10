@@ -295,6 +295,13 @@ def caller_is_staff(config: Config | None) -> bool:
     return isinstance(user, dict) and user.get("is_staff") is True
 
 
+def caller_is_hosted_agent(config: Config | None) -> bool:
+    """Fail-closed check: True only for an active credential a Museon agents host manages."""
+    if config is None or not auth_headers(config):
+        return False
+    return config.auth.is_host_managed()
+
+
 def _safe_user(user: dict[str, Any] | None) -> dict[str, Any] | None:
     if not isinstance(user, dict):
         return None

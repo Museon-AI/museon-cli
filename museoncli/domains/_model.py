@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import argparse
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 from enum import Enum
 from typing import Any, Literal
@@ -28,6 +30,22 @@ Transport = Literal["agent_cli_api", "local_process"]
 
 
 Audience = Literal["tenant", "staff"]
+
+
+STAFF_OR_HOSTED_AGENT_POLICY = "staff_or_museon_hosted_agent"
+"""A staff command the server also serves to a Museon-hosted agent (agent capability)."""
+
+_HOSTED_AGENT_CALLER: ContextVar[bool] = ContextVar("museoncli_hosted_agent_caller", default=False)
+
+
+@contextmanager
+def hosted_agent_caller(enabled: bool) -> Iterator[None]:
+    """While active, commands on STAFF_OR_HOSTED_AGENT_POLICY stay visible to a non-staff caller."""
+    token = _HOSTED_AGENT_CALLER.set(enabled)
+    try:
+        yield
+    finally:
+        _HOSTED_AGENT_CALLER.reset(token)
 
 
 ROUTINES_DOMAIN = "routines"
@@ -131,6 +149,15 @@ class CommandSpec:
         """True when only platform staff may see or invoke this command."""
 
         return self.required_roles == ("staff",)
+
+    def hidden_from(self, *, include_staff: bool) -> bool:
+        """True when help, guide and schema hide this command from the current caller."""
+
+        if include_staff or not self.is_staff_only:
+            return False
+        return not (
+            self.resource_policy == STAFF_OR_HOSTED_AGENT_POLICY and _HOSTED_AGENT_CALLER.get()
+        )
 
     @property
     def audience(self) -> Audience:

@@ -42,7 +42,10 @@ any more: organizations are the only unit of access.
   evaluates organization role, Campaign scope and target-resource access on every request.
   `html-documents` keeps `organization_bound` and adds `required_roles: staff` with
   `resource_policy: staff_with_organization_asset_access` (staff, and still the
-  organization's asset permission). The CLI records that and does not enforce it.
+  organization's asset permission). `hireaicreator` declares `required_roles: staff` with
+  `resource_policy: staff_or_museon_hosted_agent` (staff, or a Museon-hosted agent on an
+  agent capability; help, guide and schema show it to both). The CLI records that and does
+  not enforce it.
 - 1.0 removed `museoncli workspace list|current|select`, every `--workspace-id` and
   every `workspace_id` input. `agentic-campaign` and `hireaicreator` are the exception
   and keep their 0.25 behaviour until they move to organizations; all of it lives in

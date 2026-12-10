@@ -205,7 +205,10 @@ DOMAIN_HELP = {
     "artifacts": "Validate, upload, share and read report artifacts.",
     "media": "Upload, import and generate media; media collections.",
     "social-account": "The organization's social accounts: connect, tag, sync, profiles, phones.",
-    "hireaicreator": "HireAICreator: AI creators, video plans, test groups, warmup, delivery.",
+    "hireaicreator": (
+        "HireAICreator (Museon staff and Museon-hosted agents): AI creators, video plans, "
+        "test groups, warmup, delivery."
+    ),
     "publish": "Publish or schedule videos and photo sets on bound accounts.",
     "cloud-phone": "Cloud phones, their IPs, groups, suppliers, app upgrades and recovery.",
     "ai-slideshow": "AI image posts: assets, generation, review and account publishing.",

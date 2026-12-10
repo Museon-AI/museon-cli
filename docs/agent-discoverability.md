@@ -698,7 +698,10 @@ after changing specs; `tests/test_docs_sync.py` fails CI on drift.
   another organization for one call. Catalog entries mark this with `organization_bound`
   and roles `organization_member` / `organization_admin_or_staff`. `html-documents`
   stays organization-bound and also requires `staff`
-  (`staff_with_organization_asset_access`); the server enforces both. Since 1.0 no command
+  (`staff_with_organization_asset_access`); the server enforces both. `hireaicreator`
+  requires `staff` (`staff_or_museon_hosted_agent`): the server also answers a
+  Museon-hosted agent on an agent capability, and the CLI shows the group to that agent
+  while hiding it from other non-staff callers. Since 1.0 no command
   takes a workspace; only `agentic-campaign` and `hireaicreator` keep their 0.25
   `--workspace-id` and `workspace_bound` mirror until they move to organizations.
 - Envelopes carry an `organization` key (`{id, name}` or `null`) and no `workspace` key

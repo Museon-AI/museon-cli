@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+from dataclasses import replace
 from datetime import date, datetime
 from pathlib import Path
 from typing import Any
@@ -12,7 +13,7 @@ from uuid import UUID
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from museoncli.domains._legacy_workspace import keeps_workspace
-from museoncli.domains._model import CommandSpec, Domain
+from museoncli.domains._model import STAFF_OR_HOSTED_AGENT_POLICY, CommandSpec, Domain
 from museoncli.domains._shared import _direct_output_schema
 from museoncli.envelopes import direct_api_envelope
 from museoncli.execution import CommandContext
@@ -1489,11 +1490,16 @@ def specs() -> list[CommandSpec]:
 
     from .hireaicreator_local_publish import specs as local_publish_specs
 
-    return (
-        commands
-        + local_publish_specs()
-        + test_group_specs()
-        + warmup_specs()
-        + video_specs()
-        + format_specs()
-    )
+    # HireAICreator is Museon staff's (D-018): the server answers staff, and a
+    # Museon-hosted agent acting for its customer on an agent capability.
+    return [
+        replace(spec, required_roles=("staff",), resource_policy=STAFF_OR_HOSTED_AGENT_POLICY)
+        for spec in (
+            commands
+            + local_publish_specs()
+            + test_group_specs()
+            + warmup_specs()
+            + video_specs()
+            + format_specs()
+        )
+    ]
