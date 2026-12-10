@@ -151,7 +151,7 @@ def discoverable_command_specs(*, include_staff: bool = True) -> list[CommandSpe
     return [
         spec
         for spec in command_specs()
-        if spec.discoverable and (include_staff or not spec.is_staff_only)
+        if spec.discoverable and not spec.hidden_from(include_staff=include_staff)
     ]
 
 
@@ -176,7 +176,7 @@ def fixed_domain_values(*, include_staff: bool = True) -> list[str]:
 def specs_by_domain(*, include_staff: bool = True) -> dict[str, list[CommandSpec]]:
     grouped: dict[str, list[CommandSpec]] = {}
     for spec in command_specs():
-        if not include_staff and spec.is_staff_only:
+        if spec.hidden_from(include_staff=include_staff):
             continue
         grouped.setdefault(spec.domain.value, []).append(spec)
     return grouped
@@ -191,7 +191,7 @@ def get_command_spec(schema_name: str, *, include_staff: bool = True) -> Command
         domain, *resource, action = tokens
         shortcut = action if action.startswith("+") else f"+{action}"
         for spec in command_specs():
-            if not include_staff and spec.is_staff_only:
+            if spec.hidden_from(include_staff=include_staff):
                 continue
             if (
                 spec.domain.value == domain
@@ -205,12 +205,12 @@ def get_command_spec(schema_name: str, *, include_staff: bool = True) -> Command
         )
     normalized = schema_name.replace(".+", ".")
     for spec in command_specs():
-        if not include_staff and spec.is_staff_only:
+        if spec.hidden_from(include_staff=include_staff):
             continue
         if spec.schema_name == normalized:
             return spec
     for spec in command_specs():
-        if not include_staff and spec.is_staff_only:
+        if spec.hidden_from(include_staff=include_staff):
             continue
         if normalized in spec.legacy_schema_names:
             return spec
@@ -243,7 +243,7 @@ def add_domain_command_parsers(
     for domain, specs in specs_by_domain(include_staff=True).items():
         if not specs:
             continue
-        domain_hidden = not include_staff and all(spec.is_staff_only for spec in specs)
+        domain_hidden = all(spec.hidden_from(include_staff=include_staff) for spec in specs)
         if domain_hidden:
             hidden_domains.add(domain)
         domain_parser = subparsers.add_parser(
@@ -307,7 +307,7 @@ def add_domain_command_parsers(
         }
         for spec in specs:
             if spec.resource is None:
-                is_hidden = not include_staff and spec.is_staff_only
+                is_hidden = spec.hidden_from(include_staff=include_staff)
                 if is_hidden:
                     domain_hidden_choices.add(spec.shortcut)
                 add_command_parser(shortcut_subparsers, spec, spec.shortcut, hidden=is_hidden)
@@ -320,8 +320,8 @@ def add_domain_command_parsers(
             resource_specs.setdefault(spec.resource, []).append(spec)
 
         for resource, grouped_specs in resource_specs.items():
-            resource_hidden = not include_staff and all(
-                spec.is_staff_only for spec in grouped_specs
+            resource_hidden = all(
+                spec.hidden_from(include_staff=include_staff) for spec in grouped_specs
             )
             if resource_hidden:
                 domain_hidden_choices.add(resource)
@@ -336,7 +336,7 @@ def add_domain_command_parsers(
                 legacy for spec in grouped_specs for legacy in spec.legacy_shortcuts
             }
             for spec in grouped_specs:
-                is_hidden = not include_staff and spec.is_staff_only
+                is_hidden = spec.hidden_from(include_staff=include_staff)
                 if is_hidden:
                     action_hidden_choices.add(spec.shortcut)
                 add_command_parser(action_subparsers, spec, spec.shortcut, hidden=is_hidden)

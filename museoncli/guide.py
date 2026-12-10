@@ -325,7 +325,7 @@ def _is_visible_command(command: str, *, include_staff: bool) -> bool:
     if include_staff or command in BUILTINS:
         return True
     spec = _specs_by_key().get(command)
-    return spec is not None and not spec.is_staff_only
+    return spec is not None and not spec.hidden_from(include_staff=False)
 
 
 def _visible_steps(task: dict[str, Any], *, include_staff: bool) -> list[tuple[str, str]]:
@@ -743,10 +743,11 @@ def render_skill_reference(*, include_staff: bool = False) -> str:
             ]
             continue
         lines += _topic_markdown(topic, "###", include_staff=include_staff)
-    lines += ["## Not in this index", ""]
-    for entry in visible_unlisted:
-        lines.append(f"- `{entry['match']}`: {entry['reason']}")
-    lines.append("")
+    if visible_unlisted:
+        lines += ["## Not in this index", ""]
+        for entry in visible_unlisted:
+            lines.append(f"- `{entry['match']}`: {entry['reason']}")
+        lines.append("")
     return "\n".join(lines)
 
 
@@ -809,10 +810,11 @@ def render_guide_markdown(*, include_staff: bool = False) -> str:
     lines += ["## Topics", ""]
     for topic in topics():
         lines += _topic_markdown(topic, "###", include_staff=include_staff)
-    lines += ["## Not in this guide", ""]
-    for entry in visible_unlisted:
-        lines.append(f"- `{entry['match']}`: {entry['reason']}")
-    lines.append("")
+    if visible_unlisted:
+        lines += ["## Not in this guide", ""]
+        for entry in visible_unlisted:
+            lines.append(f"- `{entry['match']}`: {entry['reason']}")
+        lines.append("")
     return "\n".join(lines)
 
 

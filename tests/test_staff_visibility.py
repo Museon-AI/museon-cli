@@ -4,14 +4,17 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import json
+import sys
 
 import pytest
 
 import museoncli.main as cli
 from museoncli import guide
-from museoncli.auth import caller_is_staff
+from museoncli.auth import caller_is_hosted_agent, caller_is_staff
 from museoncli.config import AuthState, Config, OrganizationState
 from museoncli.domains import command_specs, schema_payload
+from museoncli.domains._model import hosted_agent_caller
 
 STAFF_ONLY_DOMAINS = {"staff-ops", "cloud-phone", "html-documents"}
 STAFF_SPECS = [spec for spec in command_specs() if spec.is_staff_only]
@@ -35,6 +38,76 @@ def test_caller_is_staff_fails_closed() -> None:
     assert caller_is_staff(_cfg(is_staff=None)) is False
     assert caller_is_staff(_cfg(is_staff=False)) is False
     assert caller_is_staff(_cfg(is_staff=True)) is True
+
+
+def _hosted_agent_cfg(*, managed_by: str = "agents_host", api_key: str | None = "cap") -> Config:
+    return Config(
+        auth=AuthState(
+            api_key=api_key,
+            user={"id": "u-1", "email": "u@example.test", "is_staff": False},
+            method="agent_capability",
+            managed_by=managed_by,
+        ),
+        organization=OrganizationState(id="70000000-0000-4000-8000-000000000001", name="Org"),
+    )
+
+
+def test_caller_is_hosted_agent_fails_closed() -> None:
+    assert caller_is_hosted_agent(None) is False
+    assert caller_is_hosted_agent(_cfg(is_staff=False)) is False
+    assert caller_is_hosted_agent(_hosted_agent_cfg(managed_by="user")) is False
+    assert caller_is_hosted_agent(_hosted_agent_cfg(api_key=None)) is False
+    assert caller_is_hosted_agent(_hosted_agent_cfg()) is True
+
+
+def test_hireaicreator_is_staff_but_stays_visible_to_a_hosted_agent(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # The server answers HireAICreator to staff and to a Museon-hosted agent (D-018).
+    hireaicreator = [spec for spec in command_specs() if spec.domain.value == "hireaicreator"]
+    assert hireaicreator
+    assert all(spec.required_roles == ("staff",) for spec in hireaicreator)
+
+    monkeypatch.setattr(cli, "load_config", lambda: _cfg(is_staff=False))
+    assert "hireaicreator" not in cli.build_parser(include_staff=False).format_help()
+    with pytest.raises(ValueError, match="Unknown command schema"):
+        asyncio.run(cli.dispatch(argparse.Namespace(command="schema", name="hireaicreator")))
+
+    monkeypatch.setattr(cli, "load_config", _hosted_agent_cfg)
+    assert cli._current_caller_is_hosted_agent() is True
+    with hosted_agent_caller(True):
+        top_help = cli.build_parser(include_staff=False).format_help()
+        assert "hireaicreator" in top_help
+        assert "cloud-phone" not in top_help
+        domain = asyncio.run(
+            cli.dispatch(argparse.Namespace(command="schema", name="hireaicreator"))
+        )["data"]
+        assert {item["name"] for item in domain["commands"]} == {
+            spec.schema_name for spec in hireaicreator
+        }
+        # Other staff commands stay hidden from the hosted agent.
+        with pytest.raises(ValueError, match="Unknown command schema"):
+            asyncio.run(cli.dispatch(argparse.Namespace(command="schema", name="cloud-phone")))
+
+
+def test_main_shows_hireaicreator_to_a_hosted_agent_only(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # main() decides the caller once; schema inside dispatch must see that decision.
+    def run(argv: list[str]) -> dict[str, object]:
+        monkeypatch.setattr(sys, "argv", ["museoncli", *argv])
+        try:
+            cli.main()
+        except SystemExit:
+            pass
+        return json.loads(capsys.readouterr().out)
+
+    monkeypatch.setattr(cli, "load_config", _hosted_agent_cfg)
+    assert run(["schema", "hireaicreator"])["ok"] is True
+    assert run(["schema", "cloud-phone"])["ok"] is False
+
+    monkeypatch.setattr(cli, "load_config", lambda: _cfg(is_staff=False))
+    assert run(["schema", "hireaicreator"])["ok"] is False
 
 
 def test_help_hides_all_staff_domains_resources_and_actions_when_non_staff() -> None:
@@ -201,6 +274,7 @@ def test_public_generated_docs_and_skill_omit_all_staff_commands() -> None:
         "ugc sourcing",
         "ugc discord-message",
         "ugc concierge",
+        "museoncli hireaicreator",
     ):
         assert forbidden not in rendered_all
 

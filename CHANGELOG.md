@@ -2,6 +2,15 @@
 
 Museon CLI follows semantic versioning for its package and command contract.
 
+## 3.13.0
+
+HireAICreator commands are declared Museon staff only, matching the server (D-018).
+
+- Every `hireaicreator` command now declares `required_roles: ["staff"]` with `resource_policy: staff_or_museon_hosted_agent`: the server answers Museon staff, and a Museon-hosted agent acting for its customer on an agent capability.
+- Help, `museoncli guide`, `museoncli schema` and the public docs hide `hireaicreator` from other callers. A Museon-hosted agent (agent capability managed by the agents host) still sees it; other staff commands stay hidden from it.
+- Commands stay callable as before; the server decides access.
+- The command contract revision moves with the package to 3.13.0.
+
 ## 3.12.0
 
 Staff-only External Creators sourcing pool (`/creators?pool=external`, 外部博主) under `museoncli ugc sourcing`.

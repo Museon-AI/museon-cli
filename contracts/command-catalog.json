@@ -7767,12 +7767,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.account-get-publish-settings",
@@ -7795,12 +7795,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.account-set-publish-settings",
@@ -7823,12 +7823,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.account-list",
@@ -7851,12 +7851,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.account-get-assets",
@@ -7885,12 +7885,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.account-set-actor",
@@ -7919,12 +7919,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.account-set-persona",
@@ -7953,12 +7953,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.account-check-eligibility",
@@ -7987,12 +7987,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.actor-get-access",
@@ -8021,12 +8021,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.actor-preview-assign",
@@ -8055,12 +8055,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.actor-assign",
@@ -8083,12 +8083,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.actor-list",
@@ -8111,12 +8111,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.actor-get",
@@ -8139,12 +8139,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.actor-resolve",
@@ -8167,12 +8167,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.actor-create-from-persona",
@@ -8201,12 +8201,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.actor-create-batch",
@@ -8235,12 +8235,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.actor-get-batch",
@@ -8269,12 +8269,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.actor-list-batch-items",
@@ -8303,12 +8303,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.actor-select-batch-items",
@@ -8337,12 +8337,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.persona-list",
@@ -8365,12 +8365,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.persona-get",
@@ -8393,12 +8393,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.product-list",
@@ -8421,12 +8421,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.format-list",
@@ -8449,12 +8449,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.format-get",
@@ -8477,12 +8477,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.format-import-urls",
@@ -8505,12 +8505,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.hook-list",
@@ -8533,12 +8533,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.recipe-list",
@@ -8561,12 +8561,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.recipe-get",
@@ -8589,12 +8589,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.pov-list",
@@ -8617,12 +8617,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.bgm-list",
@@ -8645,12 +8645,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.item-list",
@@ -8673,12 +8673,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.item-get",
@@ -8701,12 +8701,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.batch-list",
@@ -8729,12 +8729,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.batch-get",
@@ -8757,12 +8757,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.batch-list-items",
@@ -8791,12 +8791,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.clip-list",
@@ -8819,12 +8819,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.clip-get",
@@ -8847,12 +8847,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.clip-bulk-create",
@@ -8881,12 +8881,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.clip-assign-account",
@@ -8909,12 +8909,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.video-create",
@@ -8937,12 +8937,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.video-list",
@@ -8965,12 +8965,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.video-get",
@@ -8993,12 +8993,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.video-get-readiness",
@@ -9027,12 +9027,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.video-update",
@@ -9055,12 +9055,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.video-generate",
@@ -9083,12 +9083,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.video-bulk-schedule",
@@ -9111,12 +9111,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.video-create-from-upload",
@@ -9145,12 +9145,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.plan-preview",
@@ -9173,12 +9173,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.plan-get-capacity",
@@ -9207,12 +9207,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.plan-create",
@@ -9235,12 +9235,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.plan-get",
@@ -9263,12 +9263,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.warmup-list",
@@ -9291,12 +9291,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.warmup-list-journeys",
@@ -9325,12 +9325,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.dashboard-get",
@@ -9353,12 +9353,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.delivery-preview",
@@ -9381,12 +9381,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.delivery-share",
@@ -9409,12 +9409,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.delivery-get",
@@ -9437,12 +9437,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.delivery-export",
@@ -9465,12 +9465,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.delivery-get-export",
@@ -9499,12 +9499,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.video-publish-local",
@@ -9527,12 +9527,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.test-plan-ensure",
@@ -9555,12 +9555,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.test-plan-update",
@@ -9583,12 +9583,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.content-group-list",
@@ -9611,12 +9611,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.content-group-create",
@@ -9639,12 +9639,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.content-group-update",
@@ -9667,12 +9667,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.content-group-delete",
@@ -9695,12 +9695,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.test-group-list",
@@ -9723,12 +9723,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.test-group-get",
@@ -9751,12 +9751,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.test-group-get-overview",
@@ -9785,12 +9785,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.test-group-create",
@@ -9813,12 +9813,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.test-group-delete",
@@ -9841,12 +9841,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.test-group-rename",
@@ -9869,12 +9869,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.test-group-get-category-requirements",
@@ -9903,12 +9903,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.test-group-list-category-options",
@@ -9937,12 +9937,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.test-group-set-category",
@@ -9971,12 +9971,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.test-group-get-hook-target",
@@ -10005,12 +10005,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.test-group-append-hooks",
@@ -10033,12 +10033,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.test-group-set-content",
@@ -10067,12 +10067,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.test-group-set-content-group",
@@ -10101,12 +10101,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.test-group-list-accounts",
@@ -10135,12 +10135,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.test-group-set-accounts",
@@ -10169,12 +10169,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.test-group-transfer-accounts",
@@ -10203,12 +10203,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.test-group-assign-accounts",
@@ -10237,12 +10237,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.test-group-set-schedule",
@@ -10271,12 +10271,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.test-group-preview",
@@ -10299,12 +10299,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.test-run-confirm",
@@ -10327,12 +10327,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.test-run-cancel",
@@ -10355,12 +10355,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.test-group-cancel-schedule",
@@ -10383,12 +10383,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.test-group-get-publishing",
@@ -10417,12 +10417,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.test-group-list-publishing-accounts",
@@ -10451,12 +10451,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.warmup-get",
@@ -10479,12 +10479,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.warmup-create",
@@ -10507,12 +10507,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.warmup-replace",
@@ -10535,12 +10535,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.warmup-configure",
@@ -10563,12 +10563,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.warmup-list-accounts",
@@ -10597,12 +10597,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.warmup-add-accounts",
@@ -10625,12 +10625,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.warmup-remove-accounts",
@@ -10653,12 +10653,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.warmup-get-account-stats",
@@ -10687,12 +10687,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.warmup-get-readiness",
@@ -10721,12 +10721,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.warmup-preview",
@@ -10749,12 +10749,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.warmup-check-and-start",
@@ -10777,12 +10777,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.warmup-reset",
@@ -10805,12 +10805,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.warmup-get-journey",
@@ -10839,12 +10839,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.warmup-preview-deletion",
@@ -10873,12 +10873,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.warmup-delete",
@@ -10901,12 +10901,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.warmup-activate",
@@ -10929,12 +10929,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.warmup-pause",
@@ -10957,12 +10957,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.warmup-resume",
@@ -10985,12 +10985,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.plan-list",
@@ -11013,12 +11013,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.plan-generate",
@@ -11041,12 +11041,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.plan-cancel",
@@ -11069,12 +11069,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.video-review",
@@ -11097,12 +11097,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.video-bulk-review",
@@ -11125,12 +11125,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.video-delete",
@@ -11153,12 +11153,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.video-bulk-delete",
@@ -11181,12 +11181,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.video-cancel",
@@ -11209,12 +11209,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.video-cancel-generation",
@@ -11237,12 +11237,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.video-retry-render",
@@ -11265,12 +11265,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.video-render",
@@ -11293,12 +11293,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.video-get-render",
@@ -11327,12 +11327,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.video-commit-candidates",
@@ -11361,12 +11361,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.video-bulk-regenerate",
@@ -11389,12 +11389,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.delivery-bulk-export",
@@ -11423,12 +11423,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.calendar-get-month",
@@ -11457,12 +11457,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.calendar-get-day",
@@ -11491,12 +11491,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.video-regenerate-ai-hook",
@@ -11525,12 +11525,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.video-regenerate-pov",
@@ -11559,12 +11559,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.video-regenerate-text-overlay",
@@ -11593,12 +11593,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.video-regenerate-caption",
@@ -11627,12 +11627,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.video-generate-ai-hook-candidate",
@@ -11661,12 +11661,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.video-generate-pov-candidate",
@@ -11695,12 +11695,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.format-list-tags",
@@ -11729,12 +11729,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.format-get-warmup-readiness",
@@ -11763,12 +11763,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.format-update",
@@ -11797,12 +11797,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.format-retry",
@@ -11825,12 +11825,12 @@
             "enforcement": "museon_server",
             "organization_bound": true,
             "required_roles": [
-              "organization_member"
+              "staff"
             ],
             "required_scopes": [
               "agent_cli.access"
             ],
-            "resource_policy": "server_evaluated_organization_and_resource_access",
+            "resource_policy": "staff_or_museon_hosted_agent",
             "workspace_bound": true
           },
           "capability_key": "hireaicreator.format-delete",
@@ -21506,7 +21506,7 @@
       "html-documents"
     ]
   },
-  "contract_revision": "3.12.0",
+  "contract_revision": "3.13.0",
   "package": "museoncli",
   "schema_version": 3,
   "schemas": {
@@ -47426,12 +47426,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.account-check-eligibility",
@@ -47563,12 +47563,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.account-get-assets",
@@ -47688,12 +47688,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.account-get-publish-settings",
@@ -47812,12 +47812,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.account-list",
@@ -48026,12 +48026,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.account-set-actor",
@@ -48156,12 +48156,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.account-set-persona",
@@ -48296,12 +48296,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.account-set-publish-settings",
@@ -48448,12 +48448,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.actor-assign",
@@ -48596,12 +48596,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.actor-create-batch",
@@ -48791,12 +48791,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.actor-create-from-persona",
@@ -48963,12 +48963,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.actor-get",
@@ -49082,12 +49082,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.actor-get-access",
@@ -49212,12 +49212,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.actor-get-batch",
@@ -49326,12 +49326,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.actor-list",
@@ -49456,12 +49456,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.actor-list-batch-items",
@@ -49588,12 +49588,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.actor-preview-assign",
@@ -49731,12 +49731,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.actor-resolve",
@@ -49855,12 +49855,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.actor-select-batch-items",
@@ -49979,12 +49979,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.batch-get",
@@ -50087,12 +50087,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.batch-list",
@@ -50221,12 +50221,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.batch-list-items",
@@ -50372,12 +50372,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.bgm-list",
@@ -50509,12 +50509,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.calendar-get-day",
@@ -50660,12 +50660,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.calendar-get-month",
@@ -50813,12 +50813,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.clip-assign-account",
@@ -50954,12 +50954,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.clip-bulk-create",
@@ -51186,12 +51186,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.clip-get",
@@ -51294,12 +51294,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.clip-list",
@@ -51442,12 +51442,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.content-group-create",
@@ -51581,12 +51581,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.content-group-delete",
@@ -51700,12 +51700,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.content-group-list",
@@ -51835,12 +51835,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.content-group-update",
@@ -51979,12 +51979,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.dashboard-get",
@@ -52163,12 +52163,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.delivery-bulk-export",
@@ -52309,12 +52309,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.delivery-export",
@@ -52435,12 +52435,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.delivery-get",
@@ -52553,12 +52553,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.delivery-get-export",
@@ -52667,12 +52667,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.delivery-preview",
@@ -52834,12 +52834,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.delivery-share",
@@ -53027,12 +53027,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.format-delete",
@@ -53146,12 +53146,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.format-get",
@@ -53265,12 +53265,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.format-get-warmup-readiness",
@@ -53395,12 +53395,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.format-import-urls",
@@ -53531,12 +53531,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.format-list",
@@ -53671,12 +53671,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.format-list-tags",
@@ -53790,12 +53790,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.format-retry",
@@ -53920,12 +53920,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.format-update",
@@ -54081,12 +54081,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.hook-list",
@@ -54228,12 +54228,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.item-get",
@@ -54336,12 +54336,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.item-list",
@@ -54486,12 +54486,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.persona-get",
@@ -54594,12 +54594,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.persona-list",
@@ -54724,12 +54724,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.plan-cancel",
@@ -54837,12 +54837,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.plan-create",
@@ -55309,12 +55309,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.plan-generate",
@@ -55451,12 +55451,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.plan-get",
@@ -55559,12 +55559,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.plan-get-capacity",
@@ -55711,12 +55711,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.plan-list",
@@ -55833,12 +55833,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.plan-preview",
@@ -56199,12 +56199,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.pov-list",
@@ -56329,12 +56329,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.product-list",
@@ -56459,12 +56459,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.recipe-get",
@@ -56578,12 +56578,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.recipe-list",
@@ -56708,12 +56708,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.test-group-append-hooks",
@@ -56844,12 +56844,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.test-group-assign-accounts",
@@ -56983,12 +56983,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.test-group-cancel-schedule",
@@ -57102,12 +57102,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.test-group-create",
@@ -57375,12 +57375,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.test-group-delete",
@@ -57497,12 +57497,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.test-group-get",
@@ -57616,12 +57616,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.test-group-get-category-requirements",
@@ -57745,12 +57745,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.test-group-get-hook-target",
@@ -57870,12 +57870,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.test-group-get-overview",
@@ -57999,12 +57999,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.test-group-get-publishing",
@@ -58128,12 +58128,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.test-group-list",
@@ -58290,12 +58290,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.test-group-list-accounts",
@@ -58428,12 +58428,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.test-group-list-category-options",
@@ -58566,12 +58566,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.test-group-list-publishing-accounts",
@@ -58711,12 +58711,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.test-group-preview",
@@ -58856,12 +58856,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.test-group-rename",
@@ -58981,12 +58981,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.test-group-set-accounts",
@@ -59123,12 +59123,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.test-group-set-category",
@@ -59273,12 +59273,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.test-group-set-content",
@@ -59469,12 +59469,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.test-group-set-content-group",
@@ -59619,12 +59619,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.test-group-set-schedule",
@@ -59778,12 +59778,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.test-group-transfer-accounts",
@@ -59914,12 +59914,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.test-plan-ensure",
@@ -60027,12 +60027,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.test-plan-update",
@@ -60180,12 +60180,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.test-run-cancel",
@@ -60299,12 +60299,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.test-run-confirm",
@@ -60458,12 +60458,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.video-bulk-delete",
@@ -60584,12 +60584,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.video-bulk-regenerate",
@@ -60759,12 +60759,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.video-bulk-review",
@@ -60901,12 +60901,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.video-bulk-schedule",
@@ -61042,12 +61042,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.video-cancel",
@@ -61155,12 +61155,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.video-cancel-generation",
@@ -61284,12 +61284,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.video-commit-candidates",
@@ -61403,12 +61403,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.video-create",
@@ -61684,12 +61684,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.video-create-from-upload",
@@ -61880,12 +61880,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.video-delete",
@@ -61993,12 +61993,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.video-generate",
@@ -62140,12 +62140,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.video-generate-ai-hook-candidate",
@@ -62293,12 +62293,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.video-generate-pov-candidate",
@@ -62446,12 +62446,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.video-get",
@@ -62560,12 +62560,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.video-get-readiness",
@@ -62674,12 +62674,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.video-get-render",
@@ -62788,12 +62788,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.video-list",
@@ -62972,12 +62972,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.video-publish-local",
@@ -63142,12 +63142,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.video-regenerate-ai-hook",
@@ -63295,12 +63295,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.video-regenerate-caption",
@@ -63427,12 +63427,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.video-regenerate-pov",
@@ -63559,12 +63559,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.video-regenerate-text-overlay",
@@ -63691,12 +63691,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.video-render",
@@ -63832,12 +63832,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.video-retry-render",
@@ -63973,12 +63973,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.video-review",
@@ -64102,12 +64102,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.video-update",
@@ -64386,12 +64386,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.warmup-activate",
@@ -64517,12 +64517,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.warmup-add-accounts",
@@ -64667,12 +64667,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.warmup-check-and-start",
@@ -64812,12 +64812,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.warmup-configure",
@@ -65075,12 +65075,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.warmup-create",
@@ -65361,12 +65361,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.warmup-delete",
@@ -65485,12 +65485,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.warmup-get",
@@ -65604,12 +65604,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.warmup-get-account-stats",
@@ -65739,12 +65739,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.warmup-get-journey",
@@ -65864,12 +65864,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.warmup-get-readiness",
@@ -66001,12 +66001,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.warmup-list",
@@ -66135,12 +66135,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.warmup-list-accounts",
@@ -66293,12 +66293,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.warmup-list-journeys",
@@ -66436,12 +66436,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.warmup-pause",
@@ -66567,12 +66567,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.warmup-preview",
@@ -66686,12 +66686,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.warmup-preview-deletion",
@@ -66811,12 +66811,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.warmup-remove-accounts",
@@ -66945,12 +66945,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.warmup-replace",
@@ -67241,12 +67241,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.warmup-reset",
@@ -67370,12 +67370,12 @@
         "enforcement": "museon_server",
         "organization_bound": true,
         "required_roles": [
-          "organization_member"
+          "staff"
         ],
         "required_scopes": [
           "agent_cli.access"
         ],
-        "resource_policy": "server_evaluated_organization_and_resource_access",
+        "resource_policy": "staff_or_museon_hosted_agent",
         "workspace_bound": true
       },
       "capability_key": "hireaicreator.warmup-resume",
