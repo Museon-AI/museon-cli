@@ -58,13 +58,11 @@ https://www.museon.ai/cli/install.md
 
 ## Agent 可以做什么
 
-当前工作树准备 CLI 2.0 命令面；下方固定安装链接仍指向最近已发布版本，发布另行执行。
-
 保留 `research`、`campaign`（两种 Campaign：UGC 与内容追踪）、`content-analysis`、`routines`、`skills`，
 新增 `hireaicreator` 领域，围绕既有 API 执行查询、规划、版本化编辑与交付回读。
 新增 `media` 的本地文件上传、图片 URL 导入和媒体回读，并恢复 `artifacts` 的本地校验、
 托管和分享；`social-account` 精确保留账号连接、读取、云手机、表现和资料编辑；
-`ai-slideshow` 保留素材、独立生成与旧 slideshow 发布。五个集成 skill 分别承载基础原子能力、研究、HireAICreator、slideshow 与 Campaign（campaigns）流程。Agent 使用这些原子命令编排工作流。
+`ai-slideshow` 保留素材、独立生成与旧 slideshow 发布。集成的 Skill 分别承载基础原子能力、研究、slideshow 与 Campaign（campaigns）流程，由 `museoncli setup` 安装并随 CLI 同步，不会覆盖你本地改过的内容。Agent 使用这些原子命令编排工作流。
 写入后必须回读所属业务状态，不能把请求成功当成任务完成。
 
 HTML 上传现在默认开启链接分享。执行
@@ -148,11 +146,13 @@ Claude Code 和 Cursor 分别使用 `--agent claude-code`、`--agent cursor`；
 
 ### 版本与升级
 
-`museoncli version` 显示当前版本、最新稳定版、安装方式和升级命令。官方 `uv tool`
-安装会在命令执行前自动升级，也可以用 `museoncli upgrade` 立即升级。用 pip、pipx
+`museoncli version`（或 `museoncli --version`）显示当前版本、最新稳定版、安装方式和升级命令。
+官方 `uv tool` 安装会在命令执行前自动升级；升级失败时命令仍用已安装版本执行，并在 JSON 的
+`_notice.update` 里说明。也可以用 `museoncli upgrade` 立即升级，`museoncli upgrade --to X.Y.Z`
+安装指定版本并固定（例如 CI），直到再运行一次不带参数的 `museoncli upgrade`。用 pip、pipx
 等其他方式安装时 CLI 无法替换自己：每条命令的 JSON 都会带 `_notice.update`（含升级命令，
-由 Agent 转告你），终端每天提示一行，`museoncli upgrade` 会给出要运行的命令。需要固定
-版本时设置 `MUSEONCLI_UPDATE_CHECK=0`；源码环境和托管 runtime 由其维护方更新。
+由 Agent 转告你），终端每天提示一行，`museoncli upgrade` 会给出要运行的命令。设置
+`MUSEONCLI_UPDATE_CHECK=0` 也能保持已安装版本；源码环境和托管 runtime 由其维护方更新。
 
 <details>
 <summary><strong>参与 Museon CLI 开发</strong></summary>

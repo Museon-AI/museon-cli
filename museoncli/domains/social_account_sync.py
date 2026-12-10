@@ -32,11 +32,11 @@ from museoncli.execution import CommandContext
 
 _ROLE = " Needs owner, admin or operator."
 _PROFILE_ID = string_property(
-    "Late profile ID: the late_profile_id of a bound account (social-account +get), not a "
-    "MuseOn UUID."
+    "Publishing profile ID: the late_profile_id of a bound account (social-account +get), "
+    "not a MuseOn UUID."
 )
 _ACCOUNT_ID = uuid_property(
-    "ID of the bound-account row (the late_social_accounts id), not a pool account ID."
+    "ID of the bound account (the id social-account +list returns), not a pool account ID."
 )
 _SYNC = {"profile_id": _PROFILE_ID, "dry_run": DRY_RUN_PROPERTY}
 _SYNC_ALL = {"dry_run": DRY_RUN_PROPERTY}
@@ -142,7 +142,7 @@ def specs() -> list[CommandSpec]:
             **base,
             shortcut="+sync",
             summary=(
-                "Sync one Late profile's accounts from the platform: refresh each account's "
+                "Sync one publishing profile's accounts from the platform: refresh each account's "
                 "name, avatar and status and relink it to its creator account. Repeating it is "
                 "safe." + _ROLE
             ),

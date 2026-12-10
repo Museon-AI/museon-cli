@@ -20,7 +20,8 @@ Onboarding is complete only when all of the following are true:
   the Agent does not claim that the current session is ready.
 - Browser authorization has completed.
 - An active Museon organization is selected.
-- `museoncli whoami` and `museoncli schema` succeed.
+- `museoncli whoami` and `museoncli schema` succeed (`museoncli schema` with no
+  argument returns a short index of the command domains).
 
 `museon` is an equivalent alias for `museoncli`, but use `museoncli` in the
 steps below for consistency.
@@ -33,36 +34,15 @@ First, check whether Museon CLI is already available:
 museoncli version
 ```
 
-从 0.23.0 起，官方 `uv tool` 安装会在命令执行前自动检查稳定版并升级。
-`version` 每次强制检查。从 1.0.1 起它直接报告 `current`、`latest`、
-`install_method`（`uv_tool`、`pipx`、`uv_pip`、`pip`、`other`、`source`、`managed`）、
-`upgrade_command`、`changelog_url` 和 `update_status`（`current`、`outdated`、`updated`、
-`check_failed`、`disabled` 或 `managed_externally`）；`data.update` 保留原始检查结果。
-普通命令使用 15 分钟检查缓存。
+`museoncli version` always checks the latest stable release. It reports
+`current`, `latest`, `install_method` (`uv_tool`, `pipx`, `uv_pip`, `pip`,
+`other`, `source` or `managed`), `upgrade_command`, `changelog_url` and
+`update_status`; `data.update` keeps the raw result of the check.
 
-用 pip、pipx 等无法自动升级的方式安装时，发现新版后每条命令的 JSON 都带
-`_notice.update`（含 `upgrade_command` 和 `message`），Agent 应在完成当前任务后告诉用户，
-并提出运行 `museoncli upgrade`：官方 `uv tool` 安装会校验并安装新版，其他安装方式返回
-`status: manual` 和要运行的命令。CLI 自动升级后，下一次输出带一次 `_notice.updated`
-（`from`、`to`、`changelog_url`、`highlights`）。交互式终端另在 stderr 打印一行提示
-（新版提示每天最多一次）；管道、CI 和 `MUSEONCLI_UPDATE_CHECK=0` 不打印。这类安装的普通命令
-不等待网络：缓存超过 15 分钟时由后台进程刷新，提示从下一条命令开始出现。
-
-如果已有 CLI 的输出没有 `data.update`，说明它尚未包含自动升级能力：先用下面的
-官方 wheel 安装命令加 `--force` 升级一次，再运行 `museoncli version` 验证。
-不要把“命令能执行”当作“已经是最新版”。
-
-网络不可用时会明确提示检查未完成并继续使用已安装版本；发现新版但安装失败时，
-原业务命令不会执行。升级完成后保留登录和所选组织，并用新版继续原命令，
-不会重放已经执行过的写操作。升级日志写入 stderr，stdout 保持 JSON。
-
-从 0.24.0 起，`museoncli setup` 装过的 Agent Skills 也随 CLI 自动同步；同步后该次命令的 JSON
-带 `_notice.skills.updated`，Agent 应重读正在使用的 Skill。固定版本时（`MUSEONCLI_UPDATE_CHECK=0`）
-不写入，改为每条命令带 `_notice.skills.command` 提示手动运行。
-
-`MUSEONCLI_UPDATE_CHECK=0` 可用于需要固定版本或完全离线的环境。源码开发环境、
-非 `uv tool` 安装及托管 Agent runtime 由其安装/发布流程更新；自动升级不会修改它们。
-自动安装只接受官方 GitHub 稳定版 wheel 及其 SHA-256，不使用自定义 manifest 源。
+If the output has no `data.update`, the installed CLI predates automatic
+upgrades: reinstall it once with the official wheel command below plus `--force`,
+then run `museoncli version` again. A command that runs is not proof that the
+CLI is current.
 
 If the command is unavailable:
 
@@ -79,6 +59,29 @@ If the command is unavailable:
    instead of replacing the host's runtime without approval.
 3. Verify the installation with `museoncli version`. Do not claim success
    until it works.
+
+### How the CLI stays current
+
+- The official `uv tool` installation checks for a newer stable release before
+  a command runs (at most every 15 minutes) and upgrades itself. It installs
+  only the official GitHub release wheel whose SHA-256 matches. After an
+  upgrade, the command continues on the new version with the same login and
+  organization, and the next JSON output carries `_notice.updated` once (`from`,
+  `to`, `changelog_url`, `highlights`).
+- If GitHub cannot be reached, or an upgrade cannot be installed, the command
+  runs on the installed version. Its JSON carries `_notice.update` with the
+  newer release and `upgrade_command`; tell the user after finishing the task.
+  Upgrade logs go to stderr; stdout stays JSON.
+- Installed with pip, pipx or another installer, the CLI cannot replace itself.
+  Once a newer release is known, every command's JSON carries `_notice.update`
+  (with `upgrade_command` and `message`). These installs never wait on the
+  network: a background process refreshes the check, so the notice starts with
+  a later command. `museoncli upgrade` prints the command to run.
+- An interactive terminal also gets one stderr line (the newer-release line at
+  most once a day); pipes, CI and `MUSEONCLI_UPDATE_CHECK=0` get none.
+- Set `MUSEONCLI_UPDATE_CHECK=0` to keep a fixed version or to work fully
+  offline. Source checkouts and Museon-hosted Agent runtimes are updated by
+  their owners; automatic upgrades never modify them.
 
 ## 2. Install the Museon Agent Skills
 
@@ -97,15 +100,22 @@ museoncli setup --agent cursor
 ```
 
 Run only the command matching the current Agent. A successful result reports
-all five bundled workflow Skills as `installed`
-or `current` and includes their destination paths.
+each bundled workflow Skill as `installed` or `current` and includes its
+destination path.
+
+Installed Skills stay in step with the CLI. When a command syncs them, its
+JSON carries `_notice.skills.updated`; re-read the Skill you are using. A Skill
+the user edited is never overwritten: setup and the sync keep it, and
+`_notice.skills.modified` names it. Ask the user before running
+`museoncli setup --agent <agent> --force`, which replaces their edits. With
+`MUSEONCLI_UPDATE_CHECK=0`, Skills are not synced; every command carries
+`_notice.skills.command` with the setup command to run instead.
 
 For another Agent that supports Skills, use that Agent's native Skill installer
-to install the workflow Skill folders and Hook Analysis Skill:
+to install the workflow Skill folders:
 
 https://github.com/Museon-AI/museon-cli/tree/v3.13.0/skills/museon-content-workflow-base
 https://github.com/Museon-AI/museon-cli/tree/v3.13.0/skills/museon-research
-https://github.com/Museon-AI/museon-cli/tree/v3.13.0/skills/museon-content-workflow-hireaicreator
 https://github.com/Museon-AI/museon-cli/tree/v3.13.0/skills/museon-content-workflow-ai-slideshow
 https://github.com/Museon-AI/museon-cli/tree/v3.13.0/skills/museon-content-workflow-campaigns
 
@@ -148,19 +158,7 @@ used.
 The authorization must happen in the same environment where the Agent will run
 Museon CLI. Do not ask the user to authenticate a different installation.
 
-## 4. Discover Business Skills
-
-After authentication, list the strategy and operations playbooks available in
-the current organization:
-
-```bash
-museoncli skills +list
-```
-
-Read directly relevant entries with `museoncli skills +get --name <name>` before
-strategy, research, audit, review, onboarding, or operating-plan work.
-
-## 5. Confirm the active organization
+## 4. Confirm the active organization
 
 Read the authenticated identity and current organization:
 
@@ -187,17 +185,23 @@ Use the exact organization ID returned by the CLI (`--name <exact name>` also wo
 To address another organization for a single call, pass `--organization-id <uuid>` to that
 domain command.
 
-### 只有组织（1.0.0）
+MuseOn has organizations only: your role in the organization and your Campaign
+scope decide what you can see and change. There is no workspace command or
+`--workspace-id` flag.
 
-MuseOn 只有组织，访问权限由组织角色加 Campaign 范围决定。
+## 5. Discover Business Skills
 
-- `workspace list` -> `org list`；`workspace current` -> `org current`；
-  `workspace select --id <ws>` -> `org select --id <organization-id>`。1.0.0 起 `workspace` 命令组已删除。
-- 业务命令不再接受 `--workspace-id`，结构化输入里的 `workspace_id` 也会被拒绝；需要单次指定其他组织时用 `--organization-id <org>`。
-- 输出信封读 `.organization`（`{id, name}` 或 `null`），没有 `.workspace`。
-- `agentic-campaign` 与 `hireaicreator` 暂时保持 0.25 的行为（弃用的 `--workspace-id` 与 `workspace` 键）。
+Business Skills belong to the selected organization. List the strategy and
+operations playbooks available in it:
 
-## 5. Verify Museon is ready
+```bash
+museoncli skills +list
+```
+
+Read directly relevant entries with `museoncli skills +get --name <name>` before
+strategy, research, audit, review, onboarding, or operating-plan work.
+
+## 6. Verify Museon is ready
 
 Run the final checks:
 
@@ -207,6 +211,9 @@ museoncli auth status
 museoncli whoami
 museoncli schema
 ```
+
+`museoncli schema` without an argument returns only the index of command
+domains; do not request the full catalog during onboarding.
 
 Do not paste large raw JSON responses into the conversation. Report a concise
 summary containing:

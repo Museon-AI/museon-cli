@@ -19,6 +19,7 @@ UPDATE_STATUSES = [
     "cached",
     "outdated",
     "updated",
+    "pinned",
     "check_failed",
     "disabled",
     "not_checked",
@@ -45,6 +46,13 @@ _RELEASE_FACTS: dict[str, Any] = {
     "changelog_url": {"type": "string"},
     "update_status": {"enum": UPDATE_STATUSES},
 }
+_PINNED = {
+    **_NULLABLE_STRING,
+    "description": (
+        "The version `museoncli upgrade --to` pinned (uv tool installs): it no longer "
+        "upgrades itself until a plain `museoncli upgrade`. Null when not pinned."
+    ),
+}
 
 NOTICE_SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -57,7 +65,8 @@ NOTICE_SCHEMA: dict[str, Any] = {
             "type": "object",
             "description": (
                 "A newer stable release exists and was not installed. Tell the user and "
-                "offer `museoncli upgrade`."
+                "offer `museoncli upgrade`. reason upgrade_failed: the automatic upgrade "
+                "failed and this command ran on the installed version."
             ),
             "properties": {
                 "current": {"type": "string"},
@@ -66,6 +75,7 @@ NOTICE_SCHEMA: dict[str, Any] = {
                 "upgrade_command": _NULLABLE_STRING,
                 "changelog_url": {"type": "string"},
                 "message": {"type": "string"},
+                "reason": {"enum": ["upgrade_failed"]},
             },
             "required": [
                 "current",
@@ -90,7 +100,11 @@ NOTICE_SCHEMA: dict[str, Any] = {
         },
         "skills": {
             "type": "object",
-            "description": "Installed Museon Agent Skills were synced or are out of date.",
+            "description": (
+                "Installed Museon Agent Skills were synced (updated), are out of date "
+                "(stale, command), or were edited locally and kept (modified: agent, skill, "
+                "path; reported once per edit and release)."
+            ),
         },
     },
 }
@@ -132,6 +146,7 @@ CLI_COMMANDS: list[dict[str, Any]] = [
                     "cli_version": {"type": "string"},
                     "api_base_url": {"type": "string"},
                     **_RELEASE_FACTS,
+                    "pinned_version": _PINNED,
                     "update": {
                         "type": "object",
                         "description": "The raw release check (status and its details).",
@@ -145,23 +160,39 @@ CLI_COMMANDS: list[dict[str, Any]] = [
         **_COMMON,
         "name": "upgrade",
         "cli": "museoncli upgrade",
-        "examples": ["museoncli upgrade"],
+        "examples": ["museoncli upgrade", "museoncli upgrade --to 3.13.0"],
         "risk_level": "write",
         "summary": (
-            "Upgrade to the latest stable release. An official uv tool install verifies and "
-            "installs it (even with MUSEONCLI_UPDATE_CHECK=0); other installs get "
-            "status manual and the command to run. Changes only the local CLI."
+            "Upgrade to the latest stable release, or with --to install one release and pin "
+            "it. An official uv tool install verifies and installs it (even with "
+            "MUSEONCLI_UPDATE_CHECK=0); other installs get status manual and the command to "
+            "run. Changes only the local CLI."
         ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "to": {
+                    "type": "string",
+                    "pattern": "^\\d+\\.\\d+\\.\\d+$",
+                    "description": (
+                        "A stable release (newer or older) to install and pin; automatic "
+                        "upgrades stop until a plain `museoncli upgrade`."
+                    ),
+                },
+            },
+            "required": [],
+        },
         "output_schema": _envelope(
             {
                 "type": "object",
                 "properties": {
                     "status": {
-                        "enum": ["upgraded", "current", "manual", "managed_externally"],
+                        "enum": ["upgraded", "current", "pinned", "manual", "managed_externally"],
                     },
                     "message": {"type": "string"},
                     "previous_version": _NULLABLE_STRING,
                     **_RELEASE_FACTS,
+                    "pinned_version": _PINNED,
                 },
                 "required": ["status", "message", *_RELEASE_FACTS],
             }

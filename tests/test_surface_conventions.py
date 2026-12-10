@@ -271,6 +271,15 @@ def test_public_schema_does_not_expose_provider_identity() -> None:
         assert internal_name not in schema_text
 
 
+def test_public_summaries_do_not_name_suppliers() -> None:
+    """Regression: media +generate named GPT/Kling and social-account +sync named Late."""
+    supplier = re.compile(r"\b(GPT|Kling|Late|OpenAI|Zernio|Seedance|Veo|Sora)\b")
+    for spec in command_specs():
+        if spec.hidden_from(include_staff=False):
+            continue
+        assert not supplier.search(spec.summary), (spec.schema_name, spec.summary)
+
+
 def test_public_schema_does_not_expose_server_model_controls() -> None:
     forbidden = {"model", "text_model", "image_model", "slice_model", "analysis_model"}
     for spec in command_specs():

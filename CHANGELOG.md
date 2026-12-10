@@ -2,6 +2,19 @@
 
 Museon CLI follows semantic versioning for its package and command contract.
 
+## Unreleased
+
+Automatic upgrades never block a command, Skill edits are kept, and the bare `schema` is an index (M-339).
+
+- A failed automatic upgrade (download, checksum, installer, lock) no longer refuses the user's command: it runs on the installed version, stderr says so, and the JSON carries `_notice.update` with `reason: upgrade_failed`; the next attempt waits for the 15-minute check interval. Only an explicit `museoncli upgrade` still fails with `cli_update_failed`, and a command never runs on a half-installed package.
+- `museoncli upgrade --to X.Y.Z` installs one stable release (newer or older) and pins it: automatic upgrades stop until a plain `museoncli upgrade`. `version` and `upgrade` report `pinned_version`; `update_status` gains `pinned`. pip/pipx installs get the command for that version. `MUSEONCLI_UPDATE_CHECK=0` behaves as before.
+- `museoncli --version` is the same as `museoncli version` (it used to be a usage error).
+- `setup` and the automatic Skill sync no longer overwrite a Skill the user edited. Setup now leaves an install record (`.museon-skill.json`) in each Skill folder; a folder from an older release counts as unedited only if it matches a released version (`museoncli/skill_release_digests.json`). Kept Skills are listed in `kept_modified_skills` and, once per edit and release, in `_notice.skills.modified`; `setup --force` replaces them.
+- `setup` installs `museon-content-workflow-hireaicreator`, and the research Skill's cloud-phone runbook and Feishu delivery scripts, only for a signed-in Museon staff caller; for others the sync removes unedited copies left by older releases. The release's `skills.tar.gz` still carries everything.
+- `museoncli schema` with no name returns an index (`domains`, `groups` with each domain's summary and command count, `cli`, `next_steps`) instead of every command's schema (about 640 KB); `museoncli schema --full` returns the full catalog as before.
+- The `media +generate` and `social-account +sync` summaries no longer name suppliers.
+- `docs/install.md` is English only, with one numbered step each and the organization selected before Business Skills are listed; onboarding no longer asks for the full schema.
+
 ## 3.13.0
 
 HireAICreator commands are declared Museon staff only, matching the server (D-018).

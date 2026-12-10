@@ -1,4 +1,5 @@
-"""Updates must precede business effects, preserve argv and target only this tool."""
+"""Updates must precede business effects, preserve argv, target only this tool, and
+never stop a business command from running on the installed version."""
 
 import hashlib
 import json
@@ -99,14 +100,52 @@ def test_default_upgrade_verifies_wheel_then_restarts_original_argv(tool, monkey
 
 
 @pytest.mark.parametrize("failure", ["install", "timeout", "wrong_version"])
-def test_failed_upgrade_stops_before_business_dispatch(tool, monkeypatch, capsys, failure):
+def test_failed_upgrade_runs_the_command_on_the_installed_version(
+    tool, monkeypatch, capsys, failure
+):
+    """Regression (M-339): a failed self-upgrade used to refuse the user's command."""
+    installs = []
+
     def run(command, **kwargs):
         if command[0] == "/test/uv":
+            installs.append(command)
             if failure == "install":
                 raise subprocess.CalledProcessError(1, command, stderr="private-proxy-secret")
             if failure == "timeout":
                 raise subprocess.TimeoutExpired(command, 120, stderr="private-proxy-secret")
         return subprocess.CompletedProcess(command, 0, stdout=CURRENT)
+
+    async def dispatch(_):
+        return {"data": {"executed": True}}
+
+    monkeypatch.setattr(updates.subprocess, "run", run)
+    monkeypatch.setattr(updates.os, "execv", lambda *a: pytest.fail("restarted"))
+    monkeypatch.setattr(cli, "dispatch", dispatch)
+    monkeypatch.setattr(cli.sys, "argv", ["museon", "health"])
+    bootstrap.main()
+    output = capsys.readouterr()
+    payload = json.loads(output.out)
+    assert payload["ok"] is True and payload["data"] == {"executed": True}
+    notice = payload["_notice"]["update"]
+    assert notice["reason"] == "upgrade_failed"
+    assert notice["latest"] == LATEST and notice["current"] == CURRENT
+    assert notice["upgrade_command"] == "museoncli upgrade"
+    assert "could not upgrade" in output.err
+    assert "private-proxy-secret" not in output.out + output.err
+
+    # The next command within the check interval does not try again, and still says so.
+    bootstrap.main()
+    again = json.loads(capsys.readouterr().out)
+    assert again["data"] == {"executed": True}
+    assert again["_notice"]["update"]["reason"] == "upgrade_failed"
+    assert len(installs) == 1
+
+
+def test_failed_upgrade_never_runs_a_half_installed_package(tool, monkeypatch, capsys):
+    def run(command, **kwargs):
+        if command[0] == "/test/uv":
+            raise subprocess.CalledProcessError(1, command)
+        return subprocess.CompletedProcess(command, 0, stdout="0.0.1")  # Neither version.
 
     monkeypatch.setattr(updates.subprocess, "run", run)
     monkeypatch.setattr(cli.sys, "argv", ["museon", "health"])
@@ -114,10 +153,24 @@ def test_failed_upgrade_stops_before_business_dispatch(tool, monkeypatch, capsys
     with pytest.raises(SystemExit) as exc:
         bootstrap.main()
     assert exc.value.code != 0
-    output = capsys.readouterr()
-    assert json.loads(output.out)["ok"] is False
-    assert "cli_update_failed" in output.out
-    assert "private-proxy-secret" not in output.out + output.err
+    assert json.loads(capsys.readouterr().out)["error"]["code"] == "cli_update_failed"
+
+
+def test_explicit_upgrade_still_reports_its_failure(tool, monkeypatch, capsys):
+    def run(command, **kwargs):
+        if command[0] == "/test/uv":
+            raise subprocess.CalledProcessError(1, command, stderr="private-proxy-secret")
+        return subprocess.CompletedProcess(command, 0, stdout=CURRENT)
+
+    monkeypatch.setattr(updates.subprocess, "run", run)
+    monkeypatch.setattr(cli.sys, "argv", ["museon", "upgrade"])
+    monkeypatch.setattr(cli, "dispatch", lambda _: pytest.fail("reported success"))
+    with pytest.raises(SystemExit) as exc:
+        bootstrap.main()
+    assert exc.value.code == 1
+    output = capsys.readouterr().out
+    assert json.loads(output)["error"]["code"] == "cli_update_failed"
+    assert "private-proxy-secret" not in output
 
 
 def test_current_release_is_cached_but_version_forces_a_check(tool, monkeypatch):
@@ -163,7 +216,9 @@ def test_untrusted_or_unverified_wheel_never_runs_installer(tool, monkeypatch, f
     monkeypatch.setattr(updates, "_release", lambda: manifest)
     monkeypatch.setattr(updates.subprocess, "run", lambda *a, **k: pytest.fail("unsafe install"))
     with pytest.raises(RuntimeError, match="official release wheel or SHA-256"):
-        updates.ensure_latest(["health"])
+        updates.ensure_latest(["upgrade"])
+    monkeypatch.setattr(updates, "_installed_version", lambda **_: CURRENT)
+    assert updates.ensure_latest(["health"])["reason"] == "upgrade_failed"
 
 
 def test_latest_discovery_uses_official_stable_release_without_auth(monkeypatch):
@@ -287,7 +342,7 @@ def test_corrupt_download_cannot_replace_installed_tool(tool, monkeypatch):
         updates.subprocess, "run", lambda *a, **k: pytest.fail("corrupt wheel installed")
     )
     with pytest.raises(RuntimeError, match="SHA-256 did not match"):
-        updates.ensure_latest(["health"])
+        updates.ensure_latest(["upgrade"])
     assert not list((tool[0].parent / ".museoncli-wheels").glob("*.whl"))
 
 
@@ -652,3 +707,71 @@ def test_version_and_upgrade_outputs_match_their_contract(installed, monkeypatch
         payload, _, _ = run_cli(monkeypatch, capsys, command)
         assert payload["_notice"]["update"]["latest"] == LATEST
         jsonschema.validate(payload, contract["output_schema"])
+
+
+@pytest.mark.parametrize("honours_pin", [True, False])
+def test_upgrade_to_installs_that_release_and_pins_it(tool, monkeypatch, capsys, honours_pin):
+    older = "0.21.0"
+    installs, asked = [], []
+
+    def run(command, **_):
+        installs.append(command)
+        return subprocess.CompletedProcess(command, 0, stdout=older + "\n")
+
+    monkeypatch.setattr(updates, "_release", lambda tag=None: asked.append(tag) or release(tag))
+    monkeypatch.setattr(updates, "_wheel_honours_pin", lambda _: honours_pin)
+    monkeypatch.setattr(updates.subprocess, "run", run)
+    # An older release may not know --to: the result is reported without re-running it.
+    monkeypatch.setattr(updates.os, "execv", lambda *a: pytest.fail("re-ran upgrade --to"))
+    monkeypatch.setattr(cli.sys, "argv", ["museoncli", "upgrade", "--to", older])
+    with pytest.raises(SystemExit) as exc:
+        bootstrap.main()
+    assert exc.value.code == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert asked == [older]
+    assert installs[0][:3] == ["/test/uv", "pip", "install"]
+    assert "--reinstall-package" in installs[0]  # A downgrade must replace the package.
+    assert payload["data"]["status"] == "pinned" and payload["data"]["current"] == older
+    assert payload["data"]["pinned_version"] == (older if honours_pin else None)
+    assert ("MUSEONCLI_UPDATE_CHECK=0" in payload["data"]["message"]) is not honours_pin
+    import jsonschema
+    from museoncli.domains import schema_payload
+
+    jsonschema.validate(payload, schema_payload("upgrade")["output_schema"])
+
+    # The installed release then stops upgrading itself until a plain `upgrade`.
+    monkeypatch.setattr(updates, "__version__", older)
+    monkeypatch.setattr(updates, "version", lambda _: older)
+    monkeypatch.setattr(updates, "_release", lambda tag=None: pytest.fail("pinned CLI checked"))
+    assert updates.ensure_latest(["health"]) == {
+        "status": "pinned",
+        "install_method": updates.UV_TOOL,
+        "pinned_version": older,
+    }
+    payload, _, code = run_cli(monkeypatch, capsys, "upgrade", "--to", older)
+    assert code == 0 and payload["data"]["status"] == "pinned"
+    monkeypatch.setattr(updates, "_release", lambda tag=None: release(older))
+    assert updates.ensure_latest(["upgrade"])["status"] == "current"
+    assert updates.pinned_version() is None
+
+
+def test_upgrade_to_rejects_a_version_that_is_not_a_release(tool, monkeypatch, capsys):
+    monkeypatch.setattr(updates, "_release", lambda tag=None: pytest.fail("network"))
+    payload, _, code = run_cli(monkeypatch, capsys, "upgrade", "--to", "latest")
+    assert code == 2
+    assert payload["error"]["code"] == "usage_error"
+
+
+def test_upgrade_to_on_pip_prints_that_versions_command(installed, monkeypatch, capsys):
+    payload, _, code = run_cli(monkeypatch, capsys, "upgrade", "--to", "0.21.0")
+    assert code == 0
+    assert payload["data"]["status"] == "manual"
+    assert "museoncli-0.21.0-py3-none-any.whl" in payload["data"]["upgrade_command"]
+
+
+def test_dash_dash_version_is_the_version_command(installed, monkeypatch, capsys):
+    payload, _, code = run_cli(monkeypatch, capsys, "--version")
+    assert code == 0
+    assert "cli_version" in payload["data"]
+    assert payload["data"]["current"] == CURRENT
+    assert payload["data"]["latest"] == LATEST  # Forced check, as `museoncli version`.

@@ -1,16 +1,45 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
 import shutil
 
 import pytest
 
+from museoncli import setup_agent
 from museoncli.setup_agent import (
+    INSTALL_RECORD,
     MANAGED_SKILLS,
+    STAFF_SKILLS,
+    _released_digests,
     _resolve_agents,
+    _tree_digest,
     install_agent_skill,
+    skill_drift,
+    skills_for,
     stale_skill_agents,
 )
+
+HIREAICREATOR = "museon-content-workflow-hireaicreator"
+INTERNAL_RESEARCH_FILES = (
+    ("references", "vmos-natural-reels.md"),
+    ("scripts", "prepare_lark_card.py"),
+    ("scripts", "upload_lark_media.py"),
+)
+
+
+def _as_older_release(skill_dir: Path) -> None:
+    """Change an installed Skill the way an older CLI release would have installed it."""
+    skill = skill_dir / "SKILL.md"
+    skill.write_text(skill.read_text() + "\nolder release\n")
+    record = json.loads((skill_dir / INSTALL_RECORD).read_text())
+    record["digest"] = _tree_digest(skill_dir)
+    (skill_dir / INSTALL_RECORD).write_text(json.dumps(record))
+
+
+def _edit(skill_dir: Path) -> None:
+    skill = skill_dir / "SKILL.md"
+    skill.write_text(skill.read_text() + "\nMy team's own rule.\n")
 
 
 def test_setup_agent_installs_and_verifies_codex_skill(
@@ -35,8 +64,8 @@ def test_setup_agent_installs_and_verifies_codex_skill(
     assert not (codex_home / "skills" / "museon-content-workflow-account-operation").exists()
     assert slideshow_destination.joinpath("SKILL.md").is_file()
     assert research_destination.joinpath("scripts", "rank_hooks.py").is_file()
-    assert first["skills"] == list(MANAGED_SKILLS)
-    assert [item["name"] for item in first["agents"][0]["skills"]] == list(MANAGED_SKILLS)
+    assert first["skills"] == list(skills_for(False))
+    assert [item["name"] for item in first["agents"][0]["skills"]] == list(skills_for(False))
     assert first["agents"][0]["digest"] == second["agents"][0]["digest"]
     assert any("museoncli skills +list" in step for step in first["next_steps"])
 
@@ -150,8 +179,7 @@ def test_stale_skill_agents_flags_only_agents_whose_installed_skills_drifted(
     install_agent_skill("claude-code")
     assert stale_skill_agents() == []  # cursor never ran setup: no reminder
 
-    skill = tmp_path / "codex" / "skills" / "museon-research" / "SKILL.md"
-    skill.write_text(skill.read_text() + "\nolder release\n")
+    _as_older_release(tmp_path / "codex" / "skills" / "museon-research")
     shutil.rmtree(tmp_path / "claude" / "skills" / "museon-content-workflow-base")
     assert stale_skill_agents() == ["codex", "claude-code"]
 
@@ -159,15 +187,19 @@ def test_stale_skill_agents_flags_only_agents_whose_installed_skills_drifted(
     assert stale_skill_agents() == []
 
 
-def test_cli_syncs_stale_skills_unless_updates_are_pinned(tmp_path: Path) -> None:
+def test_cli_syncs_stale_skills_unless_updates_are_pinned(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     import argparse
     import os
 
+    import museoncli.main as cli
     from museoncli.main import with_notice
 
+    monkeypatch.setattr(cli, "_current_caller_is_staff", lambda: False)
+
     install_agent_skill("codex")
-    skill = Path(os.environ["CODEX_HOME"]) / "skills" / "museon-research" / "SKILL.md"
-    skill.write_text(skill.read_text() + "\nolder release\n")
+    _as_older_release(Path(os.environ["CODEX_HOME"]) / "skills" / "museon-research")
     args = argparse.Namespace(command="version")
 
     pinned = with_notice({"ok": True}, args, {"status": "disabled"})
@@ -204,3 +236,115 @@ def test_setup_removes_the_skill_2_0_renamed_but_not_a_users_own(
     assert result["agents"][0]["removed_retired_skills"] == [old]
     assert own.joinpath("SKILL.md").is_file()
     assert (codex_home / "skills" / "museon-content-workflow-campaigns" / "SKILL.md").is_file()
+
+
+def test_setup_installs_internal_skills_and_files_only_for_staff(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("CODEX_HOME", str(tmp_path / "codex"))
+    skills = tmp_path / "codex" / "skills"
+
+    public = install_agent_skill("codex")
+    assert HIREAICREATOR not in public["skills"]
+    assert not (skills / HIREAICREATOR).exists()
+    for parts in INTERNAL_RESEARCH_FILES:
+        assert not skills.joinpath("museon-research", *parts).exists()
+    assert skills.joinpath("museon-research", "scripts", "rank_hooks.py").is_file()
+    assert stale_skill_agents() == []
+
+    staff = install_agent_skill("codex", include_staff=True)
+    assert staff["skills"] == list(MANAGED_SKILLS)
+    assert (skills / HIREAICREATOR / "SKILL.md").is_file()
+    for parts in INTERNAL_RESEARCH_FILES:
+        assert skills.joinpath("museon-research", *parts).is_file()
+    assert stale_skill_agents(include_staff=True) == []
+    # Signed out again: the unedited internal Skill and files are taken back.
+    assert stale_skill_agents() == ["codex"]
+    result = install_agent_skill("codex")
+    assert result["agents"][0]["removed_staff_only_skills"] == [HIREAICREATOR]
+    assert not (skills / HIREAICREATOR).exists()
+    assert not skills.joinpath("museon-research", *INTERNAL_RESEARCH_FILES[0]).exists()
+
+
+def test_sync_and_setup_keep_a_skill_the_user_edited(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("CODEX_HOME", str(tmp_path / "codex"))
+    research = tmp_path / "codex" / "skills" / "museon-research"
+    install_agent_skill("codex")
+    _as_older_release(research)
+    _edit(research)
+    edited = (research / "SKILL.md").read_text()
+
+    drift = skill_drift()
+    assert drift["stale"] == []  # Nothing setup may change without --force.
+    assert [(item["agent"], item["skill"]) for item in drift["modified"]] == [
+        ("codex", "museon-research")
+    ]
+    result = install_agent_skill("codex")
+    assert result["agents"][0]["kept_modified_skills"] == ["museon-research"]
+    assert "--force" in result["next_steps"][0]
+    assert (research / "SKILL.md").read_text() == edited
+
+    install_agent_skill("codex", force=True)
+    assert "My team's own rule." not in (research / "SKILL.md").read_text()
+    assert skill_drift() == {"stale": [], "modified": []}
+
+
+def test_skills_installed_before_install_records_count_as_edited_unless_released(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """3.13.0 and older wrote no install record: only released content may be replaced."""
+    monkeypatch.setenv("CODEX_HOME", str(tmp_path / "codex"))
+    skills = tmp_path / "codex" / "skills"
+    install_agent_skill("codex", include_staff=True)
+    released = {}
+    for name in MANAGED_SKILLS:
+        (skills / name / INSTALL_RECORD).unlink()
+        released[name] = frozenset({_tree_digest(skills / name)})
+    # As if these were the folders an older release installed.
+    monkeypatch.setattr(setup_agent, "_released_digests", lambda: released)
+
+    _edit(skills / "museon-content-workflow-base")
+    drift = skill_drift()
+    assert drift["stale"] == ["codex"]  # The released full research Skill is replaced.
+    assert [item["skill"] for item in drift["modified"]] == ["museon-content-workflow-base"]
+    result = install_agent_skill("codex")
+    assert result["agents"][0]["kept_modified_skills"] == ["museon-content-workflow-base"]
+    assert result["agents"][0]["removed_staff_only_skills"] == sorted(STAFF_SKILLS)
+    assert "My team's own rule." in (
+        skills / "museon-content-workflow-base" / "SKILL.md"
+    ).read_text()
+
+
+def test_cli_tells_the_agent_about_an_edited_skill_once(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import argparse
+    import os
+
+    import museoncli.main as cli
+    from museoncli.main import with_notice
+
+    monkeypatch.setenv("MUSEONCLI_CONFIG", str(tmp_path / "home" / "config.json"))
+    monkeypatch.setattr(cli, "_current_caller_is_staff", lambda: False)
+
+    research = Path(os.environ["CODEX_HOME"]) / "skills" / "museon-research"
+    install_agent_skill("codex")
+    _as_older_release(research)
+    _edit(research)
+    args = argparse.Namespace(command="version")
+    update = {"status": "current", "install_method": "pip"}
+
+    first = with_notice({"ok": True}, args, update)["_notice"]["skills"]
+    assert [item["skill"] for item in first["modified"]] == ["museon-research"]
+    assert "museoncli setup --agent codex --force" in first["message"]
+    assert "My team's own rule." in (research / "SKILL.md").read_text()
+    assert with_notice({"ok": True}, args, update) == {"ok": True}
+
+
+def test_released_digests_cover_every_bundled_skill() -> None:
+    """Without them, Skills installed by 3.13.0 and older would never sync again."""
+    released = _released_digests()
+    assert set(released) == set(MANAGED_SKILLS)
+    assert all(released[name] for name in MANAGED_SKILLS)

@@ -160,7 +160,13 @@ def test_schema_hides_staff_commands_for_non_staff_and_reveals_for_staff(
 ) -> None:
     monkeypatch.setattr(cli, "load_config", lambda: _cfg(is_staff=False))
 
-    catalog = asyncio.run(cli.dispatch(argparse.Namespace(command="schema", name=None)))["data"]
+    index = asyncio.run(cli.dispatch(argparse.Namespace(command="schema", name=None)))["data"]
+    assert not (STAFF_ONLY_DOMAINS & set(index["domains"]))
+    assert not (STAFF_ONLY_DOMAINS & {group["domain"] for group in index["groups"]})
+
+    catalog = asyncio.run(
+        cli.dispatch(argparse.Namespace(command="schema", name=None, full=True))
+    )["data"]
     assert not (STAFF_ONLY_DOMAINS & set(catalog["domains"]))
     exposed_names = {item["name"] for entries in catalog["commands"].values() for item in entries}
     staff_names = {spec.schema_name for spec in STAFF_SPECS}

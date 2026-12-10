@@ -22,7 +22,7 @@ separate. See [evidence-model.md](references/evidence-model.md) and
 Read [research-reporting.md](references/research-reporting.md) for evidence claims, ads comparisons, and durable report delivery.
 
 For the Instagram Hook comparison workflow, begin with [setup.md](references/setup.md), then read
-[post-classification.md](references/post-classification.md), [vmos-natural-reels.md](references/vmos-natural-reels.md), or [result-contract.md](references/result-contract.md) only when that phase applies. Reuse the scripts in this skill's `scripts/` directory.
+[post-classification.md](references/post-classification.md) or [result-contract.md](references/result-contract.md) only when that phase applies. Reuse the scripts in this skill's `scripts/` directory. Museon staff installs also carry `references/vmos-natural-reels.md` (cloud-phone feed collection) and the Feishu delivery scripts; other installs do not include them.
 
 ## Shortcuts
 
