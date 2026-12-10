@@ -953,11 +953,12 @@ chapters:
         when: ["artifact", "share report", "upload report", "public link", "报告", "分享链接", "上传报告"]
         steps:
           - artifacts.validate: "Before upload."
-          - artifacts.upload: "Markdown is public by default."
+          - artifacts.upload: "Private by default; --public only when the user asks to share it publicly."
           - artifacts.list
           - artifacts.get
           - artifacts.unshare: "Only when the user wants the public link revoked."
-          - artifacts.share
+          - artifacts.share: "Publishes to the internet."
+          - artifacts.delete: "Gone for everyone, public link included."
 
   # ---------------------------------------------------------------------------
   - id: organization

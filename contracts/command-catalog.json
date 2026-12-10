@@ -2005,6 +2005,7 @@
             }
           ],
           "domain": "ai-slideshow",
+          "dry_run_reads_server": true,
           "execution": "direct",
           "name": "ai-slideshow.publish-update-config",
           "requires_confirmation": false,
@@ -2012,7 +2013,7 @@
           "risk_level": "write",
           "shortcut": "+update-config",
           "stability": "stable",
-          "summary": "Update account publish settings such as output language, required hashtags, and approval-before-publish.",
+          "summary": "Update account publish settings such as output language, required hashtags, and approval-before-publish. Turning approval off (--no-require-approval-before-publish) lets generated posts publish unreviewed and needs --yes; --dry-run shows the current settings beside the change.",
           "supports_dry_run": true,
           "transport": "agent_cli_api"
         },
@@ -2038,14 +2039,15 @@
             }
           ],
           "domain": "ai-slideshow",
+          "dry_run_reads_server": true,
           "execution": "direct",
           "name": "ai-slideshow.publish-bulk-update-config",
-          "requires_confirmation": false,
+          "requires_confirmation": true,
           "resource": "publish",
           "risk_level": "write",
           "shortcut": "+bulk-update-config",
           "stability": "stable",
-          "summary": "Batch-update publish settings (output language, required hashtags, approval-before-publish) for up to 200 accounts in one call. Use instead of looping +update-config; returns a per-account summary.",
+          "summary": "Batch-update publish settings (output language, required hashtags, approval-before-publish) for up to 200 accounts in one call. Use instead of looping +update-config; returns a per-account summary. Needs --yes; without it (or with --dry-run) the server answers which accounts it would update or skip, and writes nothing.",
           "supports_dry_run": true,
           "transport": "agent_cli_api"
         },
@@ -2172,12 +2174,12 @@
           "domain": "ai-slideshow",
           "execution": "direct",
           "name": "ai-slideshow.publish-activate-version",
-          "requires_confirmation": false,
+          "requires_confirmation": true,
           "resource": "publish",
           "risk_level": "write",
           "shortcut": "+activate-version",
           "stability": "stable",
-          "summary": "Activate a publish config version and materialize schedule items.",
+          "summary": "Activate a publish config version and materialize schedule items: those posts then generate and publish on their own. Needs --yes.",
           "supports_dry_run": true,
           "transport": "agent_cli_api"
         },
@@ -2304,12 +2306,12 @@
           "domain": "ai-slideshow",
           "execution": "direct",
           "name": "ai-slideshow.publish-create-schedule",
-          "requires_confirmation": false,
+          "requires_confirmation": true,
           "resource": "publish",
           "risk_level": "write",
           "shortcut": "+create-schedule",
           "stability": "stable",
-          "summary": "Create one manual account publish schedule item. On an account in an Agentic Creative Campaign a manual row becomes that day's Plan post and replaces the automatic post of the day unless it is already publishing (the cadence adds none); its format/topic must be one of the Plan's current reference pairs, otherwise AGENTIC_PLAN_PAIR_NOT_IN_PLAN. To add a post on top of the daily one use `agentic-campaign plan +extra-post`. For a multi-day calendar across a Campaign's accounts use `agentic-campaign +apply-spec`.",
+          "summary": "Create one manual account publish schedule item; it generates and publishes on its own, so it needs --yes. On an account in an Agentic Creative Campaign a manual row becomes that day's Plan post and replaces the automatic post of the day unless it is already publishing (the cadence adds none); its format/topic must be one of the Plan's current reference pairs, otherwise AGENTIC_PLAN_PAIR_NOT_IN_PLAN. To add a post on top of the daily one use `agentic-campaign plan +extra-post`. For a multi-day calendar across a Campaign's accounts use `agentic-campaign +apply-spec`.",
           "supports_dry_run": true,
           "transport": "agent_cli_api"
         },
@@ -2503,14 +2505,15 @@
           "capability_key": "ai-slideshow.review-approve",
           "cli": "museoncli ai-slideshow review +approve",
           "domain": "ai-slideshow",
+          "dry_run_reads_server": true,
           "execution": "direct",
           "name": "ai-slideshow.review-approve",
-          "requires_confirmation": false,
+          "requires_confirmation": true,
           "resource": "review",
           "risk_level": "write",
           "shortcut": "+approve",
           "stability": "stable",
-          "summary": "Mark an AI image post reviewed (approved): it can go on to publish. Needs owner, admin or operator.",
+          "summary": "Mark an AI image post reviewed (approved): it can go on to publish in public. Needs --yes; without it, answers with the post as it stands to show the user first. Needs owner, admin or operator.",
           "supports_dry_run": true,
           "transport": "agent_cli_api"
         },
@@ -2638,14 +2641,15 @@
           "capability_key": "ai-slideshow.publish-schedule-approve",
           "cli": "museoncli ai-slideshow publish +schedule-approve",
           "domain": "ai-slideshow",
+          "dry_run_reads_server": true,
           "execution": "direct",
           "name": "ai-slideshow.publish-schedule-approve",
-          "requires_confirmation": false,
+          "requires_confirmation": true,
           "resource": "publish",
           "risk_level": "write",
           "shortcut": "+schedule-approve",
           "stability": "stable",
-          "summary": "Approve one scheduled item of a pool account's publish plan (an item whose account requires approval before publish), so it can go out at its time. Staff only (the server refuses other callers).",
+          "summary": "Approve one scheduled item of a pool account's publish plan (an item whose account requires approval before publish), so it can go out at its time, in public. Needs --yes; without it, answers with the item to show the user first. Staff only (the server refuses other callers).",
           "supports_dry_run": true,
           "transport": "agent_cli_api"
         },
@@ -2964,7 +2968,7 @@
           "risk_level": "write",
           "shortcut": "+upload",
           "stability": "stable",
-          "summary": "Upload or replace one local agent file artifact through multipart form-data. Markdown uploads are public by default. After upload, give BOTH links when both exist: data.public_url (public share link, anyone with the link) and data.url (organization/private link, logged-in organization members). Use --no-public only when the user explicitly wants a private artifact (then only data.url). To embed resources inside markdown, paste ready-made refs returned by retained domains such as routines verbatim. Do not hand-write resource links, file names, local paths, or storage paths as links. You can also paste a raw TikTok, Instagram, or YouTube URL on its own line to embed a player.",
+          "summary": "Upload or replace one local file as an artifact of the organization. It is private by default: data.url opens it for signed-in organization members. --public also publishes a Markdown artifact to a public link anyone can open (data.public_url) and needs --yes; use it only when the user asks to share it publicly. Replacing an artifact (--artifact-id) keeps its current public link; +unshare revokes it. To embed resources inside markdown, paste ready-made refs returned by retained domains such as routines verbatim. Do not hand-write resource links, file names, local paths, or storage paths as links. You can also paste a raw TikTok, Instagram, or YouTube URL on its own line to embed a player.",
           "supports_dry_run": true,
           "transport": "agent_cli_api"
         },
@@ -2984,6 +2988,7 @@
           "capability_key": "artifacts.share",
           "cli": "museoncli artifacts +share",
           "domain": "artifacts",
+          "dry_run_reads_server": true,
           "execution": "direct",
           "frontend_url_templates": [
             {
@@ -3008,12 +3013,12 @@
             }
           ],
           "name": "artifacts.share",
-          "requires_confirmation": false,
+          "requires_confirmation": true,
           "resource": null,
           "risk_level": "write",
           "shortcut": "+share",
           "stability": "stable",
-          "summary": "Re-enable public internet access for one markdown artifact (for example after +unshare). Prefer +upload defaults for new reports.",
+          "summary": "Publish one Markdown artifact to a public link anyone can open (data.public_url), for example after +unshare. Needs --yes; without it, answers with the artifact's title and current sharing state to show the user first.",
           "supports_dry_run": true,
           "transport": "agent_cli_api"
         },
@@ -3062,7 +3067,57 @@
           "risk_level": "write",
           "shortcut": "+unshare",
           "stability": "stable",
-          "summary": "Revoke the public internet link for one artifact. Use only when the user explicitly wants to revoke public access.",
+          "summary": "Revoke the public link of one artifact; organization members keep access. Use only when the user explicitly wants to revoke public access.",
+          "supports_dry_run": true,
+          "transport": "agent_cli_api"
+        },
+        {
+          "authorization": {
+            "authentication_required": true,
+            "enforcement": "museon_server",
+            "organization_bound": true,
+            "required_roles": [
+              "organization_member"
+            ],
+            "required_scopes": [
+              "agent_cli.access"
+            ],
+            "resource_policy": "server_evaluated_organization_and_resource_access"
+          },
+          "capability_key": "artifacts.delete",
+          "cli": "museoncli artifacts +delete",
+          "domain": "artifacts",
+          "dry_run_reads_server": true,
+          "execution": "direct",
+          "frontend_url_templates": [
+            {
+              "applies_when": {},
+              "description": "Open the artifact library.",
+              "label": "Artifacts",
+              "path_template": "/artifacts",
+              "required_fields": [],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/artifacts"
+            },
+            {
+              "applies_when": {},
+              "description": "Open one uploaded artifact after the response returns artifact_id.",
+              "label": "Artifact detail",
+              "path_template": "/artifacts/{artifact_id}",
+              "required_fields": [
+                "artifact_id"
+              ],
+              "requires_auth": true,
+              "url_template": "{frontend_origin}/artifacts/{artifact_id}"
+            }
+          ],
+          "name": "artifacts.delete",
+          "requires_confirmation": true,
+          "resource": null,
+          "risk_level": "destructive",
+          "shortcut": "+delete",
+          "stability": "stable",
+          "summary": "Delete one artifact: its organization link and any public link stop working, and it leaves artifacts +list. Needs --yes; without it, answers with the artifact's title and sharing state to show the user first. Needs owner, admin or operator.",
           "supports_dry_run": true,
           "transport": "agent_cli_api"
         },
@@ -12500,14 +12555,15 @@
           "capability_key": "publish.post-schedule",
           "cli": "museoncli publish post +schedule",
           "domain": "publish",
+          "dry_run_reads_server": true,
           "execution": "direct",
           "name": "publish.post-schedule",
-          "requires_confirmation": false,
+          "requires_confirmation": true,
           "resource": "post",
           "risk_level": "write",
           "shortcut": "+schedule",
           "stability": "stable",
-          "summary": "Upload local videos or photo sets (or reuse media IDs) and schedule each on the organization's bound accounts with a caption. Each item takes one of file / media_id (a video) or image_files / image_media_ids (a TikTok photo set of 1-30 images, in order), plus account_ids, caption, and scheduled_at with a timezone offset; or pass now=true to publish at once. At most 100 posts per batch, up to 7 days ahead. ai_tag marks the posts as AI-generated; product_id attaches a TikTok Shop product to a video; music_url, a TikTok post link, gives the post that post's sound on a cloud-phone account (other accounts publish without it). Retry with the same idempotency key and unchanged files: uploads are reused and the server returns the batch it already accepted.",
+          "summary": "Upload local videos or photo sets (or reuse media IDs) and schedule each on the organization's bound accounts with a caption. Each item takes one of file / media_id (a video) or image_files / image_media_ids (a TikTok photo set of 1-30 images, in order), plus account_ids, caption, and scheduled_at with a timezone offset; or pass now=true to publish at once. At most 100 posts per batch, up to 7 days ahead. ai_tag marks the posts as AI-generated; product_id attaches a TikTok Shop product to a video; music_url, a TikTok post link, gives the post that post's sound on a cloud-phone account (other accounts publish without it). Retry with the same idempotency key and unchanged files: uploads are reused and the server returns the batch it already accepted. Posting is public, so it needs --yes: without it (or with --dry-run) the server checks the batch, uploads and schedules nothing, and the answer is that preview to show the user first.",
           "supports_dry_run": true,
           "transport": "agent_cli_api"
         },
@@ -28170,12 +28226,12 @@
         ],
         "type": "object"
       },
-      "requires_confirmation": false,
+      "requires_confirmation": true,
       "resource": "publish",
       "risk_level": "write",
       "shortcut": "+activate-version",
       "stability": "stable",
-      "summary": "Activate a publish config version and materialize schedule items.",
+      "summary": "Activate a publish config version and materialize schedule items: those posts then generate and publish on their own. Needs --yes.",
       "supports_dry_run": true,
       "transport": "agent_cli_api"
     },
@@ -29709,6 +29765,7 @@
         }
       ],
       "domain": "ai-slideshow",
+      "dry_run_reads_server": true,
       "examples": [
         "museoncli ai-slideshow publish +bulk-update-config --ids <id1>,<id2> --required-hashtags '#PlantSenso,#PlantCare'",
         "museoncli ai-slideshow publish +bulk-update-config --account-updates '[{\"account_id\":\"<uuid>\",\"output_language\":\"zh-CN\"}]'"
@@ -29813,12 +29870,12 @@
         ],
         "type": "object"
       },
-      "requires_confirmation": false,
+      "requires_confirmation": true,
       "resource": "publish",
       "risk_level": "write",
       "shortcut": "+bulk-update-config",
       "stability": "stable",
-      "summary": "Batch-update publish settings (output language, required hashtags, approval-before-publish) for up to 200 accounts in one call. Use instead of looping +update-config; returns a per-account summary.",
+      "summary": "Batch-update publish settings (output language, required hashtags, approval-before-publish) for up to 200 accounts in one call. Use instead of looping +update-config; returns a per-account summary. Needs --yes; without it (or with --dry-run) the server answers which accounts it would update or skip, and writes nothing.",
       "supports_dry_run": true,
       "transport": "agent_cli_api"
     },
@@ -30281,12 +30338,12 @@
         ],
         "type": "object"
       },
-      "requires_confirmation": false,
+      "requires_confirmation": true,
       "resource": "publish",
       "risk_level": "write",
       "shortcut": "+create-schedule",
       "stability": "stable",
-      "summary": "Create one manual account publish schedule item. On an account in an Agentic Creative Campaign a manual row becomes that day's Plan post and replaces the automatic post of the day unless it is already publishing (the cadence adds none); its format/topic must be one of the Plan's current reference pairs, otherwise AGENTIC_PLAN_PAIR_NOT_IN_PLAN. To add a post on top of the daily one use `agentic-campaign plan +extra-post`. For a multi-day calendar across a Campaign's accounts use `agentic-campaign +apply-spec`.",
+      "summary": "Create one manual account publish schedule item; it generates and publishes on its own, so it needs --yes. On an account in an Agentic Creative Campaign a manual row becomes that day's Plan post and replaces the automatic post of the day unless it is already publishing (the cadence adds none); its format/topic must be one of the Plan's current reference pairs, otherwise AGENTIC_PLAN_PAIR_NOT_IN_PLAN. To add a post on top of the daily one use `agentic-campaign plan +extra-post`. For a multi-day calendar across a Campaign's accounts use `agentic-campaign +apply-spec`.",
       "supports_dry_run": true,
       "transport": "agent_cli_api"
     },
@@ -31979,8 +32036,9 @@
       "capability_key": "ai-slideshow.publish-schedule-approve",
       "cli": "museoncli ai-slideshow publish +schedule-approve",
       "domain": "ai-slideshow",
+      "dry_run_reads_server": true,
       "examples": [
-        "museoncli ai-slideshow publish +schedule-approve --account-id 72defd40-39ad-40d3-8105-8f23a9a016da --schedule-item-id 0d9c3b7a-1f2e-4c5d-8e9f-a0b1c2d3e4f5"
+        "museoncli ai-slideshow publish +schedule-approve --account-id 72defd40-39ad-40d3-8105-8f23a9a016da --schedule-item-id 0d9c3b7a-1f2e-4c5d-8e9f-a0b1c2d3e4f5 --yes"
       ],
       "execution": "direct",
       "input_schema": {
@@ -32063,12 +32121,12 @@
         ],
         "type": "object"
       },
-      "requires_confirmation": false,
+      "requires_confirmation": true,
       "resource": "publish",
       "risk_level": "write",
       "shortcut": "+schedule-approve",
       "stability": "stable",
-      "summary": "Approve one scheduled item of a pool account's publish plan (an item whose account requires approval before publish), so it can go out at its time. Staff only (the server refuses other callers).",
+      "summary": "Approve one scheduled item of a pool account's publish plan (an item whose account requires approval before publish), so it can go out at its time, in public. Needs --yes; without it, answers with the item to show the user first. Staff only (the server refuses other callers).",
       "supports_dry_run": true,
       "transport": "agent_cli_api"
     },
@@ -32443,6 +32501,7 @@
         }
       ],
       "domain": "ai-slideshow",
+      "dry_run_reads_server": true,
       "examples": [
         "museoncli ai-slideshow publish +update-config --id <pool_account_id> --require-approval-before-publish",
         "museoncli ai-slideshow publish +update-config --id <pool_account_id> --output-language zh-CN",
@@ -32556,7 +32615,7 @@
       "risk_level": "write",
       "shortcut": "+update-config",
       "stability": "stable",
-      "summary": "Update account publish settings such as output language, required hashtags, and approval-before-publish.",
+      "summary": "Update account publish settings such as output language, required hashtags, and approval-before-publish. Turning approval off (--no-require-approval-before-publish) lets generated posts publish unreviewed and needs --yes; --dry-run shows the current settings beside the change.",
       "supports_dry_run": true,
       "transport": "agent_cli_api"
     },
@@ -32989,8 +33048,9 @@
       "capability_key": "ai-slideshow.review-approve",
       "cli": "museoncli ai-slideshow review +approve",
       "domain": "ai-slideshow",
+      "dry_run_reads_server": true,
       "examples": [
-        "museoncli ai-slideshow review +approve --generation-id 72defd40-39ad-40d3-8105-8f23a9a016da"
+        "museoncli ai-slideshow review +approve --generation-id 72defd40-39ad-40d3-8105-8f23a9a016da --yes"
       ],
       "execution": "direct",
       "input_schema": {
@@ -33067,12 +33127,12 @@
         ],
         "type": "object"
       },
-      "requires_confirmation": false,
+      "requires_confirmation": true,
       "resource": "review",
       "risk_level": "write",
       "shortcut": "+approve",
       "stability": "stable",
-      "summary": "Mark an AI image post reviewed (approved): it can go on to publish. Needs owner, admin or operator.",
+      "summary": "Mark an AI image post reviewed (approved): it can go on to publish in public. Needs --yes; without it, answers with the post as it stands to show the user first. Needs owner, admin or operator.",
       "supports_dry_run": true,
       "transport": "agent_cli_api"
     },
@@ -34353,6 +34413,132 @@
       "supports_dry_run": true,
       "transport": "agent_cli_api"
     },
+    "artifacts.delete": {
+      "authorization": {
+        "authentication_required": true,
+        "enforcement": "museon_server",
+        "organization_bound": true,
+        "required_roles": [
+          "organization_member"
+        ],
+        "required_scopes": [
+          "agent_cli.access"
+        ],
+        "resource_policy": "server_evaluated_organization_and_resource_access"
+      },
+      "capability_key": "artifacts.delete",
+      "cli": "museoncli artifacts +delete",
+      "domain": "artifacts",
+      "dry_run_reads_server": true,
+      "examples": [
+        "museoncli artifacts +delete --id <artifact_id> --dry-run",
+        "museoncli artifacts +delete --id <artifact_id> --yes"
+      ],
+      "execution": "direct",
+      "frontend_url_templates": [
+        {
+          "applies_when": {},
+          "description": "Open the artifact library.",
+          "label": "Artifacts",
+          "path_template": "/artifacts",
+          "required_fields": [],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/artifacts"
+        },
+        {
+          "applies_when": {},
+          "description": "Open one uploaded artifact after the response returns artifact_id.",
+          "label": "Artifact detail",
+          "path_template": "/artifacts/{artifact_id}",
+          "required_fields": [
+            "artifact_id"
+          ],
+          "requires_auth": true,
+          "url_template": "{frontend_origin}/artifacts/{artifact_id}"
+        }
+      ],
+      "input_schema": {
+        "properties": {
+          "artifact_id": {
+            "description": "Artifact UUID to delete (data.items[].id of artifacts +list). Its organization link and any public link stop working.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "dry_run": {
+            "default": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "artifact_id"
+        ],
+        "type": "object"
+      },
+      "name": "artifacts.delete",
+      "output_schema": {
+        "description": "data.artifact (id, title, deleted: true) returned by Museon API.",
+        "properties": {
+          "command": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "next_steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "organization": {
+            "description": "The organization this command addressed (id, name).",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "run": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "ok",
+          "command",
+          "data",
+          "run",
+          "warnings",
+          "next_steps"
+        ],
+        "type": "object"
+      },
+      "requires_confirmation": true,
+      "resource": null,
+      "risk_level": "destructive",
+      "shortcut": "+delete",
+      "stability": "stable",
+      "summary": "Delete one artifact: its organization link and any public link stop working, and it leaves artifacts +list. Needs --yes; without it, answers with the artifact's title and sharing state to show the user first. Needs owner, admin or operator.",
+      "supports_dry_run": true,
+      "transport": "agent_cli_api"
+    },
     "artifacts.get": {
       "authorization": {
         "authentication_required": true,
@@ -34622,8 +34808,9 @@
       "capability_key": "artifacts.share",
       "cli": "museoncli artifacts +share",
       "domain": "artifacts",
+      "dry_run_reads_server": true,
       "examples": [
-        "museoncli artifacts +share --artifact-id <artifact_id>"
+        "museoncli artifacts +share --id <artifact_id> --yes"
       ],
       "execution": "direct",
       "frontend_url_templates": [
@@ -34721,12 +34908,12 @@
         ],
         "type": "object"
       },
-      "requires_confirmation": false,
+      "requires_confirmation": true,
       "resource": null,
       "risk_level": "write",
       "shortcut": "+share",
       "stability": "stable",
-      "summary": "Re-enable public internet access for one markdown artifact (for example after +unshare). Prefer +upload defaults for new reports.",
+      "summary": "Publish one Markdown artifact to a public link anyone can open (data.public_url), for example after +unshare. Needs --yes; without it, answers with the artifact's title and current sharing state to show the user first.",
       "supports_dry_run": true,
       "transport": "agent_cli_api"
     },
@@ -34747,7 +34934,7 @@
       "cli": "museoncli artifacts +unshare",
       "domain": "artifacts",
       "examples": [
-        "museoncli artifacts +unshare --artifact-id <artifact_id>"
+        "museoncli artifacts +unshare --id <artifact_id>"
       ],
       "execution": "direct",
       "frontend_url_templates": [
@@ -34850,7 +35037,7 @@
       "risk_level": "write",
       "shortcut": "+unshare",
       "stability": "stable",
-      "summary": "Revoke the public internet link for one artifact. Use only when the user explicitly wants to revoke public access.",
+      "summary": "Revoke the public link of one artifact; organization members keep access. Use only when the user explicitly wants to revoke public access.",
       "supports_dry_run": true,
       "transport": "agent_cli_api"
     },
@@ -34871,9 +35058,9 @@
       "cli": "museoncli artifacts +upload",
       "domain": "artifacts",
       "examples": [
-        "museoncli artifacts +upload --file ./report.md --runtime-context-json '{\"turn_id\":\"turn-1\"}'",
+        "museoncli artifacts +upload --file ./report.md",
         "museoncli artifacts +upload --file ./report.md --artifact-id <artifact_id> --title 'Updated report'",
-        "museoncli artifacts +upload --file ./report.md --no-public"
+        "museoncli artifacts +upload --file ./report.md --public --yes"
       ],
       "execution": "direct",
       "frontend_url_templates": [
@@ -34908,11 +35095,6 @@
               "null"
             ]
           },
-          "artifact_type": {
-            "default": "file",
-            "description": "Storage field on agents_artifacts (default file). Not a deliverable taxonomy — all markdown reports use the same template.",
-            "type": "string"
-          },
           "dry_run": {
             "default": false,
             "type": "boolean"
@@ -34922,24 +35104,10 @@
             "minLength": 1,
             "type": "string"
           },
-          "metadata": {
-            "description": "Additional metadata merged into agents_artifacts.metadata.",
-            "type": [
-              "object",
-              "null"
-            ]
-          },
           "public": {
-            "default": true,
-            "description": "Publish markdown artifacts to a public share URL (default true). Pass false / --no-public only when the user explicitly wants a private artifact.",
+            "default": false,
+            "description": "Also publish a Markdown artifact to a public share link anyone can open. Default false: only signed-in members of the organization can open it. true needs --yes.",
             "type": "boolean"
-          },
-          "runtime_context": {
-            "description": "Runtime context object stored under agents_artifacts.metadata.",
-            "type": [
-              "object",
-              "null"
-            ]
           },
           "title": {
             "type": [
@@ -34955,7 +35123,7 @@
       },
       "name": "artifacts.upload",
       "output_schema": {
-        "description": "Uploaded artifact payload. data.public_url is the public share link; data.url is the organization/private link. Give both when public_url is present; if private-only, give data.url only.",
+        "description": "Uploaded artifact payload. data.url is the organization link (signed-in members). data.public_url is the public link, present only when the artifact is public; give it only then.",
         "properties": {
           "command": {
             "type": "string"
@@ -35014,7 +35182,7 @@
       "risk_level": "write",
       "shortcut": "+upload",
       "stability": "stable",
-      "summary": "Upload or replace one local agent file artifact through multipart form-data. Markdown uploads are public by default. After upload, give BOTH links when both exist: data.public_url (public share link, anyone with the link) and data.url (organization/private link, logged-in organization members). Use --no-public only when the user explicitly wants a private artifact (then only data.url). To embed resources inside markdown, paste ready-made refs returned by retained domains such as routines verbatim. Do not hand-write resource links, file names, local paths, or storage paths as links. You can also paste a raw TikTok, Instagram, or YouTube URL on its own line to embed a player.",
+      "summary": "Upload or replace one local file as an artifact of the organization. It is private by default: data.url opens it for signed-in organization members. --public also publishes a Markdown artifact to a public link anyone can open (data.public_url) and needs --yes; use it only when the user asks to share it publicly. Replacing an artifact (--artifact-id) keeps its current public link; +unshare revokes it. To embed resources inside markdown, paste ready-made refs returned by retained domains such as routines verbatim. Do not hand-write resource links, file names, local paths, or storage paths as links. You can also paste a raw TikTok, Instagram, or YouTube URL on its own line to embed a player.",
       "supports_dry_run": true,
       "transport": "agent_cli_api"
     },
@@ -70577,8 +70745,9 @@
       "capability_key": "publish.post-schedule",
       "cli": "museoncli publish post +schedule",
       "domain": "publish",
+      "dry_run_reads_server": true,
       "examples": [
-        "museoncli publish post +schedule --idempotency-key <stable-key> --args-file input.json",
+        "museoncli publish post +schedule --idempotency-key <stable-key> --args-file input.json --yes",
         "museoncli schema publish.post-schedule"
       ],
       "execution": "direct",
@@ -70731,12 +70900,12 @@
         ],
         "type": "object"
       },
-      "requires_confirmation": false,
+      "requires_confirmation": true,
       "resource": "post",
       "risk_level": "write",
       "shortcut": "+schedule",
       "stability": "stable",
-      "summary": "Upload local videos or photo sets (or reuse media IDs) and schedule each on the organization's bound accounts with a caption. Each item takes one of file / media_id (a video) or image_files / image_media_ids (a TikTok photo set of 1-30 images, in order), plus account_ids, caption, and scheduled_at with a timezone offset; or pass now=true to publish at once. At most 100 posts per batch, up to 7 days ahead. ai_tag marks the posts as AI-generated; product_id attaches a TikTok Shop product to a video; music_url, a TikTok post link, gives the post that post's sound on a cloud-phone account (other accounts publish without it). Retry with the same idempotency key and unchanged files: uploads are reused and the server returns the batch it already accepted.",
+      "summary": "Upload local videos or photo sets (or reuse media IDs) and schedule each on the organization's bound accounts with a caption. Each item takes one of file / media_id (a video) or image_files / image_media_ids (a TikTok photo set of 1-30 images, in order), plus account_ids, caption, and scheduled_at with a timezone offset; or pass now=true to publish at once. At most 100 posts per batch, up to 7 days ahead. ai_tag marks the posts as AI-generated; product_id attaches a TikTok Shop product to a video; music_url, a TikTok post link, gives the post that post's sound on a cloud-phone account (other accounts publish without it). Retry with the same idempotency key and unchanged files: uploads are reused and the server returns the batch it already accepted. Posting is public, so it needs --yes: without it (or with --dry-run) the server checks the batch, uploads and schedules nothing, and the answer is that preview to show the user first.",
       "supports_dry_run": true,
       "transport": "agent_cli_api"
     },

@@ -80,7 +80,8 @@ _ADJUST = {
 _ACTIONS: dict[str, tuple[str, str, str]] = {
     "approve": (
         "review",
-        "Mark an AI image post reviewed (approved): it can go on to publish.",
+        "Mark an AI image post reviewed (approved): it can go on to publish in public. "
+        "Needs --yes; without it, answers with the post as it stands to show the user first.",
         "data: the review decision (decision reviewed, generation_id, reviewed_at).",
     ),
     "unreview": (
@@ -109,11 +110,42 @@ def _path(generation_id: str, suffix: str) -> str:
 # -- executors ---------------------------------------------------------------
 
 
+async def _approve_preview(ctx: CommandContext) -> Any:
+    """What approving would let go out: the post as it stands, read from the server."""
+    generation_id = ctx.arguments["generation_id"]
+    found = await ctx.api_data(
+        ctx.cfg,
+        "POST",
+        "/agent-cli/tools/generation_get/call",
+        json_body={
+            "arguments": {"type": "slideshow", "generation_id": generation_id},
+            "runtime_context": None,
+            "wait": False,
+            "wait_timeout_seconds": 0,
+            "poll_interval_seconds": 2.0,
+        },
+    )
+    generation = found.get("result", found) if isinstance(found, dict) else found
+    return (
+        {"dry_run": True, "would": "approve", "generation": generation},
+        [
+            "Approving lets this post publish to its account on schedule, in public. "
+            "Nothing was approved."
+        ],
+        [
+            "Show the user the post (slides, caption, account, time), ask, then rerun "
+            f"ai-slideshow review +approve --generation-id {generation_id} --yes."
+        ],
+    )
+
+
 def _decide(action: str):
     suffix = _ACTIONS[action][0]
 
     async def run(ctx: CommandContext) -> Any:
         generation_id = ctx.arguments["generation_id"]
+        if action == "approve" and ctx.arguments.get("dry_run"):
+            return await _approve_preview(ctx)
         data = await ctx.api_data_v2(ctx.cfg, "POST", _path(generation_id, suffix), json_body={})
         return data, [], [f"museoncli ai-slideshow generation +get --id {generation_id}"]
 
@@ -150,6 +182,11 @@ def _add_decide_arguments(parser: argparse.ArgumentParser) -> None:
     add_structured_arguments(parser)
     parser.add_argument("--generation-id")
     parser.add_argument("--dry-run", action="store_true")
+
+
+def _add_approve_arguments(parser: argparse.ArgumentParser) -> None:
+    _add_decide_arguments(parser)
+    parser.add_argument("--yes", action="store_true")
 
 
 def _build_decide_arguments(args: argparse.Namespace) -> dict[str, Any]:
@@ -213,6 +250,13 @@ def specs() -> list[CommandSpec]:
         "risk_level": "write",
         "supports_dry_run": True,
     }
+    # Approving lets a post publish in public, so it asks for --yes and previews the post.
+    approve: dict[str, Any] = {
+        "add_arguments": _add_approve_arguments,
+        "dry_run_reads_server": True,
+        "requires_confirmation": True,
+        "confirmation_reason": "lets the post publish to its account in public",
+    }
     built = [
         CommandSpec(
             **base,
@@ -221,9 +265,16 @@ def specs() -> list[CommandSpec]:
             adapter_tool_name=f"ai_slideshow_review_{action}",
             input_schema=schema(_DECIDE, ["generation_id"]),
             output_schema=output_schema(output),
-            examples=[f"museoncli ai-slideshow review +{action} --generation-id {_EXAMPLE_ID}"],
-            add_arguments=_add_decide_arguments,
+            examples=[
+                f"museoncli ai-slideshow review +{action} --generation-id {_EXAMPLE_ID}"
+                + (" --yes" if action == "approve" else "")
+            ],
             build_arguments=_build_decide_arguments,
+            **(
+                approve
+                if action == "approve"
+                else {"add_arguments": _add_decide_arguments}
+            ),
         )
         for action, (_, summary, output) in _ACTIONS.items()
     ]

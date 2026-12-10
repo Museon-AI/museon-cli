@@ -152,6 +152,7 @@ def test_schedule_approve_posts_an_empty_object(cli_run) -> None:
         ID,
         "--schedule-item-id",
         ITEM,
+        "--yes",
     )
 
     assert code == 0, result
@@ -166,7 +167,15 @@ def test_schedule_approve_keeps_the_sibling_commands_id_flag(cli_run) -> None:
     server = Server({("POST", path): {"id": ITEM}})
 
     code, _ = cli_run(
-        server, "ai-slideshow", "publish", "+schedule-approve", "--id", ID, "--schedule-item-id", ITEM
+        server,
+        "ai-slideshow",
+        "publish",
+        "+schedule-approve",
+        "--id",
+        ID,
+        "--schedule-item-id",
+        ITEM,
+        "--yes",
     )
 
     assert code == 0
@@ -213,7 +222,13 @@ def test_review_decisions_post_an_empty_object_to_their_route(
     server = Server({("POST", path): {"generation_id": ID}})
 
     code, result = cli_run(
-        server, "ai-slideshow", "review", command, "--generation-id", ID
+        server,
+        "ai-slideshow",
+        "review",
+        command,
+        "--generation-id",
+        ID,
+        *(["--yes"] if command == "+approve" else []),
     )
 
     assert code == 0, result
@@ -258,11 +273,25 @@ def test_review_decision_dry_run_sends_nothing(cli_run) -> None:
     server = Server({})
 
     code, _ = cli_run(
-        server, "ai-slideshow", "review", "+approve", "--generation-id", ID, "--dry-run"
+        server, "ai-slideshow", "review", "+reject", "--generation-id", ID, "--dry-run"
     )
 
     assert code == 0
     assert server.requests == []
+
+
+def test_approve_without_yes_shows_the_post_and_approves_nothing(cli_run) -> None:
+    # Approving lets a post publish in public: without --yes it must only read the post.
+    read = "/api/v1/agent-cli/tools/generation_get/call"
+    server = Server({("POST", read): {"result": {"id": ID, "status": "generated"}}})
+
+    code, result = cli_run(server, "ai-slideshow", "review", "+approve", "--generation-id", ID)
+
+    assert code == cli.EXIT_FAILURE
+    assert result["reason"] == "confirmation_required"
+    assert "--yes" in result["error"]["hint"]
+    assert result["preview"]["data"]["generation"] == {"id": ID, "status": "generated"}
+    assert [request.url.path for request in server.requests] == [read]
 
 
 # -- media collection create ------------------------------------------------

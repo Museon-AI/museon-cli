@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from museoncli.artifact_validation import validate_artifact_file
-from museoncli.domains._model import CommandSpec, Domain
+from museoncli.domains._model import CommandSpec, Domain, is_hosted_agent_caller
 from museoncli.domains._shared import (
     _add_common_adapter_arguments,
     _direct_output_schema,
@@ -22,26 +22,42 @@ def _add_artifact_upload_arguments(parser: argparse.ArgumentParser) -> None:
     _add_common_adapter_arguments(parser)
     parser.add_argument("--file", required=True)
     parser.add_argument("--artifact-id")
-    parser.add_argument("--artifact-type", default="file")
     parser.add_argument("--title")
-    parser.add_argument("--runtime-context-json")
-    parser.add_argument("--runtime-context-file")
-    parser.add_argument("--metadata-json")
-    parser.add_argument("--metadata-file")
-    # Markdown customer deliverables are public by default; --no-public keeps them private.
+    # Fields the Museon-hosted agent runtime sets: still accepted, kept out of help and schema.
+    parser.add_argument("--artifact-type", default="file", help=argparse.SUPPRESS)
+    parser.add_argument("--runtime-context-json", help=argparse.SUPPRESS)
+    parser.add_argument("--runtime-context-file", help=argparse.SUPPRESS)
+    parser.add_argument("--metadata-json", help=argparse.SUPPRESS)
+    parser.add_argument("--metadata-file", help=argparse.SUPPRESS)
     parser.add_argument(
         "--public",
         action=argparse.BooleanOptionalAction,
-        default=True,
-        help="Publish markdown artifacts to a public share URL (default: true).",
+        default=None,
+        help=(
+            "Also publish a Markdown artifact to a public share link anyone can open "
+            "(needs --yes). Default: private to the organization."
+        ),
     )
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--yes", action="store_true")
 
 
 def _add_artifact_share_arguments(parser: argparse.ArgumentParser) -> None:
     _add_common_adapter_arguments(parser)
-    parser.add_argument("--artifact-id", required=True)
+    parser.add_argument("--artifact-id", "--id", dest="artifact_id", required=True)
     parser.add_argument("--dry-run", action="store_true")
+
+
+def _add_artifact_public_share_arguments(parser: argparse.ArgumentParser) -> None:
+    _add_artifact_share_arguments(parser)
+    parser.add_argument("--yes", action="store_true")
+
+
+def _add_artifact_delete_arguments(parser: argparse.ArgumentParser) -> None:
+    _add_common_adapter_arguments(parser)
+    parser.add_argument("--id", dest="artifact_id", required=True)
+    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--yes", action="store_true")
 
 
 def _add_artifact_validate_arguments(parser: argparse.ArgumentParser) -> None:
@@ -70,16 +86,31 @@ def _build_artifact_upload_arguments(args: argparse.Namespace) -> dict[str, Any]
                     flag="--metadata-json",
                     file_flag="--metadata-file",
                 ),
-                "public": bool(args.public),
             }
         )
     )
+    if args.public is not None:
+        payload["public"] = bool(args.public)
+    elif "public" not in payload:
+        # A Museon-hosted agent (Mel) keeps the public default its report workflow was built
+        # on; everyone else gets a private artifact unless they ask for --public.
+        payload["public"] = is_hosted_agent_caller()
     return _without_none(payload)
+
+
+def _upload_publishes(arguments: dict[str, Any]) -> bool:
+    """--public asks for --yes, except the default a Museon-hosted agent keeps."""
+    return bool(arguments.get("public")) and not is_hosted_agent_caller()
+
+
+def _build_artifact_delete_arguments(args: argparse.Namespace) -> dict[str, Any]:
+    return _build_artifact_share_arguments(args)
 
 
 def _build_artifact_share_arguments(args: argparse.Namespace) -> dict[str, Any]:
     payload = _load_structured_args(args)
     payload.update({"artifact_id": args.artifact_id})
+    payload["dry_run"] = bool(getattr(args, "dry_run", False) or payload.get("dry_run"))
     return _without_none(payload)
 
 
@@ -118,29 +149,14 @@ def _artifact_upload_input_schema() -> dict[str, Any]:
                 "format": "uuid",
                 "description": "Existing artifact UUID to replace. Omit to create a new artifact.",
             },
-            "artifact_type": {
-                "type": "string",
-                "default": "file",
-                "description": (
-                    "Storage field on agents_artifacts (default file). "
-                    "Not a deliverable taxonomy — all markdown reports use the same template."
-                ),
-            },
             "title": {"type": ["string", "null"]},
-            "runtime_context": {
-                "type": ["object", "null"],
-                "description": "Runtime context object stored under agents_artifacts.metadata.",
-            },
-            "metadata": {
-                "type": ["object", "null"],
-                "description": "Additional metadata merged into agents_artifacts.metadata.",
-            },
             "public": {
                 "type": "boolean",
-                "default": True,
+                "default": False,
                 "description": (
-                    "Publish markdown artifacts to a public share URL (default true). "
-                    "Pass false / --no-public only when the user explicitly wants a private artifact."
+                    "Also publish a Markdown artifact to a public share link anyone can open. "
+                    "Default false: only signed-in members of the organization can open it. "
+                    "true needs --yes."
                 ),
             },
             "dry_run": {"type": "boolean", "default": False},
@@ -172,6 +188,24 @@ def _artifact_unshare_input_schema() -> dict[str, Any]:
                 "type": "string",
                 "format": "uuid",
                 "description": "Agent artifact UUID whose public internet link should be revoked.",
+            },
+            "dry_run": {"type": "boolean", "default": False},
+        },
+        "required": ["artifact_id"],
+    }
+
+
+def _artifact_delete_input_schema() -> dict[str, Any]:
+    return {
+        "type": "object",
+        "properties": {
+            "artifact_id": {
+                "type": "string",
+                "format": "uuid",
+                "description": (
+                    "Artifact UUID to delete (data.items[].id of artifacts +list). Its "
+                    "organization link and any public link stop working."
+                ),
             },
             "dry_run": {"type": "boolean", "default": False},
         },
@@ -224,46 +258,47 @@ def specs() -> list[CommandSpec]:
             domain=Domain.ARTIFACTS,
             shortcut="+upload",
             summary=(
-                "Upload or replace one local agent file artifact through multipart form-data. "
-                "Markdown uploads are public by default. After upload, give BOTH links when both "
-                "exist: data.public_url (public share link, anyone with the link) and data.url "
-                "(organization/private link, logged-in organization members). Use --no-public only when "
-                "the user explicitly wants a private artifact (then only data.url). To embed "
-                "resources inside markdown, paste ready-made refs returned by retained domains "
-                "such as routines verbatim. Do not hand-write resource links, file names, local "
-                "paths, or storage paths as links. You can also paste a raw "
-                "TikTok, Instagram, or YouTube URL on its own line to embed a player."
+                "Upload or replace one local file as an artifact of the organization. It is "
+                "private by default: data.url opens it for signed-in organization members. "
+                "--public also publishes a Markdown artifact to a public link anyone can open "
+                "(data.public_url) and needs --yes; use it only when the user asks to share it "
+                "publicly. Replacing an artifact (--artifact-id) keeps its current public link; "
+                "+unshare revokes it. To embed resources inside markdown, paste ready-made refs "
+                "returned by retained domains such as routines verbatim. Do not hand-write "
+                "resource links, file names, local paths, or storage paths as links. You can "
+                "also paste a raw TikTok, Instagram, or YouTube URL on its own line to embed a "
+                "player."
             ),
             risk_level="write",
             execution="direct",
             adapter_tool_name="artifact_upload",
             input_schema=_artifact_upload_input_schema(),
             output_schema=_direct_output_schema(
-                "Uploaded artifact payload. data.public_url is the public share link; data.url is "
-                "the organization/private link. Give both when public_url is present; if private-only, "
-                "give data.url only."
+                "Uploaded artifact payload. data.url is the organization link (signed-in "
+                "members). data.public_url is the public link, present only when the artifact "
+                "is public; give it only then."
             ),
             examples=[
-                (
-                    "museoncli artifacts +upload --file ./report.md "
-                    '--runtime-context-json \'{"turn_id":"turn-1"}\''
-                ),
+                "museoncli artifacts +upload --file ./report.md",
                 (
                     "museoncli artifacts +upload --file ./report.md "
                     "--artifact-id <artifact_id> --title 'Updated report'"
                 ),
-                "museoncli artifacts +upload --file ./report.md --no-public",
+                "museoncli artifacts +upload --file ./report.md --public --yes",
             ],
             add_arguments=_add_artifact_upload_arguments,
             build_arguments=_build_artifact_upload_arguments,
             supports_dry_run=True,
+            confirm_if=_upload_publishes,
+            confirmation_reason="publishes the artifact to a public link anyone can open",
         ),
         CommandSpec(
             domain=Domain.ARTIFACTS,
             shortcut="+share",
             summary=(
-                "Re-enable public internet access for one markdown artifact "
-                "(for example after +unshare). Prefer +upload defaults for new reports."
+                "Publish one Markdown artifact to a public link anyone can open (data.public_url), "
+                "for example after +unshare. Needs --yes; without it, answers with the "
+                "artifact's title and current sharing state to show the user first."
             ),
             risk_level="write",
             execution="direct",
@@ -273,17 +308,20 @@ def specs() -> list[CommandSpec]:
                 "Public sharing state and public_url returned by Museon API."
             ),
             examples=[
-                "museoncli artifacts +share --artifact-id <artifact_id>",
+                "museoncli artifacts +share --id <artifact_id> --yes",
             ],
-            add_arguments=_add_artifact_share_arguments,
+            add_arguments=_add_artifact_public_share_arguments,
             build_arguments=_build_artifact_share_arguments,
             supports_dry_run=True,
+            dry_run_reads_server=True,
+            requires_confirmation=True,
+            confirmation_reason="publishes the artifact to a public link anyone can open",
         ),
         CommandSpec(
             domain=Domain.ARTIFACTS,
             shortcut="+unshare",
             summary=(
-                "Revoke the public internet link for one artifact. "
+                "Revoke the public link of one artifact; organization members keep access. "
                 "Use only when the user explicitly wants to revoke public access."
             ),
             risk_level="write",
@@ -294,11 +332,38 @@ def specs() -> list[CommandSpec]:
                 "Public sharing state after revocation returned by Museon API."
             ),
             examples=[
-                "museoncli artifacts +unshare --artifact-id <artifact_id>",
+                "museoncli artifacts +unshare --id <artifact_id>",
             ],
             add_arguments=_add_artifact_share_arguments,
             build_arguments=_build_artifact_share_arguments,
             supports_dry_run=True,
+        ),
+        CommandSpec(
+            domain=Domain.ARTIFACTS,
+            shortcut="+delete",
+            summary=(
+                "Delete one artifact: its organization link and any public link stop working, "
+                "and it leaves artifacts +list. Needs --yes; without it, answers with the "
+                "artifact's title and sharing state to show the user first. Needs owner, admin "
+                "or operator."
+            ),
+            risk_level="destructive",
+            execution="direct",
+            adapter_tool_name="artifact_delete",
+            input_schema=_artifact_delete_input_schema(),
+            output_schema=_direct_output_schema(
+                "data.artifact (id, title, deleted: true) returned by Museon API."
+            ),
+            examples=[
+                "museoncli artifacts +delete --id <artifact_id> --dry-run",
+                "museoncli artifacts +delete --id <artifact_id> --yes",
+            ],
+            add_arguments=_add_artifact_delete_arguments,
+            build_arguments=_build_artifact_delete_arguments,
+            supports_dry_run=True,
+            dry_run_reads_server=True,
+            requires_confirmation=True,
+            confirmation_reason="deletes the artifact for everyone, public link included",
         ),
     ]
 
@@ -314,7 +379,24 @@ async def _execute_validate(ctx: CommandContext) -> Any:
     return validate_artifact_file(str(ctx.arguments.get("file") or ""))
 
 
+async def _artifact_preview(ctx: CommandContext, action: str) -> dict[str, Any]:
+    """What a share or delete would act on, read from the server; writes nothing."""
+    artifact_id = str(ctx.arguments.get("artifact_id") or "")
+    artifact = await ctx.api_data(ctx.cfg, "GET", f"/agent-artifacts/{artifact_id}")
+    current = artifact if isinstance(artifact, dict) else {}
+    return {
+        "dry_run": True,
+        "would": action,
+        "artifact": {
+            key: current.get(key)
+            for key in ("id", "title", "artifact_type", "render_kind", "is_public", "public_url")
+        },
+    }
+
+
 async def _execute_share(ctx: CommandContext) -> Any:
+    if ctx.arguments.get("dry_run"):
+        return await _artifact_preview(ctx, "publish to a public link anyone can open")
     artifact_id = str(ctx.arguments.get("artifact_id") or "")
     return await ctx.api_data(
         ctx.cfg,
@@ -332,9 +414,17 @@ async def _execute_unshare(ctx: CommandContext) -> Any:
     )
 
 
+async def _execute_delete(ctx: CommandContext) -> Any:
+    if ctx.arguments.get("dry_run"):
+        return await _artifact_preview(ctx, "delete for everyone, public link included")
+    artifact_id = str(ctx.arguments.get("artifact_id") or "")
+    return await ctx.api_data(ctx.cfg, "DELETE", f"/agent-cli/artifacts/{artifact_id}")
+
+
 EXECUTORS = {
     "artifacts.validate": direct_enveloped(_execute_validate),
     "artifacts.upload": direct_enveloped(_execute_upload),
     "artifacts.share": direct_enveloped(_execute_share),
     "artifacts.unshare": direct_enveloped(_execute_unshare),
+    "artifacts.delete": direct_enveloped(_execute_delete),
 }

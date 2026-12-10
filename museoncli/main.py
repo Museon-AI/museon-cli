@@ -42,7 +42,7 @@ from museoncli.domains import (
     get_command_spec,
     schema_payload,
 )
-from museoncli.domains._model import hosted_agent_caller
+from museoncli.domains._model import CommandSpec, hosted_agent_caller
 from museoncli.domains._removed import RemovedCommandError, removed_invocation
 from museoncli.domains._legacy_workspace import (
     ORGANIZATION_WORKSPACE_MISMATCH_MESSAGE,
@@ -183,9 +183,22 @@ class ConfirmationRequired(RuntimeError):
     and ask before retrying with --yes.
     """
 
-    def __init__(self, preview: dict[str, Any] | None = None) -> None:
+    def __init__(
+        self, preview: dict[str, Any] | None = None, *, spec: CommandSpec | None = None
+    ) -> None:
         super().__init__("confirmation_required")
         self.preview = preview
+        self.spec = spec
+
+    def hint(self) -> str:
+        reason = self.spec.confirmation_reason if self.spec is not None else ""
+        what = f"This command {reason}, so it" if reason else "This command"
+        return (
+            f"{what} runs only with --yes. Show the user what it does (the preview, or the "
+            "same command with --dry-run), ask them, then rerun the same command with --yes. "
+            "A script that ran it unattended before must now pass --yes itself, once someone "
+            "has decided it should."
+        )
 
 
 class UsageError(SystemExit):
@@ -1173,7 +1186,7 @@ async def upload_artifact_file(
             {
                 "artifact_type": str(arguments.get("artifact_type") or "file"),
                 "source_file_path": str(arguments.get("file") or path.name),
-                "public": "true" if bool(arguments.get("public", True)) else "false",
+                "public": "true" if bool(arguments.get("public", False)) else "false",
             }
         )
         for form_key, argument_key in (("artifact_id", "artifact_id"), ("title", "title")):
@@ -1398,7 +1411,7 @@ def error_envelope(exc: Exception, *, command: str | None) -> tuple[dict[str, An
             payload["usage"] = exc.usage
         error["hint"] = _usage_hint(command)
     if isinstance(exc, ConfirmationRequired):
-        error["hint"] = "Show the user what this does, ask, then rerun the same command with --yes."
+        error["hint"] = exc.hint()
         if exc.preview is not None:
             payload["preview"] = exc.preview
     return payload, _EXIT_CODE_BY_REASON.get(reason, EXIT_FAILURE)
@@ -1540,9 +1553,11 @@ async def dispatch_domain_command(args: argparse.Namespace, cfg: Config) -> dict
 
             arguments = redact(arguments)
         return envelope(domain_command_dry_run_envelope(spec.schema_name, arguments))
-    confirmed = not spec.requires_confirmation or dry_run or bool(getattr(args, "yes", False))
+    confirmed = (
+        not spec.needs_confirmation(arguments) or dry_run or bool(getattr(args, "yes", False))
+    )
     if not confirmed and not spec.dry_run_reads_server:
-        raise ConfirmationRequired()
+        raise ConfirmationRequired(spec=spec)
     executor = command_executor(spec.schema_name)
 
     async def run(page_arguments: dict[str, Any]) -> dict[str, Any]:
@@ -1569,7 +1584,8 @@ async def dispatch_domain_command(args: argparse.Namespace, cfg: Config) -> dict
             raise ConfirmationRequired(
                 {key: preview.get(key) for key in ("data", "warnings", "next_steps")}
                 if isinstance(preview, dict)
-                else None
+                else None,
+                spec=spec,
             )
         if getattr(args, "all", False):
             return envelope(await collect_all_pages(run, arguments))

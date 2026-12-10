@@ -38,6 +38,11 @@ STAFF_OR_HOSTED_AGENT_POLICY = "staff_or_museon_hosted_agent"
 _HOSTED_AGENT_CALLER: ContextVar[bool] = ContextVar("museoncli_hosted_agent_caller", default=False)
 
 
+def is_hosted_agent_caller() -> bool:
+    """True while the current command runs for a Museon-hosted agent (see hosted_agent_caller)."""
+    return _HOSTED_AGENT_CALLER.get()
+
+
 @contextmanager
 def hosted_agent_caller(enabled: bool) -> Iterator[None]:
     """While active, commands on STAFF_OR_HOSTED_AGENT_POLICY stay visible to a non-staff caller."""
@@ -94,6 +99,11 @@ class CommandSpec:
     """--dry-run runs the executor, which reads live state and writes nothing,
     instead of the generic local echo of the arguments."""
     requires_confirmation: bool = False
+    confirm_if: Callable[[dict[str, Any]], bool] | None = None
+    """Asks for --yes only for these built arguments (for example --public), while
+    requires_confirmation stays False because the command's other uses need none."""
+    confirmation_reason: str = ""
+    """What the command does that needs --yes, in a few words; the refusal hint names it."""
     authentication_required: bool = True
     required_scopes: tuple[str, ...] = ("agent_cli.access",)
     required_roles: tuple[str, ...] = ("organization_member",)
@@ -143,6 +153,13 @@ class CommandSpec:
         """Stable capability identifier shared by discovery and API contracts."""
 
         return self.schema_name
+
+    def needs_confirmation(self, arguments: dict[str, Any]) -> bool:
+        """True when running with these built arguments asks for --yes."""
+
+        return self.requires_confirmation or (
+            self.confirm_if is not None and self.confirm_if(arguments)
+        )
 
     @property
     def is_staff_only(self) -> bool:

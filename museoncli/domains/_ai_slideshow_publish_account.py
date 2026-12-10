@@ -9,6 +9,7 @@ from typing import Any
 
 from museoncli.config import Config
 from museoncli.domains._model import CommandSpec, Domain
+from museoncli.domains._org_commands import api_error_type
 from museoncli.domains._shared import (
     _add_common_adapter_arguments,
     _async_output_schema,
@@ -83,6 +84,7 @@ def _add_social_account_config_update_arguments(parser: argparse.ArgumentParser)
         ),
     )
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--yes", action="store_true")
 
 
 def _build_social_account_config_update_arguments(args: argparse.Namespace) -> dict[str, Any]:
@@ -108,7 +110,19 @@ def _build_social_account_config_update_arguments(args: argparse.Namespace) -> d
             "--require-approval-before-publish, --no-require-approval-before-publish, "
             "--output-language, or --required-hashtags."
         )
+    payload["dry_run"] = bool(getattr(args, "dry_run", False))
     return payload
+
+
+def _turns_approval_off(arguments: dict[str, Any]) -> bool:
+    """Turning approval-before-publish off lets generated posts publish unreviewed."""
+    if arguments.get("require_approval_before_publish") is False:
+        return True
+    updates = arguments.get("account_updates")
+    return isinstance(updates, list) and any(
+        isinstance(update, dict) and update.get("require_approval_before_publish") is False
+        for update in updates
+    )
 
 
 def _add_social_account_config_batch_update_arguments(
@@ -159,6 +173,7 @@ def _add_social_account_config_batch_update_arguments(
         ),
     )
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--yes", action="store_true")
 
 
 def _build_social_account_config_batch_update_arguments(
@@ -173,6 +188,7 @@ def _build_social_account_config_batch_update_arguments(
         if not isinstance(account_updates, list) or not account_updates:
             raise ValueError("--account-updates must be a non-empty JSON array")
         payload["account_updates"] = account_updates
+        payload["dry_run"] = bool(getattr(args, "dry_run", False))
         return payload
 
     ids = [part.strip() for part in (args.ids or "").split(",") if part.strip()]
@@ -196,6 +212,7 @@ def _build_social_account_config_batch_update_arguments(
             "--require-approval-before-publish, or --no-require-approval-before-publish."
         )
     payload["account_updates"] = [{"account_id": account_id, **uniform} for account_id in ids]
+    payload["dry_run"] = bool(getattr(args, "dry_run", False))
     return payload
 
 
@@ -246,6 +263,7 @@ def _add_social_account_version_activate_arguments(parser: argparse.ArgumentPars
     parser.add_argument("--days", type=int, default=30)
     parser.add_argument("--no-preserve-manual-overrides", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--yes", action="store_true")
 
 
 def _build_social_account_version_activate_arguments(args: argparse.Namespace) -> dict[str, Any]:
@@ -347,6 +365,7 @@ def _add_social_account_schedule_create_arguments(parser: argparse.ArgumentParse
     parser.add_argument("--override-reason")
     parser.add_argument("--metadata-json")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--yes", action="store_true")
 
 
 def _build_social_account_schedule_create_arguments(args: argparse.Namespace) -> dict[str, Any]:
@@ -816,7 +835,9 @@ def _all_specs() -> list[CommandSpec]:
             legacy_shortcuts=("+config-update",),
             summary=(
                 "Update account publish settings such as output language, required hashtags, "
-                "and approval-before-publish."
+                "and approval-before-publish. Turning approval off "
+                "(--no-require-approval-before-publish) lets generated posts publish unreviewed "
+                "and needs --yes; --dry-run shows the current settings beside the change."
             ),
             risk_level="write",
             execution="direct",
@@ -842,6 +863,11 @@ def _all_specs() -> list[CommandSpec]:
             add_arguments=_add_social_account_config_update_arguments,
             build_arguments=_build_social_account_config_update_arguments,
             supports_dry_run=True,
+            dry_run_reads_server=True,
+            confirm_if=_turns_approval_off,
+            confirmation_reason=(
+                "turns off approval before publish, so generated posts publish unreviewed"
+            ),
         ),
         CommandSpec(
             domain=Domain.AI_SLIDESHOW,
@@ -850,7 +876,9 @@ def _all_specs() -> list[CommandSpec]:
             summary=(
                 "Batch-update publish settings (output language, required hashtags, "
                 "approval-before-publish) for up to 200 accounts in one call. Use "
-                "instead of looping +update-config; returns a per-account summary."
+                "instead of looping +update-config; returns a per-account summary. Needs --yes; "
+                "without it (or with --dry-run) the server answers which accounts it would "
+                "update or skip, and writes nothing."
             ),
             risk_level="write",
             execution="direct",
@@ -872,6 +900,12 @@ def _all_specs() -> list[CommandSpec]:
             add_arguments=_add_social_account_config_batch_update_arguments,
             build_arguments=_build_social_account_config_batch_update_arguments,
             supports_dry_run=True,
+            dry_run_reads_server=True,
+            requires_confirmation=True,
+            confirmation_reason=(
+                "changes the publish settings of many accounts at once, approval before "
+                "publish included"
+            ),
         ),
         CommandSpec(
             domain=Domain.AI_SLIDESHOW,
@@ -929,7 +963,10 @@ def _all_specs() -> list[CommandSpec]:
             domain=Domain.AI_SLIDESHOW,
             shortcut="+activate-version",
             legacy_shortcuts=("+version-activate",),
-            summary="Activate a publish config version and materialize schedule items.",
+            summary=(
+                "Activate a publish config version and materialize schedule items: those "
+                "posts then generate and publish on their own. Needs --yes."
+            ),
             risk_level="write",
             execution="direct",
             adapter_tool_name="social_account_version_activate",
@@ -944,6 +981,10 @@ def _all_specs() -> list[CommandSpec]:
             add_arguments=_add_social_account_version_activate_arguments,
             build_arguments=_build_social_account_version_activate_arguments,
             supports_dry_run=True,
+            requires_confirmation=True,
+            confirmation_reason=(
+                "schedules the version's future posts, which then generate and publish"
+            ),
         ),
         CommandSpec(
             domain=Domain.AI_SLIDESHOW,
@@ -1010,7 +1051,7 @@ def _all_specs() -> list[CommandSpec]:
             domain=Domain.AI_SLIDESHOW,
             shortcut="+create-schedule",
             legacy_shortcuts=("+schedule-create",),
-            summary="Create one manual account publish schedule item. On an account in an Agentic Creative Campaign a manual row becomes that day's Plan post and replaces the automatic post of the day unless it is already publishing (the cadence adds none); its format/topic must be one of the Plan's current reference pairs, otherwise AGENTIC_PLAN_PAIR_NOT_IN_PLAN. To add a post on top of the daily one use `agentic-campaign plan +extra-post`. For a multi-day calendar across a Campaign's accounts use `agentic-campaign +apply-spec`.",
+            summary="Create one manual account publish schedule item; it generates and publishes on its own, so it needs --yes. On an account in an Agentic Creative Campaign a manual row becomes that day's Plan post and replaces the automatic post of the day unless it is already publishing (the cadence adds none); its format/topic must be one of the Plan's current reference pairs, otherwise AGENTIC_PLAN_PAIR_NOT_IN_PLAN. To add a post on top of the daily one use `agentic-campaign plan +extra-post`. For a multi-day calendar across a Campaign's accounts use `agentic-campaign +apply-spec`.",
             risk_level="write",
             execution="direct",
             adapter_tool_name="social_account_schedule_create",
@@ -1026,6 +1067,8 @@ def _all_specs() -> list[CommandSpec]:
             add_arguments=_add_social_account_schedule_create_arguments,
             build_arguments=_build_social_account_schedule_create_arguments,
             supports_dry_run=True,
+            requires_confirmation=True,
+            confirmation_reason="schedules a post that generates and publishes on its own",
         ),
         CommandSpec(
             domain=Domain.AI_SLIDESHOW,
@@ -1107,6 +1150,11 @@ async def _execute_config_update(ctx: CommandContext) -> Any:
         )
         if field in arguments
     }
+    if arguments.get("dry_run"):
+        current = agent_domain_result(
+            await api_data(cfg, "GET", f"/agent-cli/social-accounts/{account_id}/publish-config")
+        )
+        return {"dry_run": True, "account_id": account_id, "changes": changes, "current": current}
     return agent_domain_result(
         await api_data(
             cfg,
@@ -1127,6 +1175,28 @@ async def _execute_config_batch_update(ctx: CommandContext) -> Any:
     account_updates = arguments.get("account_updates")
     if not isinstance(account_updates, list) or not account_updates:
         raise RuntimeError(f"{command_name} requires a non-empty account_updates array")
+    if arguments.get("dry_run"):
+        # A separate route, so an API without it answers 404 instead of writing.
+        try:
+            checked = agent_domain_result(
+                await api_data(
+                    cfg,
+                    "POST",
+                    "/agent-cli/social-accounts/publish-config/settings:batch-preview",
+                    json_body={"payload": {"account_updates": account_updates}},
+                )
+            )
+        except api_error_type() as exc:
+            if getattr(exc, "status_code", None) not in (404, 405):
+                raise
+            checked = None
+        return {
+            "dry_run": True,
+            "accounts": len(account_updates),
+            "turns_approval_off": _turns_approval_off(arguments),
+            "server_check": checked,
+            "account_updates": account_updates,
+        }
     return agent_domain_result(
         await api_data(
             cfg,
