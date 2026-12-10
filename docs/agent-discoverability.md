@@ -446,9 +446,9 @@ after changing specs; `tests/test_docs_sync.py` fails CI on drift.
 - Requests act in the organization chosen with `museoncli org select`
   (`X-Organization-Id`); pass `--organization-id <uuid>` on a domain command to address
   another organization for one call. Catalog entries mark this with `organization_bound`
-  and the role a command needs: `organization_member` (its routes only read),
-  `organization_operator` (owner, admin or operator: its routes write, approve or review),
-  `organization_admin_or_staff` or `staff`. `html-documents`
+  and the role a command needs: `organization_member` (any role, a member included),
+  `organization_operator` (owner, admin or operator), `organization_admin_or_staff` (owner or
+  admin) or `staff`. `html-documents`
   stays organization-bound and also requires `staff`
   (`staff_with_organization_asset_access`); the server enforces both. `hireaicreator`
   requires `staff` (`staff_or_museon_hosted_agent`): the server also answers a

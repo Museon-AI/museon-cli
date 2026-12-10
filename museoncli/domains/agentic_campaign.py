@@ -524,7 +524,6 @@ def specs() -> list[CommandSpec]:
         CommandSpec(
             domain=domain,
             shortcut="+members-reconcile",
-            required_roles=("organization_admin_or_staff",),
             resource="plan",
             summary=(
                 "Atomically reconcile a Plan's managed accounts and matching Plan budget. "
@@ -1674,7 +1673,6 @@ def _supply_spec() -> CommandSpec:
         ),
         examples=[],
         supports_dry_run=True,
-        required_roles=("organization_admin_or_staff",),
         add_arguments=_add_supply_arguments,
         build_arguments=_build_supply_arguments,
     )

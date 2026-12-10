@@ -25,6 +25,7 @@ import asyncio
 import contextlib
 import json
 import os
+import subprocess
 import sys
 import tempfile
 from collections.abc import Iterator
@@ -578,11 +579,48 @@ def _probe(spec: CommandSpec) -> tuple[list[tuple[str, str]], str | None]:
     return best[1], best[2]
 
 
+class _NoProcess(RuntimeError):
+    pass
+
+
+def _refuse_process(*_: Any, **__: Any) -> Any:
+    raise _NoProcess("the route probe starts no process")
+
+
+@contextlib.contextmanager
+def _sealed() -> Iterator[None]:
+    """No process starts (adb, the ADB relay) and home, config and caches are a temp dir, so
+    the probe never touches the machine's real credentials, devices or files."""
+    saved_env = dict(os.environ)
+    saved = (subprocess.Popen, subprocess.run, asyncio.create_subprocess_exec)
+    with tempfile.TemporaryDirectory() as home, open(os.devnull, "w") as devnull:  # noqa: PTH123
+        os.environ.update(
+            {
+                "HOME": home,
+                "XDG_CACHE_HOME": f"{home}/.cache",
+                "XDG_CONFIG_HOME": f"{home}/.config",
+                "XDG_DATA_HOME": f"{home}/.local/share",
+                "MUSEONCLI_CONFIG": f"{home}/.museoncli/config.json",
+                "MUSEONCLI_UPDATE_CHECK": "0",
+            }
+        )
+        subprocess.Popen = _refuse_process  # type: ignore[assignment, misc]
+        subprocess.run = _refuse_process  # type: ignore[assignment]
+        asyncio.create_subprocess_exec = _refuse_process  # type: ignore[assignment]
+        try:
+            with contextlib.redirect_stderr(devnull):
+                yield
+        finally:
+            subprocess.Popen, subprocess.run, asyncio.create_subprocess_exec = saved  # type: ignore[misc]
+            os.environ.clear()
+            os.environ.update(saved_env)
+
+
 def build_routes() -> tuple[dict[str, Any], list[str]]:
     routes: dict[str, list[list[str]]] = {}
     incomplete: dict[str, str] = {}
     only = set(filter(None, os.environ.get("PROBE_ONLY", "").split(",")))
-    with contextlib.redirect_stderr(open(os.devnull, "w")):  # noqa: SIM115, PTH123
+    with _sealed():
         for spec in sorted(command_specs(), key=lambda s: s.schema_name):
             if spec.transport != "agent_cli_api" or (only and spec.schema_name not in only):
                 continue

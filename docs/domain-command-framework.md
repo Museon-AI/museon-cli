@@ -37,9 +37,8 @@ any more: organizations are the only unit of access.
   every organization-bound domain command also accepts `--organization-id <uuid>`
   to address another organization for that one call. Agents never pass a workspace id.
 - `museoncli schema` catalog entries expose `organization_bound`, the role a command
-  needs (`organization_member`: any role, its routes only read; `organization_operator`:
-  owner, admin or operator, its routes write, approve or review; `organization_admin_or_staff`;
-  `staff`) and
+  needs (`organization_member`: any role, a member included; `organization_operator`: owner,
+  admin or operator; `organization_admin_or_staff`: owner or admin; `staff`) and
   `resource_policy: server_evaluated_organization_and_resource_access`: the server
   evaluates organization role, Campaign scope and target-resource access on every request.
   `html-documents` keeps `organization_bound` and adds `required_roles: staff` with
