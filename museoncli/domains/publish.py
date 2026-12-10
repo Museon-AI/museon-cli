@@ -12,6 +12,7 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from museoncli.domains._model import CommandSpec, Domain
+from museoncli.domains._org_commands import api_error_type, preview_route_missing
 from museoncli.domains.hireaicreator import (
     B,
     DT,
@@ -132,8 +133,88 @@ def _check_items(payload: dict[str, Any]) -> None:
         raise ValueError(f"A batch holds at most {_MAX_POSTS} posts (videos x accounts)")
 
 
+async def _preview(ctx: CommandContext) -> dict[str, Any]:
+    """Ask the server to check the batch as +schedule would, uploading and creating nothing.
+
+    Local files are not uploaded: their posts go to the server without a media ID, so it
+    checks their accounts, schedule and caption, and the files themselves only locally.
+    """
+    args = ctx.arguments
+    now = bool(args.get("now"))
+    local_files: list[dict[str, Any]] = []
+    wire_items = []
+    for item in args["items"]:
+        paths = [
+            _local_file(value)
+            for value in ([item["file"]] if "file" in item else item.get("image_files") or [])
+        ]
+        local_files.extend({"file": str(path), "bytes": path.stat().st_size} for path in paths)
+        image_ids: list[str] | None = item.get("image_media_ids")
+        if "image_files" in item:
+            content_type, content_id, image_ids = "image", "", None
+        elif "file" in item:
+            content_type, content_id = "video", ""
+        elif image_ids:
+            content_type, content_id = "image", image_ids[0]
+        else:
+            content_type, content_id = "video", item["media_id"]
+        for account_id in item["account_ids"]:
+            wire_items.append(
+                {
+                    "content_id": content_id,
+                    "content_type": content_type,
+                    **({"image_media_ids": image_ids} if image_ids else {}),
+                    "account_id": account_id,
+                    "scheduled_at": item.get("scheduled_at") or "1970-01-01T00:00:00Z",
+                    "caption": item["caption"],
+                    **({"product_id": item["product_id"]} if "product_id" in item else {}),
+                }
+            )
+    body = {"items": wire_items, "ai_tag": bool(args.get("ai_tag")), "publish_immediately": now}
+    warnings = [
+        "Preview only: nothing was uploaded or scheduled. Rerun with --yes to publish."
+        + (" Posts go out at once." if now else "")
+    ]
+    try:
+        checked = await ctx.api_data_v2(
+            ctx.cfg, "POST", "/pool-accounts/publish/preview", json_body=body, unwrap_success=False
+        )
+    except api_error_type() as exc:
+        if not preview_route_missing(exc):
+            raise
+        checked = None
+        warnings.append(
+            "This Museon API has no publish preview yet: accounts, schedule and media were not "
+            "checked on the server."
+        )
+    if local_files:
+        warnings.append(
+            f"{len(local_files)} local file(s) upload only with --yes; the server checked their "
+            "posts without the files, so it did not check that a photo set can go to its "
+            "accounts, nor music_url."
+        )
+    return {
+        "command": ctx.spec.schema_name,
+        "data": {
+            "dry_run": True,
+            "publish_immediately": now,
+            "ai_tag": bool(args.get("ai_tag")),
+            "posts": len(wire_items),
+            "local_files": local_files,
+            "server_check": checked,
+        },
+        "run": None,
+        "warnings": warnings,
+        "next_steps": [
+            "Show the user these posts (accounts, times, captions), ask, then rerun with --yes."
+        ],
+    }
+
+
 async def _schedule(ctx: CommandContext) -> dict[str, Any]:
     args = ctx.arguments
+    if args.get("dry_run"):
+        return await _preview(ctx)
     now = bool(args.get("now"))
     items = []
     for item in args["items"]:
@@ -264,6 +345,7 @@ def _schedule_spec() -> CommandSpec:
         required=("items",),
         write=True,
         idempotent=True,
+        requires_confirmation=True,
         domain=Domain.PUBLISH,
         summary=(
             "Upload local videos or photo sets (or reuse media IDs) and schedule each on the "
@@ -276,7 +358,9 @@ def _schedule_spec() -> CommandSpec:
             "link, gives the post that post's sound on a cloud-phone account (other accounts "
             "publish without it). "
             "Retry with the same idempotency key and unchanged files: uploads are reused and the "
-            "server returns the batch it already accepted."
+            "server returns the batch it already accepted. Posting is public, so it needs --yes: "
+            "without it (or with --dry-run) the server checks the batch, uploads and schedules "
+            "nothing, and the answer is that preview to show the user first."
         ),
         readback="museoncli publish job +list --task-id TASK_ID; scheduled posts are not public yet.",
     )
@@ -285,10 +369,16 @@ def _schedule_spec() -> CommandSpec:
     def build(args: Any) -> dict[str, Any]:
         payload = original_build(args)
         _check_items(payload)
+        payload["dry_run"] = bool(getattr(args, "dry_run", False))
         return payload
 
     EXECUTORS[base.schema_name] = _schedule
-    return replace(base, build_arguments=build)
+    return replace(
+        base,
+        build_arguments=build,
+        dry_run_reads_server=True,
+        confirmation_reason="publishes posts to social accounts",
+    )
 
 
 def specs() -> list[CommandSpec]:

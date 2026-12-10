@@ -42,6 +42,18 @@ _ROLE = " Needs owner, admin or operator."
 
 async def _execute_approve(ctx: CommandContext) -> Any:
     args = ctx.arguments
+    if args.get("dry_run"):
+        item = await ctx.api_data(
+            ctx.cfg,
+            "GET",
+            f"/agent-cli/social-accounts/{args['account_id']}/publish-config/schedule-items/"
+            f"{args['schedule_item_id']}",
+        )
+        return (
+            {"dry_run": True, "would": "approve", "schedule_item": item},
+            ["Approving lets this item publish at its time, in public. Nothing was approved."],
+            ["Show the user the item, ask, then rerun with --yes."],
+        )
     data = await ctx.api_data_v2(
         ctx.cfg,
         "POST",
@@ -104,6 +116,7 @@ def _add_approve_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--account-id", "--id", dest="account_id")
     parser.add_argument("--schedule-item-id")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--yes", action="store_true")
 
 
 def _build_approve_arguments(args: argparse.Namespace) -> dict[str, Any]:
@@ -150,7 +163,9 @@ def specs() -> list[CommandSpec]:
             shortcut="+schedule-approve",
             summary=(
                 "Approve one scheduled item of a pool account's publish plan (an item whose "
-                "account requires approval before publish), so it can go out at its time." + _STAFF
+                "account requires approval before publish), so it can go out at its time, in "
+                "public. Needs --yes; without it, answers with the item to show the user first."
+                + _STAFF
             ),
             risk_level="write",
             adapter_tool_name="social_account_schedule_approve",
@@ -158,11 +173,14 @@ def specs() -> list[CommandSpec]:
             output_schema=output_schema("data: the schedule item after approval."),
             examples=[
                 f"museoncli ai-slideshow publish +schedule-approve --account-id {_EXAMPLE_ID} "
-                f"--schedule-item-id {_EXAMPLE_ITEM}"
+                f"--schedule-item-id {_EXAMPLE_ITEM} --yes"
             ],
             add_arguments=_add_approve_arguments,
             build_arguments=_build_approve_arguments,
             supports_dry_run=True,
+            dry_run_reads_server=True,
+            requires_confirmation=True,
+            confirmation_reason="lets the item publish at its time, in public",
         ),
         CommandSpec(
             **base,

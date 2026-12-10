@@ -1744,6 +1744,7 @@ def _add_extra_post_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--element-id")
     parser.add_argument("--idempotency-key", required=True)
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--yes", action="store_true")
 
 
 def _build_extra_post_arguments(args: argparse.Namespace) -> dict[str, Any]:
@@ -1980,7 +1981,8 @@ def _extra_post_spec() -> CommandSpec:
             "and published by Museon like the daily posts, and neither replaces nor occupies "
             "that day's daily post. The account must be a member with automatic execution "
             "enabled, and --scheduled-at (ISO-8601 with offset) at least 30 minutes ahead. "
-            "Use this instead of `ai-slideshow publish` schedules for Agentic Campaign accounts."
+            "Use this instead of `ai-slideshow publish` schedules for Agentic Campaign accounts. "
+            "The post goes out in public, so it needs --yes."
         ),
         risk_level="write",
         execution="direct",
@@ -2004,9 +2006,11 @@ def _extra_post_spec() -> CommandSpec:
             "Created schedule item id and its Plan occurrence key."
         ),
         examples=[
-            "museoncli agentic-campaign plan +extra-post --campaign-id 11111111-1111-4111-8111-111111111111 --plan-id 33333333-3333-4333-8333-333333333333 --account-id 44444444-4444-4444-8444-444444444444 --scheduled-at 2026-11-17T15:00:00+00:00 --idempotency-key makeup-20261114"
+            "museoncli agentic-campaign plan +extra-post --campaign-id 11111111-1111-4111-8111-111111111111 --plan-id 33333333-3333-4333-8333-333333333333 --account-id 44444444-4444-4444-8444-444444444444 --scheduled-at 2026-11-17T15:00:00+00:00 --idempotency-key makeup-20261114 --yes"
         ],
         supports_dry_run=True,
+        requires_confirmation=True,
+        confirmation_reason="schedules a post that Museon generates and publishes",
         add_arguments=_add_extra_post_arguments,
         build_arguments=_build_extra_post_arguments,
     )

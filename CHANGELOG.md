@@ -2,6 +2,18 @@
 
 Museon CLI follows semantic versioning for its package and command contract.
 
+## Unreleased
+
+Reports are private by default, and writes that publish in public ask for `--yes` (M-341).
+
+- `artifacts +upload` is private by default: only signed-in members of the organization can open it (`data.url`). `--public` also publishes a Markdown artifact to a public link and needs `--yes`. `--no-public` keeps working. Replacing an artifact keeps its current public link; `+unshare` revokes it.
+- On a Museon-hosted agent (agent capability managed by the agents host) `+upload` keeps its old default, public without `--yes`, so hosted report workflows are unchanged.
+- `artifacts +upload` no longer lists the hosted-runtime fields `--artifact-type`, `--runtime-context-json/-file` and `--metadata-json/-file` in help or schema; they are still accepted.
+- New `artifacts +delete --id <artifact_id>` (destructive, needs `--yes`): the artifact and any public link stop working. `artifacts +share` now needs `--yes`; both answer with the artifact's title and sharing state without it. `+share` / `+unshare` / `+delete` take `--id` (`--artifact-id` still works).
+- These now need `--yes`, and without it answer `confirmation_required` with a preview: `publish post +schedule` (the server checks the batch and creates nothing; local files are not uploaded), `ai-slideshow review +approve` (shows the post), `ai-slideshow publish +bulk-update-config` (the server says which accounts it would update or skip), `+create-schedule`, `+activate-version`, `+schedule-approve` (shows the item), `agentic-campaign plan +extra-post`, and `+update-config` when it turns approval before publish off.
+- A refusal's `error.hint` names what the command does and says a script that ran it unattended must now pass `--yes` itself.
+- `--dry-run` of `publish post +schedule` and `+bulk-update-config` uses new server preview routes; against an API without them it writes nothing and says the server did not check. The `+schedule` preview does not check local photo sets' target accounts or `music_url`.
+
 ## 3.13.0
 
 HireAICreator commands are declared Museon staff only, matching the server (D-018).

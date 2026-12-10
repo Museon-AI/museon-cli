@@ -17,11 +17,19 @@ TASK = "70000000-0000-4000-8000-000000000007"
 HTTP_CLIENT = httpx.AsyncClient
 
 
-def invoke(arguments, *extra):
+def invoke(arguments, *extra, confirm=True):
     return asyncio.run(
         cli.dispatch(
             cli.build_parser().parse_args(
-                ["publish", "post", "+schedule", "--args-json", json.dumps(arguments), *extra]
+                [
+                    "publish",
+                    "post",
+                    "+schedule",
+                    "--args-json",
+                    json.dumps(arguments),
+                    *(["--yes"] if confirm else []),
+                    *extra,
+                ]
             )
         )
     )
@@ -450,3 +458,52 @@ def test_job_create_manual_rejects_blank_caption_and_newline_idempotency_key(mon
             )
         )
     assert requests == []
+
+
+def test_without_yes_the_server_checks_the_batch_and_nothing_is_uploaded_or_posted(
+    monkeypatch, tmp_path
+):
+    # Posting is public: without --yes only the preview route may be called.
+    requests = []
+
+    def handler(request):
+        requests.append(request)
+        assert request.url.path == "/api/v2/pool-accounts/publish/preview"
+        assert "Idempotency-Key" not in request.headers
+        return httpx.Response(
+            200, json={"dry_run": True, "total_jobs": 2, "account_count": 2, "items": []}
+        )
+
+    args = setup(monkeypatch, tmp_path, handler)
+    with pytest.raises(cli.ConfirmationRequired) as refused:
+        invoke(args, confirm=False)
+
+    (sent,) = requests
+    body = json.loads(sent.content)
+    # The local file is not uploaded: its posts go without a media ID.
+    assert [(item["account_id"], item["content_id"]) for item in body["items"]] == [
+        (ACCOUNT, ""),
+        (OTHER_ACCOUNT, ""),
+    ]
+    preview = refused.value.preview["data"]
+    assert preview["server_check"]["total_jobs"] == 2
+    assert preview["local_files"][0]["file"].endswith("finished.mp4")
+    assert "--yes" in refused.value.hint()
+
+
+def test_dry_run_on_an_api_without_the_preview_route_still_posts_nothing(
+    monkeypatch, tmp_path
+):
+    # An older API ignores what it does not know: the preview must never reach POST /publish.
+    requests = []
+
+    def handler(request):
+        requests.append(request.url.path)
+        return httpx.Response(404, json={"detail": "Not Found"})
+
+    args = setup(monkeypatch, tmp_path, handler)
+    result = invoke(args, "--dry-run", confirm=False)
+
+    assert requests == ["/api/v2/pool-accounts/publish/preview"]
+    assert result["data"]["server_check"] is None
+    assert any("no publish preview" in warning for warning in result["warnings"])

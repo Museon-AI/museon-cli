@@ -4,8 +4,7 @@ The list is the organization route (``/agent-artifacts/organizations/{organizati
 the artifacts of every place in the organization the caller reaches. One artifact is read by
 its id; the server finds where it lives from the addressed organization.
 
-There is no delete: the API has no route that deletes an artifact. Revoke a public link with
-``artifacts +unshare`` instead.
+Delete one with ``artifacts +delete``; revoke only its public link with ``artifacts +unshare``.
 """
 
 from __future__ import annotations

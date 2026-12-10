@@ -520,7 +520,7 @@ See: `selecting-accounts`, `safe-writes`, `organizations`
 `museoncli guide publish-posts` · when: publish; post video; schedule post; upload video to tiktok; photo set; cancel publish; posted manually; 发布; 发视频; 定时发布; 图文; 取消发布
 
 1. `museoncli publish account +list` (read): Pick account ids; --device-kind cloud-phone|real-device.
-2. `museoncli publish post +schedule --idempotency-key <stable-key> --args-file input.json` (write): Up to 100 posts, up to 7 days ahead, scheduled_at with a timezone offset or now=true; keep the idempotency key and files unchanged on retry.
+2. `museoncli publish post +schedule --idempotency-key <stable-key> --args-file input.json` (write, needs --yes): Up to 100 posts, up to 7 days ahead, scheduled_at with a timezone offset or now=true; keep the idempotency key and files unchanged on retry.
 3. `museoncli publish job +list` (read): --task-id: the batch's jobs.
 4. `museoncli publish job +get --id <job-id>` (read): delivery.stage says where the post stands; accepted is not published.
 5. `museoncli publish job +cancel --id <job-id>` (write): Not yet published and scheduled no more than an hour ago.
@@ -583,7 +583,7 @@ See: `safe-writes`, `campaign-kinds`
 
 `museoncli guide slideshow-review` · when: review image post; approve slideshow; adjust slideshow; 审核图文; 修改图文
 
-1. `museoncli ai-slideshow review +approve --generation-id <generation-id>` (write): No version check: read the generation before repeating.
+1. `museoncli ai-slideshow review +approve --generation-id <generation-id>` (write, needs --yes): No version check: read the generation before repeating.
 2. `museoncli ai-slideshow review +unreview --generation-id <generation-id>` (write)
 3. `museoncli ai-slideshow review +reject --generation-id <generation-id>` (write)
 4. `museoncli ai-slideshow review +adjust --generation-id <generation-id>` (write): Makes a new generation (replacement_generation_id): review that one next.
@@ -595,11 +595,11 @@ See: `safe-writes`, `campaign-kinds`
 
 1. `museoncli ai-slideshow publish +get-config --id <account-id>` (read)
 2. `museoncli ai-slideshow publish +update-config --id <account-id>` (write)
-3. `museoncli ai-slideshow publish +bulk-update-config --account-updates <account-updates>` (write): Up to 200 accounts.
+3. `museoncli ai-slideshow publish +bulk-update-config --account-updates <account-updates>` (write, needs --yes): Up to 200 accounts.
 4. `museoncli ai-slideshow publish +list-versions --id <account-id>` (read)
 5. `museoncli ai-slideshow publish +get-version --id <account-id> --version-id <version-id>` (read)
 6. `museoncli ai-slideshow publish +create-version --id <account-id> --args-file input.json` (write): A draft version.
-7. `museoncli ai-slideshow publish +activate-version --id <account-id> --version-id <version-id>` (write): Materializes schedule items.
+7. `museoncli ai-slideshow publish +activate-version --id <account-id> --version-id <version-id>` (write, needs --yes): Materializes schedule items.
 
 ### Read and change scheduled posts of an account
 
@@ -607,11 +607,11 @@ See: `safe-writes`, `campaign-kinds`
 
 1. `museoncli ai-slideshow publish +list-schedules --id <account-id>` (read)
 2. `museoncli ai-slideshow publish +get-schedule --id <account-id> --schedule-item-id <schedule-item-id>` (read)
-3. `museoncli ai-slideshow publish +create-schedule --id <account-id> --scheduled-at <scheduled-at> --format-id <format-id> --content-topic-id <content-topic-id> --args-file input.json` (write)
+3. `museoncli ai-slideshow publish +create-schedule --id <account-id> --scheduled-at <scheduled-at> --format-id <format-id> --content-topic-id <content-topic-id> --args-file input.json` (write, needs --yes)
 4. `museoncli ai-slideshow publish +update-schedule --id <account-id> --schedule-item-id <schedule-item-id> --args-file input.json` (write)
 5. `museoncli ai-slideshow publish +generate-schedule --id <account-id> --schedule-item-id <schedule-item-id> --args-file input.json` (write): Start content for one item.
 6. `museoncli ai-slideshow publish +delete-schedule --id <account-id> --schedule-item-id <schedule-item-id> --args-file input.json` (write)
-7. `museoncli ai-slideshow publish +schedule-approve --account-id <account-id> --schedule-item-id <schedule-item-id>` (write): Items of accounts that require approval (staff only).
+7. `museoncli ai-slideshow publish +schedule-approve --account-id <account-id> --schedule-item-id <schedule-item-id>` (write, needs --yes): Items of accounts that require approval (staff only).
 8. `museoncli ai-slideshow publish +retry-failed --task-id <task-id>` (destructive, needs --yes): Only failures that produced no post; check publish job +list --task-id before and after.
 
 ### Change many accounts' pools or schedule plans at once
@@ -672,7 +672,7 @@ MuseOn publishes on its own after the rollout; do not run a local loop. Plans ke
 6. `museoncli agentic-campaign +campaign-update --campaign-id <campaign-id>` (write, needs --yes): Change the name by itself. Publish window and --publish-timezone may change while active; future not-yet-generated slots move to the new time.
 7. `museoncli agentic-campaign +plan-update --campaign-id <campaign-id> --plan-id <plan-id>` (write)
 8. `museoncli agentic-campaign +apply-spec --campaign-id <campaign-id> --file <file>` (write): Create or overwrite personas, topics, plans, members and a dated calendar from one spec file. Preview first, apply with the returned preview token.
-9. `museoncli agentic-campaign plan +extra-post --campaign-id <campaign-id> --plan-id <plan-id> --account-id <account-id> --scheduled-at 2026-10-01T09:00:00+08:00 --idempotency-key <stable-key>` (write): One more post on top of the daily one (e.g. a missed day). A manual ai-slideshow publish schedule on these accounts instead replaces that day's automatic post.
+9. `museoncli agentic-campaign plan +extra-post --campaign-id <campaign-id> --plan-id <plan-id> --account-id <account-id> --scheduled-at 2026-10-01T09:00:00+08:00 --idempotency-key <stable-key>` (write, needs --yes): One more post on top of the daily one (e.g. a missed day). A manual ai-slideshow publish schedule on these accounts instead replaces that day's automatic post.
 10. `museoncli agentic-campaign +campaign-pause --campaign-id <campaign-id>` (write)
 11. `museoncli agentic-campaign +campaign-activate --campaign-id <campaign-id>` (write)
 12. `museoncli agentic-campaign +campaign-archive --campaign-id <campaign-id>` (destructive, needs --yes): Stops every member account of every Plan.
@@ -748,11 +748,12 @@ See: `safe-writes`
 `museoncli guide artifacts` · when: artifact; share report; upload report; public link; 报告; 分享链接; 上传报告
 
 1. `museoncli artifacts +validate --file <file>` (read): Before upload.
-2. `museoncli artifacts +upload --file <file>` (write): Markdown is public by default.
+2. `museoncli artifacts +upload --file <file>` (write): Private by default; --public only when the user asks to share it publicly.
 3. `museoncli artifacts +list` (read)
 4. `museoncli artifacts +get --id <artifacts-id>` (read)
 5. `museoncli artifacts +unshare --artifact-id <artifact-id>` (write): Only when the user wants the public link revoked.
-6. `museoncli artifacts +share --artifact-id <artifact-id>` (write)
+6. `museoncli artifacts +share --artifact-id <artifact-id>` (write, needs --yes): Publishes to the internet.
+7. `museoncli artifacts +delete --id <artifact-id>` (destructive, needs --yes): Gone for everyone, public link included.
 
 ## 7. Organization, Business Skills and routines
 

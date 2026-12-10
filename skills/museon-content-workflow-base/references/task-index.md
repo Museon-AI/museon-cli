@@ -97,7 +97,7 @@ Public evidence from the web, social platforms, communities and ad libraries; Ho
 - **Analyze a video or post (Content Analyzer)** (`content-analysis`): `museoncli content-analysis +run` → `museoncli content-analysis +get` → `museoncli content-analysis +list`
 - **Upload, import or generate media** (`media`): `museoncli media +upload` → `museoncli media +import` → `museoncli media +get` → `museoncli media +generate` → `museoncli media +get-generation`
 - **Group media into collections** (`media-collections`): `museoncli media collection +list` → `museoncli media collection +get` → `museoncli media collection +list-media` → `museoncli media collection +create` → `museoncli media collection +update` → `museoncli media collection +add` → `museoncli media collection +remove` → `museoncli media collection +delete`
-- **Publish a report or file as an artifact** (`artifacts`): `museoncli artifacts +validate` → `museoncli artifacts +upload` → `museoncli artifacts +list` → `museoncli artifacts +get` → `museoncli artifacts +unshare` → `museoncli artifacts +share`
+- **Publish a report or file as an artifact** (`artifacts`): `museoncli artifacts +validate` → `museoncli artifacts +upload` → `museoncli artifacts +list` → `museoncli artifacts +get` → `museoncli artifacts +unshare` → `museoncli artifacts +share` → `museoncli artifacts +delete`
 
 ## 7. Organization, Business Skills and routines
 
