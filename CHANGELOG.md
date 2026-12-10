@@ -2,6 +2,10 @@
 
 Museon CLI follows semantic versioning for its package and command contract.
 
+## Unreleased
+
+- `ai-slideshow generation +create` accepts `--idempotency-key`. Each generation spends credits; reuse the key when retrying after a timeout and the server returns the generation the first request started instead of starting (and charging for) another. Reusing a key for different inputs is refused with a conflict. Optional: without a key the command behaves as before, and servers that do not know the key ignore it.
+
 ## 3.13.0
 
 HireAICreator commands are declared Museon staff only, matching the server (D-018).
