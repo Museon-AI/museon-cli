@@ -106,7 +106,7 @@ The tables below are generated — edit code, then run
 
 | command | risk | dry-run | confirm | execution | summary |
 |---|---|---|---|---|---|
-| `media +generate` | write | yes | — | direct | Submit prompt image (GPT Image 2.5) or text video (Kling 3); requires configured model credits. Receipt is not completion: read media +get-generation then +get. |
+| `media +generate` | write | yes | — | direct | Generate an image or a short video from a text prompt; requires configured model credits. Receipt is not completion: read media +get-generation then +get. |
 | `media +get-generation` | read | — | — | direct | Read durable generation phase, effective model parameters, errors and media readiness. |
 | `media +upload` | write | yes | — | direct | Upload local image/video/audio or a private general file. General files return artifact_id, with expiring download URL; read with --kind file. Read the returned media ID with media +get; upload success does not prove business generation or delivery completion. |
 | `media +import` | write | yes | — | direct | Import an image from a direct HTTP(S) URL. This API supports images only; upload local video/audio files with media +upload. |
@@ -182,7 +182,7 @@ The tables below are generated — edit code, then run
 | `social-account folder +list` | read | — | — | direct | Staff only: list live ownership/occupancy directory counts alongside editable classification folders. |
 | `social-account folder +create` | write | yes | — | direct | Staff only: create a classification folder node (business-type, project, or group). |
 | `social-account folder +assign` | write | yes | — | direct | Staff only: file social accounts into a classification folder (or clear their folder) by --account <platform>:<handle> or --account-id without affecting occupancy or tasks. |
-| `social-account +sync` | write | yes | — | direct | Sync one Late profile's accounts from the platform: refresh each account's name, avatar and status and relink it to its creator account. Repeating it is safe. Needs owner, admin or operator. |
+| `social-account +sync` | write | yes | — | direct | Sync one publishing profile's accounts from the platform: refresh each account's name, avatar and status and relink it to its creator account. Repeating it is safe. Needs owner, admin or operator. |
 | `social-account +sync-all` | write | yes | — | direct | Sync every bound profile in the caller's own landing workspace of the selected organization (not every workspace in it). Repeating it is safe. Needs owner, admin or operator. |
 | `social-account +unbind` | destructive | yes | `--yes` | direct | Unbind (disconnect) one social account: its platform authorization is revoked and the binding removed; it cannot be undone from the CLI. --account-id is the bound-account row's id, not a pool account ID. --dry-run only validates the id and echoes it: it reads nothing from the server, so confirm which account that id is (social-account +list) before asking the user to approve; then run with --yes. The account has to be connected again (social-account +create-connect-link) to publish. Needs owner, admin or operator. |
 

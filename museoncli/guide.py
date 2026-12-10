@@ -45,10 +45,11 @@ BUILTINS: dict[str, dict[str, Any]] = {
         "or a search over tasks and commands. Local; needs no login.",
     },
     "schema": {
-        "usage": "museoncli schema [<command>] [--compact] [--search <words>]",
+        "usage": "museoncli schema [<command>] [--compact] [--search <words>] [--full]",
         "risk_level": "read",
-        "summary": "Describe commands: one command's inputs and outputs, a domain, or the whole "
-        "catalog (--compact drops the authorization block; --search ranks matches). Local.",
+        "summary": "Describe commands: one command's inputs and outputs, a domain, or (no "
+        "argument) an index of the domains; --full returns every command's schema, --compact "
+        "drops the authorization block, --search ranks matches. Local.",
     },
     "auth start": {
         "usage": "museoncli auth start",

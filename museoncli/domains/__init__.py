@@ -374,6 +374,32 @@ def schema_payload(schema_name: str | None = None, *, include_staff: bool = True
     }
 
 
+def schema_index(*, include_staff: bool = True) -> dict[str, Any]:
+    """`museoncli schema` with no name: the domains, not every command's schema.
+
+    The full catalog runs to hundreds of kilobytes; `schema --full` still returns it.
+    """
+    groups = []
+    for domain, specs in specs_by_domain(include_staff=include_staff).items():
+        visible = [spec for spec in specs if spec.discoverable]
+        if visible:
+            groups.append(
+                {"domain": domain, "summary": DOMAIN_HELP.get(domain), "commands": len(visible)}
+            )
+    return {
+        # Same list as `schema --full`, so readers of `domains` keep working.
+        "domains": fixed_domain_values(include_staff=include_staff),
+        "groups": groups,
+        "cli": [cli_command_summary(entry) for entry in CLI_COMMANDS],
+        "next_steps": [
+            "museoncli guide --search <words>: the commands for a task, in order.",
+            "museoncli schema <domain> --compact: one domain's commands.",
+            "museoncli schema <command>: one command's inputs and outputs.",
+            "museoncli schema --full: every command's full schema (large).",
+        ],
+    }
+
+
 def _domain_schema_payload(domain: str, specs: list[CommandSpec]) -> dict[str, Any]:
     return {
         "domain": domain,
@@ -404,6 +430,7 @@ __all__ = [
     "discoverable_command_specs",
     "fixed_domain_values",
     "get_command_spec",
+    "schema_index",
     "schema_payload",
     "specs_by_domain",
 ]

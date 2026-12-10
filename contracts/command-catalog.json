@@ -13,7 +13,7 @@
         "name": "upgrade",
         "requires_confirmation": false,
         "risk_level": "write",
-        "summary": "Upgrade to the latest stable release. An official uv tool install verifies and installs it (even with MUSEONCLI_UPDATE_CHECK=0); other installs get status manual and the command to run. Changes only the local CLI."
+        "summary": "Upgrade to the latest stable release, or with --to install one release and pin it. An official uv tool install verifies and installs it (even with MUSEONCLI_UPDATE_CHECK=0); other installs get status manual and the command to run. Changes only the local CLI."
       },
       {
         "cli": "museoncli guide",
@@ -12063,7 +12063,7 @@
           "risk_level": "write",
           "shortcut": "+generate",
           "stability": "stable",
-          "summary": "Submit prompt image (GPT Image 2.5) or text video (Kling 3); requires configured model credits. Receipt is not completion: read media +get-generation then +get.",
+          "summary": "Generate an image or a short video from a text prompt; requires configured model credits. Receipt is not completion: read media +get-generation then +get.",
           "supports_dry_run": true,
           "transport": "agent_cli_api"
         },
@@ -17217,7 +17217,7 @@
           "risk_level": "write",
           "shortcut": "+sync",
           "stability": "stable",
-          "summary": "Sync one Late profile's accounts from the platform: refresh each account's name, avatar and status and relink it to its creator account. Repeating it is safe. Needs owner, admin or operator.",
+          "summary": "Sync one publishing profile's accounts from the platform: refresh each account's name, avatar and status and relink it to its creator account. Repeating it is safe. Needs owner, admin or operator.",
           "supports_dry_run": true,
           "transport": "agent_cli_api"
         },
@@ -47319,11 +47319,11 @@
             "description": "Present only when there is something to tell. Finish the user's request, then relay `message`; never paste the raw notice.",
             "properties": {
               "skills": {
-                "description": "Installed Museon Agent Skills were synced or are out of date.",
+                "description": "Installed Museon Agent Skills were synced (updated), are out of date (stale, command), or were edited locally and kept (modified: agent, skill, path; reported once per edit and release).",
                 "type": "object"
               },
               "update": {
-                "description": "A newer stable release exists and was not installed. Tell the user and offer `museoncli upgrade`.",
+                "description": "A newer stable release exists and was not installed. Tell the user and offer `museoncli upgrade`. reason upgrade_failed: the automatic upgrade failed and this command ran on the installed version.",
                 "properties": {
                   "changelog_url": {
                     "type": "string"
@@ -47347,6 +47347,11 @@
                   },
                   "message": {
                     "type": "string"
+                  },
+                  "reason": {
+                    "enum": [
+                      "upgrade_failed"
+                    ]
                   },
                   "upgrade_command": {
                     "type": [
@@ -69265,7 +69270,7 @@
       "risk_level": "write",
       "shortcut": "+generate",
       "stability": "stable",
-      "summary": "Submit prompt image (GPT Image 2.5) or text video (Kling 3); requires configured model credits. Receipt is not completion: read media +get-generation then +get.",
+      "summary": "Generate an image or a short video from a text prompt; requires configured model credits. Receipt is not completion: read media +get-generation then +get.",
       "supports_dry_run": true,
       "transport": "agent_cli_api"
     },
@@ -83295,7 +83300,7 @@
             "type": "boolean"
           },
           "profile_id": {
-            "description": "Late profile ID: the late_profile_id of a bound account (social-account +get), not a MuseOn UUID.",
+            "description": "Publishing profile ID: the late_profile_id of a bound account (social-account +get), not a MuseOn UUID.",
             "minLength": 1,
             "type": "string"
           }
@@ -83366,7 +83371,7 @@
       "risk_level": "write",
       "shortcut": "+sync",
       "stability": "stable",
-      "summary": "Sync one Late profile's accounts from the platform: refresh each account's name, avatar and status and relink it to its creator account. Repeating it is safe. Needs owner, admin or operator.",
+      "summary": "Sync one publishing profile's accounts from the platform: refresh each account's name, avatar and status and relink it to its creator account. Repeating it is safe. Needs owner, admin or operator.",
       "supports_dry_run": true,
       "transport": "agent_cli_api"
     },
@@ -83994,7 +83999,7 @@
         "additionalProperties": false,
         "properties": {
           "account_id": {
-            "description": "ID of the bound-account row (the late_social_accounts id), not a pool account ID. Canonical UUID copied from a previous command response; never a placeholder.",
+            "description": "ID of the bound account (the id social-account +list returns), not a pool account ID. Canonical UUID copied from a previous command response; never a placeholder.",
             "format": "uuid",
             "type": "string"
           },
@@ -103429,11 +103434,18 @@
       },
       "cli": "museoncli upgrade",
       "examples": [
-        "museoncli upgrade"
+        "museoncli upgrade",
+        "museoncli upgrade --to 3.13.0"
       ],
       "execution": "direct",
       "input_schema": {
-        "properties": {},
+        "properties": {
+          "to": {
+            "description": "A stable release (newer or older) to install and pin; automatic upgrades stop until a plain `museoncli upgrade`.",
+            "pattern": "^\\d+\\.\\d+\\.\\d+$",
+            "type": "string"
+          }
+        },
         "required": [],
         "type": "object"
       },
@@ -103444,11 +103456,11 @@
             "description": "Present only when there is something to tell. Finish the user's request, then relay `message`; never paste the raw notice.",
             "properties": {
               "skills": {
-                "description": "Installed Museon Agent Skills were synced or are out of date.",
+                "description": "Installed Museon Agent Skills were synced (updated), are out of date (stale, command), or were edited locally and kept (modified: agent, skill, path; reported once per edit and release).",
                 "type": "object"
               },
               "update": {
-                "description": "A newer stable release exists and was not installed. Tell the user and offer `museoncli upgrade`.",
+                "description": "A newer stable release exists and was not installed. Tell the user and offer `museoncli upgrade`. reason upgrade_failed: the automatic upgrade failed and this command ran on the installed version.",
                 "properties": {
                   "changelog_url": {
                     "type": "string"
@@ -103472,6 +103484,11 @@
                   },
                   "message": {
                     "type": "string"
+                  },
+                  "reason": {
+                    "enum": [
+                      "upgrade_failed"
+                    ]
                   },
                   "upgrade_command": {
                     "type": [
@@ -103555,6 +103572,13 @@
               "message": {
                 "type": "string"
               },
+              "pinned_version": {
+                "description": "The version `museoncli upgrade --to` pinned (uv tool installs): it no longer upgrades itself until a plain `museoncli upgrade`. Null when not pinned.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "previous_version": {
                 "type": [
                   "string",
@@ -103565,6 +103589,7 @@
                 "enum": [
                   "upgraded",
                   "current",
+                  "pinned",
                   "manual",
                   "managed_externally"
                 ]
@@ -103575,6 +103600,7 @@
                   "cached",
                   "outdated",
                   "updated",
+                  "pinned",
                   "check_failed",
                   "disabled",
                   "not_checked",
@@ -103614,7 +103640,7 @@
       "requires_confirmation": false,
       "risk_level": "write",
       "stability": "stable",
-      "summary": "Upgrade to the latest stable release. An official uv tool install verifies and installs it (even with MUSEONCLI_UPDATE_CHECK=0); other installs get status manual and the command to run. Changes only the local CLI.",
+      "summary": "Upgrade to the latest stable release, or with --to install one release and pin it. An official uv tool install verifies and installs it (even with MUSEONCLI_UPDATE_CHECK=0); other installs get status manual and the command to run. Changes only the local CLI.",
       "supports_dry_run": false,
       "transport": "local"
     },
@@ -103640,11 +103666,11 @@
             "description": "Present only when there is something to tell. Finish the user's request, then relay `message`; never paste the raw notice.",
             "properties": {
               "skills": {
-                "description": "Installed Museon Agent Skills were synced or are out of date.",
+                "description": "Installed Museon Agent Skills were synced (updated), are out of date (stale, command), or were edited locally and kept (modified: agent, skill, path; reported once per edit and release).",
                 "type": "object"
               },
               "update": {
-                "description": "A newer stable release exists and was not installed. Tell the user and offer `museoncli upgrade`.",
+                "description": "A newer stable release exists and was not installed. Tell the user and offer `museoncli upgrade`. reason upgrade_failed: the automatic upgrade failed and this command ran on the installed version.",
                 "properties": {
                   "changelog_url": {
                     "type": "string"
@@ -103668,6 +103694,11 @@
                   },
                   "message": {
                     "type": "string"
+                  },
+                  "reason": {
+                    "enum": [
+                      "upgrade_failed"
+                    ]
                   },
                   "upgrade_command": {
                     "type": [
@@ -103754,6 +103785,13 @@
                   "null"
                 ]
               },
+              "pinned_version": {
+                "description": "The version `museoncli upgrade --to` pinned (uv tool installs): it no longer upgrades itself until a plain `museoncli upgrade`. Null when not pinned.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "update": {
                 "description": "The raw release check (status and its details).",
                 "type": "object"
@@ -103764,6 +103802,7 @@
                   "cached",
                   "outdated",
                   "updated",
+                  "pinned",
                   "check_failed",
                   "disabled",
                   "not_checked",

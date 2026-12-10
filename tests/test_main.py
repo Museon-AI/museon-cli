@@ -45,7 +45,7 @@ def test_schema_output_is_utf8_when_host_encoding_is_cp1252() -> None:
 
     payload = json.loads(result.stdout)
     assert payload["ok"] is True
-    assert payload["data"]["commands"]
+    assert payload["data"]["groups"]
 
 
 def test_routines_list_parser_uses_standard_pagination() -> None:
@@ -1362,6 +1362,22 @@ def test_legacy_public_commands_are_removed(argv: list[str]) -> None:
         parse(argv)
 
 
+def test_schema_without_a_name_is_a_small_index(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Regression: the bare `schema` the install guide ran returned ~640 KB."""
+    monkeypatch.setattr(main_module, "load_config", lambda: Config())
+    index = asyncio.run(main_module.dispatch(argparse.Namespace(command="schema", name=None)))
+    assert "commands" not in index["data"]
+    assert len(json.dumps(index)) < 20_000
+    groups = {group["domain"]: group for group in index["data"]["groups"]}
+    assert groups["campaign"]["commands"] > 0 and groups["campaign"]["summary"]
+    assert index["data"]["domains"] == list(groups)
+
+    full = asyncio.run(
+        main_module.dispatch(argparse.Namespace(command="schema", name=None, full=True))
+    )
+    assert set(full["data"]["commands"]) == set(groups)
+
+
 def test_schema_lists_fixed_domains_and_research_commands(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -1372,7 +1388,9 @@ def test_schema_lists_fixed_domains_and_research_commands(
         )
     )
     monkeypatch.setattr(main_module, "load_config", lambda: staff_cfg)
-    result = asyncio.run(main_module.dispatch(argparse.Namespace(command="schema", name=None)))
+    result = asyncio.run(
+        main_module.dispatch(argparse.Namespace(command="schema", name=None, full=True))
+    )
 
     assert result["data"]["domains"] == [
         "research",

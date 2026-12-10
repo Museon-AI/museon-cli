@@ -64,9 +64,6 @@ ideas for our product. Do not publish anything until I approve it.
 
 ## Agent capabilities
 
-This working tree prepares the CLI 2.0 surface; the pinned installation below remains
-at the last published release until a separate release is approved.
-
 | Outcome | Domains |
 | --- | --- |
 | Research public content and Hooks | `research` |
@@ -82,7 +79,9 @@ at the last published release until a separate release is approved.
 | Schedule Agent work and retain run memory | `routines` |
 | Discover organization methodology | `skills` |
 
-Eight bundled Skills teach discovery, research, durable artifacts, account access, Hook analysis, monitoring and routines.
+The bundled workflow Skills (base, research, AI slideshow, Campaigns) teach the Agent
+to route requests, research, run Campaigns and verify results; `museoncli setup`
+installs them and keeps them in step with the CLI without overwriting your own edits.
 The CLI executes atomic operations; the Agent composes workflows. Museon checks user,
 organization role and Campaign scope for every request. Verify writes with
 readback from the owning domain, not with a request receipt alone.
@@ -114,7 +113,6 @@ needs no login. The same guide is published as [`guide.md`](docs/guide.md) and i
 [`llms.txt`](docs/llms.txt).
 
 See [the migration guide](docs/cli-2-migration.md) before replacing an older CLI.
-The HireAICreator domain is included in this unpublished candidate.
 
 ## Organizations only (1.0.0)
 
@@ -182,13 +180,16 @@ shorter `museon` command is an alias for `museoncli`.
 
 ### Version and upgrades
 
-`museoncli version` shows the running version, the latest stable release, how the CLI
-was installed and the command that upgrades it. The official `uv tool` install upgrades
-itself before a command runs; `museoncli upgrade` does it on demand. Installed another
+`museoncli version` (or `museoncli --version`) shows the running version, the latest
+stable release, how the CLI was installed and the command that upgrades it. The official
+`uv tool` install upgrades itself before a command runs; if that upgrade fails, the command
+still runs on the installed version and its JSON says so in `_notice.update`.
+`museoncli upgrade` upgrades on demand, and `museoncli upgrade --to X.Y.Z` installs one
+release and pins it (for CI, for example) until a plain `museoncli upgrade`. Installed another
 way (pip, pipx), the CLI cannot replace itself: every command's JSON then carries
 `_notice.update` with the upgrade command for your Agent to pass on, a terminal gets one
-line a day, and `museoncli upgrade` prints the command. Set `MUSEONCLI_UPDATE_CHECK=0`
-to pin a version; source checkouts and host runtimes are updated by their owner.
+line a day, and `museoncli upgrade` prints the command. `MUSEONCLI_UPDATE_CHECK=0` also
+keeps the installed version; source checkouts and host runtimes are updated by their owner.
 
 <details>
 <summary><strong>Develop Museon CLI</strong></summary>

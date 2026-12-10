@@ -5,6 +5,7 @@ import asyncio
 import json
 import mimetypes
 import os
+import re
 import sys
 from contextvars import ContextVar
 from dataclasses import asdict
@@ -40,6 +41,7 @@ from museoncli.domains import (
     command_executor,
     command_payload,
     get_command_spec,
+    schema_index,
     schema_payload,
 )
 from museoncli.domains._model import hosted_agent_caller
@@ -59,7 +61,7 @@ from museoncli.execution import (
 )
 from museoncli.large_json import render_json
 from museoncli.paging import collect_all_pages, page_info
-from museoncli.setup_agent import SUPPORTED_AGENTS, install_agent_skill, stale_skill_agents
+from museoncli.setup_agent import SUPPORTED_AGENTS, install_agent_skill, skill_drift
 
 
 _API_CONNECT_MAX_ATTEMPTS = 3
@@ -228,6 +230,8 @@ def main(*, update: dict[str, Any] | None = None) -> None:
 def _main(*, update: dict[str, Any] | None) -> None:
     _configure_utf8_stdout()
     argv = sys.argv[1:]
+    if [item for item in argv if item != "--json"] == ["--version"]:
+        argv = ["version"]  # The conventional spelling of `museoncli version`.
     removed = removed_invocation([item for item in argv if item != "--json"])
     if removed is not None:
         # A 1.x command name: answer with its 2.0 replacement instead of argparse's choices.
@@ -308,22 +312,35 @@ def skills_notice(args: argparse.Namespace, update: dict[str, Any] | None) -> di
     Skills that `setup` installed are synced automatically, like the CLI itself; the
     Agent still holds the old text in its conversation, so it is told to re-read it.
     Pinned installs (MUSEONCLI_UPDATE_CHECK=0) are only reminded, on every command.
+    A Skill the user edited is never replaced: the Agent is told once per edit and
+    release (`modified`), and `setup --force` replaces it when the user agrees.
     """
     status = (update or {}).get("status", "managed_externally")
     # Host-managed runtimes and source checkouts ship their Skills themselves.
     if args.command == "setup" or status == "managed_externally":
         return None
     try:
-        stale = stale_skill_agents()
+        signed_in = bool(auth_headers(load_config()))
+    except Exception:  # noqa: BLE001 - Skill maintenance must never break the command
+        return None
+    if not signed_in:
+        # Which Skills belong to this caller depends on who signs in; a staff member
+        # whose login expired must not lose and regain the internal Skills.
+        return None
+    staff = _current_caller_is_staff()
+    try:
+        drift = skill_drift(include_staff=staff)
     except (OSError, RuntimeError):
         return None  # Skill maintenance must never break the user's command.
-    if not stale:
+    stale = drift["stale"]
+    modified = _unannounced_modified_skills(drift["modified"], update)
+    if not stale and not modified:
         return None
     updated = []
     if status != "disabled":
         for agent in stale:
             try:
-                install_agent_skill(agent)
+                install_agent_skill(agent, include_staff=staff)
             except (OSError, RuntimeError):
                 continue
             updated.append(agent)
@@ -346,8 +363,40 @@ def skills_notice(args: argparse.Namespace, update: dict[str, Any] | None) -> di
             f"Installed Museon Agent Skills do not match Museon CLI {__version__}. "
             f"After the current task, run: {command}; then re-read the updated Skill."
         )
+    if modified:
+        notice["modified"] = [
+            {key: item[key] for key in ("agent", "skill", "path")} for item in modified
+        ]
+        names = ", ".join(sorted({item["skill"] for item in modified}))
+        force = " && ".join(
+            f"museoncli setup --agent {agent} --force"
+            for agent in dict.fromkeys(item["agent"] for item in modified)
+        )
+        messages.append(
+            f"The installed {names} differs from Museon CLI {__version__}'s version because "
+            "it was edited locally, so it was kept. Tell the user; only if they want "
+            f"Museon's version (their edits are lost), run: {force}"
+        )
     notice["message"] = " ".join(messages)
     return notice
+
+
+def _unannounced_modified_skills(
+    modified: list[dict[str, str]], update: dict[str, Any] | None
+) -> list[dict[str, str]]:
+    """Edited Skills not yet reported for this edit and this release (then remember them)."""
+    if not modified:
+        return []
+    path = updates.notice_state_path((update or {}).get("install_method") or updates.OTHER)
+    state = updates.read_state(path)
+    seen = state.get("modified_skills")
+    seen = set(seen) if isinstance(seen, list) else set()
+    fresh = [item for item in modified if item["key"] not in seen]
+    if fresh:
+        state["modified_skills"] = sorted(item["key"] for item in modified)
+        if not updates.write_state(path, state):
+            return []  # Without a record the Agent would hear it on every command.
+    return fresh
 
 
 def _configure_utf8_stdout() -> None:
@@ -394,9 +443,19 @@ def build_parser(*, include_staff: bool | None = None) -> argparse.ArgumentParse
         "version",
         help="This CLI's version, the latest release, and how to upgrade.",
     )
-    sub.add_parser(
+    upgrade = sub.add_parser(
         "upgrade",
         help="Upgrade to the latest stable release, or print the command your installer needs.",
+        # Bootstrap installs before parsing: it must read --to exactly as this parser does.
+        allow_abbrev=False,
+    )
+    upgrade.add_argument(
+        "--to",
+        metavar="X.Y.Z",
+        help=(
+            "Install this stable release (newer or older) and pin it: automatic upgrades stop "
+            "until a plain `museoncli upgrade`."
+        ),
     )
     guide_parser = sub.add_parser(
         "guide",
@@ -420,10 +479,11 @@ def build_parser(*, include_staff: bool | None = None) -> argparse.ArgumentParse
     sub.add_parser("health", help="Check that the Museon API answers.")
     schema = sub.add_parser(
         "schema",
-        help="Describe commands: one command's inputs and outputs, a domain, or every command.",
+        help="Describe commands: an index of the domains, one domain, or one command.",
         description=(
-            "Describe commands. NAME is a capability key (hireaicreator.video-get), "
-            "a domain (hireaicreator), or a CLI path (hireaicreator video +get)."
+            "Describe commands. No NAME: the domains and how many commands each has. NAME is "
+            "a capability key (campaign.list), a domain (campaign), or a CLI path "
+            "(campaign +list). --full: every command's full schema (large)."
         ),
     )
     schema.add_argument("name", nargs="?")
@@ -439,6 +499,11 @@ def build_parser(*, include_staff: bool | None = None) -> argparse.ArgumentParse
         metavar="WORD",
         help="Rank commands by these words (compact entries).",
     )
+    schema.add_argument(
+        "--full",
+        action="store_true",
+        help="With no NAME: every command's full schema instead of the domain index.",
+    )
 
     setup = sub.add_parser("setup", help="Install the bundled Agent Skills for a host Agent.")
     setup.add_argument(
@@ -449,7 +514,14 @@ def build_parser(*, include_staff: bool | None = None) -> argparse.ArgumentParse
         choices=["auto", "all", *SUPPORTED_AGENTS],
         help="Install the bundled Skill for a detected or named host Agent.",
     )
-    setup.add_argument("--force", action="store_true")
+    setup.add_argument(
+        "--force",
+        action="store_true",
+        help=(
+            "Also replace Skills edited locally and same-named folders setup did not "
+            "install (their content is lost)."
+        ),
+    )
 
     config = sub.add_parser("config", help="Read or set the API and site URLs.")
     config_sub = config.add_subparsers(dest="config_command", required=True)
@@ -514,12 +586,21 @@ async def dispatch(args: argparse.Namespace) -> dict[str, Any] | None:
             }
         }
     if args.command == "upgrade":
+        target = getattr(args, "to", None)
+        if target is not None and not re.fullmatch(r"\d+\.\d+\.\d+", target):
+            raise UsageError(
+                "--to takes a stable release version such as 3.13.0", command="upgrade"
+            )
         # Bootstrap already installed a uv tool release before dispatch; report it.
-        return {"data": updates.upgrade_result(_ACTIVE_UPDATE.get())}
+        return {"data": updates.upgrade_result(_ACTIVE_UPDATE.get(), target)}
     if args.command == "config":
         return await dispatch_config(args)
     if args.command == "setup":
-        return {"data": install_agent_skill(args.agent, force=args.force)}
+        return {
+            "data": install_agent_skill(
+                args.agent, force=args.force, include_staff=_current_caller_is_staff()
+            )
+        }
     if args.command == "auth":
         return await dispatch_auth(args, cfg)
     if args.command == "health":
@@ -544,6 +625,8 @@ async def dispatch(args: argparse.Namespace) -> dict[str, Any] | None:
             }
         if getattr(args, "compact", False):
             return {"data": guide.compact_schema(name, include_staff=show_staff)}
+        if name is None and not getattr(args, "full", False):
+            return {"data": schema_index(include_staff=show_staff)}
         return {"data": schema_payload(name, include_staff=show_staff)}
     if getattr(args, "domain_command", None):
         return await dispatch_domain_command(args, cfg)

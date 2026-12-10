@@ -50,7 +50,7 @@ See: `organizations`
 `museoncli guide find-a-command` · when: which command; how do I; find command; help; schema; 用什么命令; 怎么做; 命令
 
 1. `museoncli guide [<task-id>] [--search <words>]` (read): No argument: chapters and tasks; a task id: its steps; --search: tasks and commands for the user's words.
-2. `museoncli schema [<command>] [--compact] [--search <words>]` (read): schema <command> for one command's inputs; --compact --search <words> for a short ranked list.
+2. `museoncli schema [<command>] [--compact] [--search <words>] [--full]` (read): schema <command> for one command's inputs; --compact --search <words> for a short ranked list.
 
 See: `which-one`, `renamed`
 

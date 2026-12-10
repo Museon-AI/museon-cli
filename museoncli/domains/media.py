@@ -142,13 +142,13 @@ def _generate_payload(args: argparse.Namespace) -> dict[str, Any]:
             raise ValueError("image uses 1024x1024; video options are not accepted")
         model = args.model or "gpt-image-2.5-flare"
         if model == "kling-3.0-standard":
-            raise ValueError("Kling is a video model")
+            raise ValueError("kling-3.0-standard is a video model")
     else:
         model = args.model or "kling-3.0-standard"
         if model != "kling-3.0-standard":
             raise ValueError("video requires kling-3.0-standard")
         if args.duration_seconds is not None and not 3 <= args.duration_seconds <= 15:
-            raise ValueError("Kling duration must be 3–15 seconds")
+            raise ValueError("video duration must be 3–15 seconds")
     return _without_none(
         {
             "type": args.type,
@@ -205,7 +205,7 @@ def _generation_specs() -> list[CommandSpec]:
             domain=Domain.MEDIA,
             shortcut="+generate",
             risk_level="write",
-            summary="Submit prompt image (GPT Image 2.5) or text video (Kling 3); requires configured model credits. Receipt is not completion: read media +get-generation then +get.",
+            summary="Generate an image or a short video from a text prompt; requires configured model credits. Receipt is not completion: read media +get-generation then +get.",
             execution="direct",
             adapter_tool_name="media_generate",
             input_schema={

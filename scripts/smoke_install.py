@@ -124,7 +124,12 @@ def smoke_install(wheel: Path) -> None:
             }
         )
         version = _parse_envelope(_run([str(command), "version"], env=env))
-        schema = _parse_envelope(_run([str(command), "schema"], env=env))
+        index = _parse_envelope(_run([str(command), "schema"], env=env))
+        index_data = index.get("data", {})
+        # The bare `schema` the install guide runs is a small domain index, not the catalog.
+        if "commands" in index_data or not index_data.get("groups"):  # type: ignore[operator]
+            raise RuntimeError(f"bare schema is not a domain index: {sorted(index_data)!r}")
+        schema = _parse_envelope(_run([str(command), "schema", "--full"], env=env))
         _assert_guide_works(command, env)
         _run([str(command), "--help"], env=env)
         installed = _parse_envelope(
@@ -162,7 +167,9 @@ def smoke_install(wheel: Path) -> None:
         )
         staff_env = dict(env)
         staff_env["MUSEONCLI_CONFIG"] = str(staff_config)
-        staff_schema = _parse_envelope(_run([str(command), "schema"], env=staff_env))
+        staff_schema = _parse_envelope(
+            _run([str(command), "schema", "--full"], env=staff_env)
+        )
         staff_commands = staff_schema.get("data", {}).get("commands", {})  # type: ignore[union-attr]
         staff_name_list = [entry["name"] for items in staff_commands.values() for entry in items]
         staff_names = frozenset(staff_name_list)
