@@ -35,7 +35,7 @@ museoncli version
 ```
 
 `museoncli version` checks the latest stable release on every call (an official
-`uv tool` installation installs it first). It reports `current`, `latest`,
+`uv tool` installation installs it first; a pinned one does not check). It reports `current`, `latest`,
 `install_method` (`uv_tool`, `pipx`, `uv_pip`, `pip`, `other`, `source` or
 `managed`), `upgrade_command`, `changelog_url` and `update_status`;
 `data.update` keeps the raw result of the check.
@@ -108,7 +108,8 @@ Run only the command matching the current Agent. A successful result reports
 each bundled workflow Skill as `installed` or `current` and includes its
 destination path.
 
-Installed Skills stay in step with the CLI. When a command syncs them, its
+While a login is active, installed Skills stay in step with the CLI. When a
+command syncs them, its
 JSON carries `_notice.skills.updated`; re-read the Skill you are using. A Skill
 the user edited is never overwritten: setup and the sync keep it, and
 `_notice.skills.modified` names it. Ask the user before running
