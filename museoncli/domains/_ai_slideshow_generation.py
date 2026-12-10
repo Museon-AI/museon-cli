@@ -19,6 +19,7 @@ from museoncli.domains._shared import (
 
 
 GENERATION_TYPE_CHOICES = ["slideshow"]
+IDEMPOTENCY_KEY_MAX_LENGTH = 240
 
 
 def _add_generation_create_arguments(parser: argparse.ArgumentParser) -> None:
@@ -32,6 +33,7 @@ def _add_generation_create_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--notes", default="")
     parser.add_argument("--custom-prompt")
     parser.add_argument("--metadata-json")
+    parser.add_argument("--idempotency-key")
     parser.add_argument("--dry-run", action="store_true")
 
 
@@ -57,6 +59,13 @@ def _build_generation_create_arguments(args: argparse.Namespace) -> dict[str, An
             }
         )
     )
+    if args.idempotency_key is not None:
+        idempotency_key = args.idempotency_key.strip()
+        if not idempotency_key or len(idempotency_key) > IDEMPOTENCY_KEY_MAX_LENGTH:
+            raise ValueError(
+                f"--idempotency-key must contain 1–{IDEMPOTENCY_KEY_MAX_LENGTH} characters."
+            )
+        payload["idempotency_key"] = idempotency_key
     _validate_generation_create_source(payload)
     return payload
 
@@ -139,6 +148,15 @@ def _generation_create_input_schema() -> dict[str, Any]:
             "product_id": {"type": ["string", "null"], "minLength": 1},
             "custom_prompt": {"type": "string", "maxLength": 4000},
             "metadata": {"type": "object"},
+            "idempotency_key": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": IDEMPOTENCY_KEY_MAX_LENGTH,
+                "description": (
+                    "Reuse the same key when retrying: the retry returns the generation the "
+                    "first request started instead of starting (and charging for) another."
+                ),
+            },
             "dry_run": {"type": "boolean", "default": False},
         },
         "required": ["format_id", "content_topic_id", "persona_id"],
@@ -198,7 +216,9 @@ def specs() -> list[CommandSpec]:
                 "ready-made generation ref and a recommended wakeup delay. Present the ref "
                 "in the current final response, tell the customer generation is in progress "
                 "and the link shows live progress, then use the returned delay for the next "
-                "status check instead of choosing one yourself."
+                "status check instead of choosing one yourself. Each generation spends "
+                "credits: pass --idempotency-key and reuse it on a retry after a timeout, "
+                "so the retry returns the same generation instead of starting another."
             ),
             risk_level="write",
             execution="async_run",
@@ -218,6 +238,10 @@ def specs() -> list[CommandSpec]:
                     "museoncli ai-slideshow generation +create --type slideshow --format-id <format_id> "
                     "--topic-id <topic_id> --persona-id <persona_id> "
                     "--notes 'Focus on the before/after proof.'"
+                ),
+                (
+                    "museoncli ai-slideshow generation +create --type slideshow --format-id <format_id> "
+                    "--topic-id <topic_id> --persona-id <persona_id> --idempotency-key launch-post-01"
                 ),
             ],
             add_arguments=_add_generation_create_arguments,

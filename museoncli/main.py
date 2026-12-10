@@ -173,6 +173,9 @@ _EXIT_CODE_BY_REASON = {
 _RETRYABLE_REASONS = frozenset(
     {"service_unavailable", "server_error", "rate_limited", "network_error"}
 )
+# Server codes that are retryable whatever their category: a request holding the same
+# idempotency key is still running, so retrying the same command shortly is right.
+_RETRYABLE_SERVER_CODES = frozenset({"idempotency_key_in_progress"})
 
 
 class ConfirmationRequired(RuntimeError):
@@ -1385,7 +1388,9 @@ def error_envelope(exc: Exception, *, command: str | None) -> tuple[dict[str, An
     if isinstance(exc, RemovedCommandError):
         error["replacement"] = exc.replacement
         error["hint"] = f"Run `{exc.replacement} --help`."
-    error["retryable"] = reason in _RETRYABLE_REASONS
+    error["retryable"] = (
+        reason in _RETRYABLE_REASONS or error.get("server_code") in _RETRYABLE_SERVER_CODES
+    )
     payload: dict[str, Any] = {
         "ok": False,
         "command": command,
