@@ -100,12 +100,12 @@
           "domain": "agentic-campaign",
           "execution": "direct",
           "name": "agentic-campaign.plan-extra-post",
-          "requires_confirmation": false,
+          "requires_confirmation": true,
           "resource": "plan",
           "risk_level": "write",
           "shortcut": "+extra-post",
           "stability": "stable",
-          "summary": "Schedule one more post for one member account of a Plan, outside its daily cadence (for example to make up a missed day). The post uses one of the Plan's current reference pairs (--element-id, or the Plan's rotation when omitted), is generated and published by Museon like the daily posts, and neither replaces nor occupies that day's daily post. The account must be a member with automatic execution enabled, and --scheduled-at (ISO-8601 with offset) at least 30 minutes ahead. Use this instead of `ai-slideshow publish` schedules for Agentic Campaign accounts.",
+          "summary": "Schedule one more post for one member account of a Plan, outside its daily cadence (for example to make up a missed day). The post uses one of the Plan's current reference pairs (--element-id, or the Plan's rotation when omitted), is generated and published by Museon like the daily posts, and neither replaces nor occupies that day's daily post. The account must be a member with automatic execution enabled, and --scheduled-at (ISO-8601 with offset) at least 30 minutes ahead. Use this instead of `ai-slideshow publish` schedules for Agentic Campaign accounts. The post goes out in public, so it needs --yes.",
           "supports_dry_run": true,
           "transport": "agent_cli_api"
         },
@@ -23601,7 +23601,7 @@
       "cli": "museoncli agentic-campaign plan +extra-post",
       "domain": "agentic-campaign",
       "examples": [
-        "museoncli agentic-campaign plan +extra-post --campaign-id 11111111-1111-4111-8111-111111111111 --plan-id 33333333-3333-4333-8333-333333333333 --account-id 44444444-4444-4444-8444-444444444444 --scheduled-at 2026-11-17T15:00:00+00:00 --idempotency-key makeup-20261114"
+        "museoncli agentic-campaign plan +extra-post --campaign-id 11111111-1111-4111-8111-111111111111 --plan-id 33333333-3333-4333-8333-333333333333 --account-id 44444444-4444-4444-8444-444444444444 --scheduled-at 2026-11-17T15:00:00+00:00 --idempotency-key makeup-20261114 --yes"
       ],
       "execution": "direct",
       "input_schema": {
@@ -23725,12 +23725,12 @@
         ],
         "type": "object"
       },
-      "requires_confirmation": false,
+      "requires_confirmation": true,
       "resource": "plan",
       "risk_level": "write",
       "shortcut": "+extra-post",
       "stability": "stable",
-      "summary": "Schedule one more post for one member account of a Plan, outside its daily cadence (for example to make up a missed day). The post uses one of the Plan's current reference pairs (--element-id, or the Plan's rotation when omitted), is generated and published by Museon like the daily posts, and neither replaces nor occupies that day's daily post. The account must be a member with automatic execution enabled, and --scheduled-at (ISO-8601 with offset) at least 30 minutes ahead. Use this instead of `ai-slideshow publish` schedules for Agentic Campaign accounts.",
+      "summary": "Schedule one more post for one member account of a Plan, outside its daily cadence (for example to make up a missed day). The post uses one of the Plan's current reference pairs (--element-id, or the Plan's rotation when omitted), is generated and published by Museon like the daily posts, and neither replaces nor occupies that day's daily post. The account must be a member with automatic execution enabled, and --scheduled-at (ISO-8601 with offset) at least 30 minutes ahead. Use this instead of `ai-slideshow publish` schedules for Agentic Campaign accounts. The post goes out in public, so it needs --yes.",
       "supports_dry_run": true,
       "transport": "agent_cli_api"
     },

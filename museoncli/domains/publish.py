@@ -12,7 +12,7 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from museoncli.domains._model import CommandSpec, Domain
-from museoncli.domains._org_commands import api_error_type
+from museoncli.domains._org_commands import api_error_type, preview_route_missing
 from museoncli.domains.hireaicreator import (
     B,
     DT,
@@ -133,12 +133,6 @@ def _check_items(payload: dict[str, Any]) -> None:
         raise ValueError(f"A batch holds at most {_MAX_POSTS} posts (videos x accounts)")
 
 
-def _route_missing(exc: Exception) -> bool:
-    """An API that predates the preview route: FastAPI's own 404 or 405, not a resource's."""
-    status = getattr(exc, "status_code", None)
-    return status == 405 or (status == 404 and getattr(exc, "detail", None) == "Not Found")
-
-
 async def _preview(ctx: CommandContext) -> dict[str, Any]:
     """Ask the server to check the batch as +schedule would, uploading and creating nothing.
 
@@ -186,7 +180,7 @@ async def _preview(ctx: CommandContext) -> dict[str, Any]:
             ctx.cfg, "POST", "/pool-accounts/publish/preview", json_body=body, unwrap_success=False
         )
     except api_error_type() as exc:
-        if not _route_missing(exc):
+        if not preview_route_missing(exc):
             raise
         checked = None
         warnings.append(
@@ -196,7 +190,8 @@ async def _preview(ctx: CommandContext) -> dict[str, Any]:
     if local_files:
         warnings.append(
             f"{len(local_files)} local file(s) upload only with --yes; the server checked their "
-            "posts without the files."
+            "posts without the files, so it did not check that a photo set can go to its "
+            "accounts, nor music_url."
         )
     return {
         "command": ctx.spec.schema_name,

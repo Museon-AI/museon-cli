@@ -55,7 +55,7 @@ def _add_artifact_public_share_arguments(parser: argparse.ArgumentParser) -> Non
 
 def _add_artifact_delete_arguments(parser: argparse.ArgumentParser) -> None:
     _add_common_adapter_arguments(parser)
-    parser.add_argument("--id", dest="artifact_id", required=True)
+    parser.add_argument("--id", "--artifact-id", dest="artifact_id", required=True)
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--yes", action="store_true")
 

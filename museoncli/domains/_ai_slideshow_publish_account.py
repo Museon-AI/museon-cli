@@ -9,7 +9,7 @@ from typing import Any
 
 from museoncli.config import Config
 from museoncli.domains._model import CommandSpec, Domain
-from museoncli.domains._org_commands import api_error_type
+from museoncli.domains._org_commands import api_error_type, preview_route_missing
 from museoncli.domains._shared import (
     _add_common_adapter_arguments,
     _async_output_schema,
@@ -110,7 +110,7 @@ def _build_social_account_config_update_arguments(args: argparse.Namespace) -> d
             "--require-approval-before-publish, --no-require-approval-before-publish, "
             "--output-language, or --required-hashtags."
         )
-    payload["dry_run"] = bool(getattr(args, "dry_run", False))
+    payload["dry_run"] = bool(getattr(args, "dry_run", False) or payload.get("dry_run"))
     return payload
 
 
@@ -188,7 +188,7 @@ def _build_social_account_config_batch_update_arguments(
         if not isinstance(account_updates, list) or not account_updates:
             raise ValueError("--account-updates must be a non-empty JSON array")
         payload["account_updates"] = account_updates
-        payload["dry_run"] = bool(getattr(args, "dry_run", False))
+        payload["dry_run"] = bool(getattr(args, "dry_run", False) or payload.get("dry_run"))
         return payload
 
     ids = [part.strip() for part in (args.ids or "").split(",") if part.strip()]
@@ -212,7 +212,7 @@ def _build_social_account_config_batch_update_arguments(
             "--require-approval-before-publish, or --no-require-approval-before-publish."
         )
     payload["account_updates"] = [{"account_id": account_id, **uniform} for account_id in ids]
-    payload["dry_run"] = bool(getattr(args, "dry_run", False))
+    payload["dry_run"] = bool(getattr(args, "dry_run", False) or payload.get("dry_run"))
     return payload
 
 
@@ -1187,7 +1187,7 @@ async def _execute_config_batch_update(ctx: CommandContext) -> Any:
                 )
             )
         except api_error_type() as exc:
-            if getattr(exc, "status_code", None) not in (404, 405):
+            if not preview_route_missing(exc):
                 raise
             checked = None
         return {
@@ -1196,6 +1196,16 @@ async def _execute_config_batch_update(ctx: CommandContext) -> Any:
             "turns_approval_off": _turns_approval_off(arguments),
             "server_check": checked,
             "account_updates": account_updates,
+            **(
+                {}
+                if checked is not None
+                else {
+                    "warning": (
+                        "This Museon API has no settings preview yet: which accounts would be "
+                        "updated or skipped was not checked on the server."
+                    )
+                }
+            ),
         }
     return agent_domain_result(
         await api_data(

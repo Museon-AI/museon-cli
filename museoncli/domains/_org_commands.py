@@ -156,6 +156,12 @@ def with_notes(fn: Callable[[CommandContext], Any]) -> Executor:
     return run
 
 
+def preview_route_missing(exc: Exception) -> bool:
+    """An API that predates a preview route: FastAPI's own 404 or 405, not a resource's."""
+    status = getattr(exc, "status_code", None)
+    return status == 405 or (status == 404 and getattr(exc, "detail", None) == "Not Found")
+
+
 def api_error_type() -> type[Exception]:
     # Late import: museoncli.main imports the domain registry.
     from museoncli.main import ApiRequestError

@@ -241,8 +241,25 @@ def test_bulk_config_without_yes_asks_the_server_preview_only(cli_run) -> None:
 @pytest.mark.parametrize(
     "argv",
     [
-        ["+activate-version", "--id", ID, "--version-id", ID],
+        ["ai-slideshow", "publish", "+activate-version", "--id", ID, "--version-id", ID],
         [
+            "agentic-campaign",
+            "plan",
+            "+extra-post",
+            "--campaign-id",
+            ID,
+            "--plan-id",
+            ID,
+            "--account-id",
+            ID,
+            "--scheduled-at",
+            "2030-01-01T10:00:00+00:00",
+            "--idempotency-key",
+            "makeup-1",
+        ],
+        [
+            "ai-slideshow",
+            "publish",
             "+create-schedule",
             "--id",
             ID,
@@ -258,7 +275,7 @@ def test_bulk_config_without_yes_asks_the_server_preview_only(cli_run) -> None:
 def test_commands_that_schedule_posts_refuse_without_yes(cli_run, argv: list[str]) -> None:
     server = Server({})
 
-    code, result = cli_run(server, "ai-slideshow", "publish", *argv)
+    code, result = cli_run(server, *argv)
 
     assert code == cli.EXIT_FAILURE
     assert result["reason"] == "confirmation_required"
