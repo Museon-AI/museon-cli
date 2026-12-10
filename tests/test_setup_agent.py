@@ -37,6 +37,14 @@ def _as_older_release(skill_dir: Path) -> None:
     (skill_dir / INSTALL_RECORD).write_text(json.dumps(record))
 
 
+def _signed_in(monkeypatch: pytest.MonkeyPatch, cli, *, staff: bool = False) -> None:
+    from museoncli.config import Config
+
+    monkeypatch.setattr(cli, "load_config", Config)
+    monkeypatch.setattr(cli, "auth_headers", lambda _: {"Authorization": "Bearer test"})
+    monkeypatch.setattr(cli, "_current_caller_is_staff", lambda: staff)
+
+
 def _edit(skill_dir: Path) -> None:
     skill = skill_dir / "SKILL.md"
     skill.write_text(skill.read_text() + "\nMy team's own rule.\n")
@@ -196,7 +204,7 @@ def test_cli_syncs_stale_skills_unless_updates_are_pinned(
     import museoncli.main as cli
     from museoncli.main import with_notice
 
-    monkeypatch.setattr(cli, "_current_caller_is_staff", lambda: False)
+    _signed_in(monkeypatch, cli)
 
     install_agent_skill("codex")
     _as_older_release(Path(os.environ["CODEX_HOME"]) / "skills" / "museon-research")
@@ -327,7 +335,7 @@ def test_cli_tells_the_agent_about_an_edited_skill_once(
     from museoncli.main import with_notice
 
     monkeypatch.setenv("MUSEONCLI_CONFIG", str(tmp_path / "home" / "config.json"))
-    monkeypatch.setattr(cli, "_current_caller_is_staff", lambda: False)
+    _signed_in(monkeypatch, cli)
 
     research = Path(os.environ["CODEX_HOME"]) / "skills" / "museon-research"
     install_agent_skill("codex")
@@ -348,3 +356,20 @@ def test_released_digests_cover_every_bundled_skill() -> None:
     released = _released_digests()
     assert set(released) == set(MANAGED_SKILLS)
     assert all(released[name] for name in MANAGED_SKILLS)
+
+
+def test_cli_does_not_sync_skills_while_signed_out(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A staff member whose login expired keeps the internal Skills (no remove/reinstall)."""
+    import argparse
+    import os
+
+    import museoncli.main as cli
+    from museoncli.config import Config
+
+    install_agent_skill("codex", include_staff=True)
+    monkeypatch.setattr(cli, "load_config", Config)  # No credential.
+    args = argparse.Namespace(command="auth")
+    assert cli.with_notice({"ok": True}, args, {"status": "current"}) == {"ok": True}
+    assert (Path(os.environ["CODEX_HOME"]) / "skills" / HIREAICREATOR / "SKILL.md").is_file()

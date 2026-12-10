@@ -319,6 +319,14 @@ def skills_notice(args: argparse.Namespace, update: dict[str, Any] | None) -> di
     # Host-managed runtimes and source checkouts ship their Skills themselves.
     if args.command == "setup" or status == "managed_externally":
         return None
+    try:
+        signed_in = bool(auth_headers(load_config()))
+    except Exception:  # noqa: BLE001 - Skill maintenance must never break the command
+        return None
+    if not signed_in:
+        # Which Skills belong to this caller depends on who signs in; a staff member
+        # whose login expired must not lose and regain the internal Skills.
+        return None
     staff = _current_caller_is_staff()
     try:
         drift = skill_drift(include_staff=staff)
@@ -365,8 +373,8 @@ def skills_notice(args: argparse.Namespace, update: dict[str, Any] | None) -> di
             for agent in dict.fromkeys(item["agent"] for item in modified)
         )
         messages.append(
-            f"Museon CLI {__version__} ships a newer version of {names}, but the installed "
-            "copy was edited locally, so it was kept. Tell the user; only if they want "
+            f"The installed {names} differs from Museon CLI {__version__}'s version because "
+            "it was edited locally, so it was kept. Tell the user; only if they want "
             f"Museon's version (their edits are lost), run: {force}"
         )
     notice["message"] = " ".join(messages)
@@ -438,6 +446,8 @@ def build_parser(*, include_staff: bool | None = None) -> argparse.ArgumentParse
     upgrade = sub.add_parser(
         "upgrade",
         help="Upgrade to the latest stable release, or print the command your installer needs.",
+        # Bootstrap installs before parsing: it must read --to exactly as this parser does.
+        allow_abbrev=False,
     )
     upgrade.add_argument(
         "--to",

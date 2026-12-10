@@ -34,10 +34,11 @@ First, check whether Museon CLI is already available:
 museoncli version
 ```
 
-`museoncli version` always checks the latest stable release. It reports
-`current`, `latest`, `install_method` (`uv_tool`, `pipx`, `uv_pip`, `pip`,
-`other`, `source` or `managed`), `upgrade_command`, `changelog_url` and
-`update_status`; `data.update` keeps the raw result of the check.
+`museoncli version` checks the latest stable release on every call (an official
+`uv tool` installation installs it first). It reports `current`, `latest`,
+`install_method` (`uv_tool`, `pipx`, `uv_pip`, `pip`, `other`, `source` or
+`managed`), `upgrade_command`, `changelog_url` and `update_status`;
+`data.update` keeps the raw result of the check.
 
 If the output has no `data.update`, the installed CLI predates automatic
 upgrades: reinstall it once with the official wheel command below plus `--force`,
@@ -68,10 +69,12 @@ If the command is unavailable:
   upgrade, the command continues on the new version with the same login and
   organization, and the next JSON output carries `_notice.updated` once (`from`,
   `to`, `changelog_url`, `highlights`).
-- If GitHub cannot be reached, or an upgrade cannot be installed, the command
-  runs on the installed version. Its JSON carries `_notice.update` with the
-  newer release and `upgrade_command`; tell the user after finishing the task.
-  Upgrade logs go to stderr; stdout stays JSON.
+- If GitHub cannot be reached, the command runs on the installed version and
+  stderr says the check did not complete. If a newer release is found but
+  cannot be installed, the command also runs on the installed version, and its
+  JSON carries `_notice.update` with `reason: upgrade_failed` and
+  `upgrade_command`; tell the user after finishing the task. Upgrade logs go to
+  stderr; stdout stays JSON.
 - Installed with pip, pipx or another installer, the CLI cannot replace itself.
   Once a newer release is known, every command's JSON carries `_notice.update`
   (with `upgrade_command` and `message`). These installs never wait on the
@@ -79,7 +82,9 @@ If the command is unavailable:
   a later command. `museoncli upgrade` prints the command to run.
 - An interactive terminal also gets one stderr line (the newer-release line at
   most once a day); pipes, CI and `MUSEONCLI_UPDATE_CHECK=0` get none.
-- Set `MUSEONCLI_UPDATE_CHECK=0` to keep a fixed version or to work fully
+- `museoncli upgrade --to <version>` installs that release and pins it: the
+  CLI stops upgrading itself until a plain `museoncli upgrade`. Set
+  `MUSEONCLI_UPDATE_CHECK=0` to keep a fixed version or to work fully
   offline. Source checkouts and Museon-hosted Agent runtimes are updated by
   their owners; automatic upgrades never modify them.
 

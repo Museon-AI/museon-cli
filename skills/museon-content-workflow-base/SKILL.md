@@ -107,4 +107,4 @@ or input error. Only `agentic-campaign` and `hireaicreator` still document their
 | UGC briefs, brief assignments and creative brief links (`ugc`) | `museon-content-workflow-campaigns` |
 | Tasks, creator conversations, creators, client reports (`ugc`), analytics boards (`analytics`), organization members and billing (`organization`) | `museon-content-workflow-campaigns` |
 | Reusable slideshow assets, generation and publish | `museon-content-workflow-ai-slideshow` |
-| HireAICreator content planning, editing and delivery | `museon-content-workflow-hireaicreator` |
+| HireAICreator content planning, editing and delivery (Museon staff only) | `museon-content-workflow-hireaicreator` |

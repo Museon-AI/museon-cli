@@ -775,3 +775,59 @@ def test_dash_dash_version_is_the_version_command(installed, monkeypatch, capsys
     assert "cli_version" in payload["data"]
     assert payload["data"]["current"] == CURRENT
     assert payload["data"]["latest"] == LATEST  # Forced check, as `museoncli version`.
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [["upgrade", "--t", "0.21.0"], ["upgrade", "--to"], ["upgrade", "--to", ""], ["upgrade", "x"]],
+)
+def test_upgrade_arguments_argparse_rejects_install_nothing(tool, monkeypatch, argv):
+    monkeypatch.setattr(updates, "_release", lambda tag=None: pytest.fail("network"))
+    assert updates.ensure_latest(argv)["status"] == "not_checked"
+
+
+def test_failed_upgrade_is_recorded_before_the_lock_is_released(tool, monkeypatch):
+    cache = tool[0].parent / ".museoncli-update.json"
+
+    def run(command, **kwargs):
+        if command[0] == "/test/uv":
+            raise subprocess.CalledProcessError(1, command)
+        return subprocess.CompletedProcess(command, 0, stdout=CURRENT)
+
+    def on_disk(**_):
+        # Commands waiting on the lock must already see the failure (no second attempt).
+        assert json.loads(cache.read_text())["failed_upgrade_to"] == LATEST
+        return CURRENT
+
+    monkeypatch.setattr(updates.subprocess, "run", run)
+    monkeypatch.setattr(updates, "_installed_version", on_disk)
+    assert updates.ensure_latest(["health"])["reason"] == "upgrade_failed"
+
+
+def test_untouched_package_runs_without_probing_the_disk(tool, monkeypatch):
+    manifest = release()
+    manifest["assets"][0]["digest"] = "sha256:" + "0" * 64
+    monkeypatch.setattr(updates, "_release", lambda: manifest)
+    monkeypatch.setattr(updates, "_installed_version", lambda **_: pytest.fail("probed"))
+    assert updates.ensure_latest(["health"])["reason"] == "upgrade_failed"
+
+
+def test_rate_limited_release_lookup_is_not_called_unpublished(tool, monkeypatch):
+    def limited(tag=None):
+        request = httpx.Request("GET", "https://api.github.com/")
+        raise httpx.HTTPStatusError(
+            "403", request=request, response=httpx.Response(403, request=request)
+        )
+
+    monkeypatch.setattr(updates, "_release", limited)
+    with pytest.raises(RuntimeError, match="network_error"):
+        updates.ensure_latest(["upgrade", "--to", "0.21.0"])
+
+
+def test_released_wheels_say_whether_they_honour_a_pin():
+    """`--to` reads this marker from the release wheel; renaming it breaks pinning."""
+    assert "def pinned_version" in Path(updates.__file__).read_text(encoding="utf-8")
+
+
+def test_pin_lives_in_the_tool_environment(tool):
+    assert updates._pin_path().parent == tool[0].resolve()

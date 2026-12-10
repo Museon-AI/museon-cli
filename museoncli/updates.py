@@ -258,8 +258,9 @@ def _cache_failed_upgrade(path: Path, current: str, target: str) -> None:
 
 
 def _pin_path() -> Path:
-    # Next to the uv tool's update cache: it outlives reinstalling the tool.
-    return Path(sys.prefix).resolve().parent / ".museoncli-pin.json"
+    # Inside the tool environment: `uv pip install` keeps it, while uninstalling or
+    # reinstalling the tool (uv tool install --force) drops it with the environment.
+    return Path(sys.prefix).resolve() / ".museoncli-pin.json"
 
 
 def pinned_version() -> str | None:
@@ -325,9 +326,13 @@ def _record_upgrade(method: str, previous: str, latest: str, highlights: list[st
 class UpgradeFailed(RuntimeError):
     """Installing a release failed; `target` is the release that was being installed."""
 
-    def __init__(self, message: str, *, target: str | None = None) -> None:
+    def __init__(
+        self, message: str, *, target: str | None = None, installer_ran: bool = False
+    ) -> None:
         super().__init__(message)
         self.target = target
+        # False: the installed package was never touched, so it is safe to run as is.
+        self.installer_ran = installer_ran
 
 
 def _install(
@@ -350,6 +355,7 @@ def _install(
             "cli_update_failed: uv is required to upgrade this installation", target=latest
         )
     print(f"Museon CLI: installing {latest} ({__version__} -> {latest})...", file=sys.stderr)
+    installer_ran = False
     try:
         # uv tool install does not enforce URL hash fragments. Verify the exact
         # bytes ourselves, then install that file (not a second network fetch).
@@ -381,6 +387,7 @@ def _install(
         # The uv-owned launchers and Python executable stay in place. Replacing
         # those running executables is forbidden on Windows; only update the
         # package inside this already-identified tool environment.
+        installer_ran = True
         subprocess.run(
             [
                 uv,
@@ -402,7 +409,9 @@ def _install(
         installed = _installed_version(strict=True)
         if installed != latest:
             raise UpgradeFailed(
-                "cli_update_failed: installed version did not match the release", target=latest
+                "cli_update_failed: installed version did not match the release",
+                target=latest,
+                installer_ran=True,
             )
         for previous in cache_dir.glob("museoncli-*-py3-none-any.whl"):
             if previous != verified:
@@ -417,6 +426,7 @@ def _install(
             f"cli_update_failed: could not install Museon CLI {latest}. "
             f'Retry, or run uv tool install "{url}" --force.',
             target=latest,
+            installer_ran=installer_ran,
         ) from exc
 
 
@@ -429,22 +439,24 @@ def _wheel_honours_pin(wheel: Path) -> bool:
         return False
 
 
-def _installed_version(*, strict: bool = False) -> str | None:
-    """The museoncli version on disk, read by a fresh interpreter (not this process's)."""
+def _installed_version(*, strict: bool = False, importable: bool = False) -> str | None:
+    """The museoncli version on disk, read by a fresh interpreter (not this process's).
+
+    `importable`: also import the CLI and its dependencies, so a half-replaced package
+    (files or dependencies missing) reads as None instead of a version.
+    """
+    probe = "from importlib.metadata import version; print(version('museoncli'))"
+    if importable:
+        probe = "import museoncli.main; " + probe
     try:
         return subprocess.run(
-            [
-                sys.executable,
-                "-I",
-                "-c",
-                "from importlib.metadata import version; print(version('museoncli'))",
-            ],
+            [sys.executable, "-I", "-c", probe],
             check=True,
             capture_output=True,
             text=True,
             encoding="utf-8",
             errors="replace",
-            timeout=10,
+            timeout=10 if not importable else 60,
         ).stdout.strip()
     except (OSError, subprocess.SubprocessError):
         if strict:
@@ -543,13 +555,19 @@ def _check_release(method: str, *, force: bool) -> dict[str, Any]:
 
 
 def target_version(argv: list[str]) -> str | None:
-    """The X.Y.Z of `upgrade --to X.Y.Z` (None without --to; argparse validates the rest)."""
-    for index, item in enumerate(argv):
-        if item == "--to" and index + 1 < len(argv):
-            return argv[index + 1]
-        if item.startswith("--to="):
-            return item.split("=", 1)[1]
-    return None
+    """The X.Y.Z of `upgrade --to X.Y.Z`: None without --to, "" when argparse will reject it.
+
+    The parser accepts exactly `--to X` / `--to=X` (no abbreviations); anything else
+    must not install a release before the command reports its usage error.
+    """
+    rest = [item for item in argv if item not in {"upgrade", "--json"}]
+    if not rest:
+        return None
+    if len(rest) == 1 and rest[0].startswith("--to="):
+        return rest[0].split("=", 1)[1]
+    if len(rest) == 2 and rest[0] == "--to":
+        return rest[1]
+    return ""
 
 
 def ensure_latest(argv: list[str]) -> dict[str, Any]:
@@ -603,15 +621,15 @@ def ensure_latest(argv: list[str]) -> dict[str, Any]:
 def _continue_after_failed_upgrade(argv: list[str], exc: Exception) -> dict[str, Any]:
     """Run the command on whatever is installed, if that is still this version."""
     target = getattr(exc, "target", None)
-    on_disk = _installed_version()
+    if isinstance(exc, UpgradeFailed) and not exc.installer_ran:
+        on_disk = __version__  # The installer never ran: the package is untouched.
+    else:
+        on_disk = _installed_version(importable=True)
     if target is not None and on_disk == target:
         # The new release is installed even though a later step failed: run it.
         _restart(argv, target)
     if on_disk != __version__:
         raise exc  # The installed package is neither version; running it is unsafe.
-    prefix = Path(sys.prefix).resolve()
-    if target is not None:
-        _cache_failed_upgrade(prefix.parent / ".museoncli-update.json", __version__, target)
     print(
         "Museon CLI: could not upgrade"
         + (f" to {target}" if target else "")
@@ -656,6 +674,11 @@ def _upgrade_uv_tool(
             try:
                 release = _release(target)
             except httpx.HTTPStatusError as exc:
+                if exc.response.status_code != 404:
+                    raise RuntimeError(
+                        "network_error: GitHub refused the release lookup for Museon CLI "
+                        f"{target} (HTTP {exc.response.status_code}); retry later."
+                    ) from exc
                 raise UpgradeFailed(
                     f"cli_update_failed: Museon CLI {target} is not a published stable release.",
                     target=target,
@@ -692,7 +715,13 @@ def _upgrade_uv_tool(
             if not newer:
                 _cache_current(cache, current)
                 return {"status": "current", "install_method": method, "latest_version": latest}
-            _install(release, latest, prefix)
+            try:
+                _install(release, latest, prefix)
+            except UpgradeFailed:
+                # Record it while holding the lock, so commands waiting on it run on
+                # the installed version instead of retrying the same failed upgrade.
+                _cache_failed_upgrade(cache, current, latest)
+                raise
             _cache_current(cache, latest)
             _record_upgrade(UV_TOOL, current, latest, _highlights(release))
             restart = latest
@@ -881,14 +910,11 @@ def upgrade_result(update: dict[str, Any] | None, target: str | None = None) -> 
                 "MUSEONCLI_UPDATE_CHECK=0 to keep that version."
             ),
         }
-    if target is not None and status == "updated":
-        previous = (update or {}).get("previous_version")
-        return {
-            **info,
-            "status": "pinned",
-            "previous_version": previous,
-            "message": f"Museon CLI {current} is installed and pinned. {_UNPIN_HINT}",
-        }
+    if target is not None and (status != "pinned" or current != target):
+        if method in {SOURCE, MANAGED}:
+            pass  # Reported below: their owner updates them.
+        else:
+            raise RuntimeError(f"cli_update_failed: Museon CLI was not pinned to {target}.")
     if status == "pinned":
         return {
             **info,
