@@ -143,10 +143,11 @@ def test_release_workflow_publishes_deterministic_skills_asset(tmp_path: Path) -
 
 
 # The public docs and changelog entries from here on name no staff command (M-338): staff
-# commands are MuseOn's internal operations, not part of what customers install or read.
-_STAFF_DOCS_PENDING_PLUGIN = frozenset(
+# commands are MuseOn's internal operations. Their code stays in the package (the server
+# authorizes every call), but customer-facing docs do not describe them.
+_STAFF_DOCS_EXEMPT = frozenset(
     {
-        # HireAICreator's test map names its commands; it moves into the private plugin.
+        # HireAICreator's own test map: a staff reference that names its commands by design.
         "docs/hireaicreator-test-coverage.md",
     }
 )
@@ -160,7 +161,7 @@ def _public_docs() -> list[str]:
     return [
         "README.md",
         "README.zh-CN.md",
-        *(d for d in docs if d not in _STAFF_DOCS_PENDING_PLUGIN),
+        *(d for d in docs if d not in _STAFF_DOCS_EXEMPT),
     ]
 
 
