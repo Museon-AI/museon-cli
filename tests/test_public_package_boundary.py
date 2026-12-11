@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import subprocess
 import sys
 import tarfile
@@ -139,3 +140,68 @@ def test_release_workflow_publishes_deterministic_skills_asset(tmp_path: Path) -
     assert "(cd release && sha256sum -- * > checksums.txt)" in workflow
     assert "skills_url: $skills_url" in workflow
     assert "skills_sha256: $skills_sha256" in workflow
+
+
+# The public docs and changelog entries from here on name no staff command (M-338): staff
+# commands are MuseOn's internal operations. Their code stays in the package (the server
+# authorizes every call), but customer-facing docs do not describe them.
+_STAFF_DOCS_EXEMPT = frozenset(
+    {
+        # HireAICreator's own test map: a staff reference that names its commands by design.
+        "docs/hireaicreator-test-coverage.md",
+    }
+)
+
+
+def _public_docs() -> list[str]:
+    docs = sorted(
+        path.relative_to(ROOT).as_posix()
+        for path in [*(ROOT / "docs").rglob("*.md"), ROOT / "docs" / "llms.txt"]
+    )
+    return [
+        "README.md",
+        "README.zh-CN.md",
+        *(d for d in docs if d not in _STAFF_DOCS_EXEMPT),
+    ]
+
+
+_LAST_CHANGELOG_WITH_STAFF_ENTRIES = (3, 13, 0)
+
+
+def _staff_command_pattern() -> re.Pattern[str]:
+    from museoncli.domains import command_specs
+
+    names = {
+        name
+        for spec in command_specs()
+        if spec.is_staff_only
+        for name in (spec.cli_path.removeprefix("museoncli "), spec.schema_name)
+    }
+    alternatives = "|".join(re.escape(name) for name in sorted(names, key=len, reverse=True))
+    return re.compile(r"(?<![\w.-])(?:" + alternatives + r")(?![\w-])")
+
+
+def _changelog_entries_after_last_staff_release() -> str:
+    text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    kept: list[str] = []
+    for section in re.split(r"(?m)^(?=## )", text):
+        heading = re.match(r"## (?:\[?v?(\d+)\.(\d+)\.(\d+))", section)
+        if heading is None:
+            if section.startswith("## "):
+                kept.append(section)  # Unreleased and the like
+            continue
+        if tuple(int(part) for part in heading.groups()) > _LAST_CHANGELOG_WITH_STAFF_ENTRIES:
+            kept.append(section)
+    return "".join(kept)
+
+
+def test_public_docs_and_new_changelog_entries_name_no_staff_command() -> None:
+    pattern = _staff_command_pattern()
+    sources = {name: (ROOT / name).read_text(encoding="utf-8") for name in _public_docs()}
+    sources["CHANGELOG.md (after 3.13.0)"] = _changelog_entries_after_last_staff_release()
+    found = {
+        name: sorted(set(pattern.findall(text)))
+        for name, text in sources.items()
+        if pattern.search(text)
+    }
+    assert not found, f"public docs name staff commands: {found}"

@@ -12,6 +12,11 @@ import re
 import shlex
 
 from museoncli.domains import command_specs
+from museoncli.domains._roles import (
+    ADMIN_COMMANDS,
+    OPERATOR_COMMANDS,
+    OPERATOR_COMMANDS_NOT_PROBED,
+)
 
 # commands where --limit is a true "top N" cap (server has no offset paging)
 LIMIT_CAP_COMMANDS = {
@@ -24,11 +29,6 @@ LIMIT_CAP_COMMANDS = {
     "staff-ops.search-code",
     "staff-ops.read-supabase",
     "staff-ops.search-logs",
-}
-ADMIN_OR_STAFF_COMMANDS = {
-    "agentic-campaign.plan-supply-update",
-    "agentic-campaign.plan-account-control",
-    "agentic-campaign.plan-members-reconcile",
 }
 STAFF_COMMANDS = {
     "staff-ops.read-code",
@@ -71,6 +71,15 @@ STAFF_COMMANDS = {
     "ugc.concierge-reply",
     "ugc.concierge-dismiss",
     "ugc.sourcing-external-add",
+    # M-338: the API answers these to staff only (platform_staff routes).
+    "ai-slideshow.cta-target-list",
+    "ai-slideshow.cta-target-create",
+    "ai-slideshow.cta-target-update",
+    "ai-slideshow.publish-schedule-approve",
+    "ugc.reminder-test",
+    "ugc.reminder-subscribe",
+    "ugc.reminder-delegation-create",
+    "ugc.reminder-delegation-cancel",
 }
 # positional mode selectors (never IDs)
 ALLOWED_POSITIONALS = {"routines.record": ["kind"]}
@@ -210,6 +219,14 @@ def test_dry_run_spec_and_parser_agree() -> None:
         assert spec.supports_dry_run == ("--dry-run" in flags), spec.schema_name
 
 
+def test_role_tables_name_registered_commands() -> None:
+    registered = {spec.schema_name for spec in command_specs()}
+    tables = OPERATOR_COMMANDS | OPERATOR_COMMANDS_NOT_PROBED | ADMIN_COMMANDS
+    assert tables <= registered, sorted(tables - registered)
+    assert not OPERATOR_COMMANDS & OPERATOR_COMMANDS_NOT_PROBED
+    assert not (OPERATOR_COMMANDS | OPERATOR_COMMANDS_NOT_PROBED) & ADMIN_COMMANDS
+
+
 def test_command_specs_publish_auth_and_capability_metadata() -> None:
     for spec in command_specs():
         assert spec.capability_key == spec.schema_name
@@ -231,8 +248,10 @@ def test_command_specs_publish_auth_and_capability_metadata() -> None:
                 or spec.resource_policy == "staff_or_museon_hosted_agent"
             ):
                 assert spec.required_roles == ("staff",)
-            elif spec.schema_name in ADMIN_OR_STAFF_COMMANDS:
+            elif spec.schema_name in ADMIN_COMMANDS:
                 assert spec.required_roles == ("organization_admin_or_staff",)
+            elif spec.schema_name in OPERATOR_COMMANDS | OPERATOR_COMMANDS_NOT_PROBED:
+                assert spec.required_roles == ("organization_operator",)
             else:
                 assert spec.required_roles == ("organization_member",)
             if spec.resource_policy == "staff_with_organization_asset_access":

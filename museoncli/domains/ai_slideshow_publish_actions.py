@@ -154,6 +154,7 @@ def specs() -> list[CommandSpec]:
             ),
             risk_level="write",
             adapter_tool_name="social_account_schedule_approve",
+            required_roles=("staff",),
             input_schema=schema(_APPROVE, ["account_id", "schedule_item_id"]),
             output_schema=output_schema("data: the schedule item after approval."),
             examples=[

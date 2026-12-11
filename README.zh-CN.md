@@ -61,33 +61,17 @@ https://www.museon.ai/cli/install.md
 当前工作树准备 CLI 2.0 命令面；下方固定安装链接仍指向最近已发布版本，发布另行执行。
 
 保留 `research`、`campaign`（两种 Campaign：UGC 与内容追踪）、`content-analysis`、`routines`、`skills`，
-新增 `hireaicreator` 领域，围绕既有 API 执行查询、规划、版本化编辑与交付回读。
 新增 `media` 的本地文件上传、图片 URL 导入和媒体回读，并恢复 `artifacts` 的本地校验、
 托管和分享；`social-account` 精确保留账号连接、读取、云手机、表现和资料编辑；
-`ai-slideshow` 保留素材、独立生成与旧 slideshow 发布。五个集成 skill 分别承载基础原子能力、研究、HireAICreator、slideshow 与 Campaign（campaigns）流程。Agent 使用这些原子命令编排工作流。
+`ai-slideshow` 保留素材、独立生成与旧 slideshow 发布。集成 skill 分别承载基础原子能力、研究、slideshow 与 Campaign（campaigns）流程。Agent 使用这些原子命令编排工作流。
 写入后必须回读所属业务状态，不能把请求成功当成任务完成。
-
-HTML 上传现在默认开启链接分享。执行
-`museoncli html-documents +upload --file ./proposal.html --title "客户方案"`，
-把返回的 `data.share_url` 发给客户，对方无需登录即可打开，任何持有链接的人均可查看。
-内部资料请加 `--private`；已有文档仍保持私密，直到用 `html-documents +share --id <文档ID>`
-主动开启分享。`+unshare --id <文档ID>` 停止通过当前链接访问；重新分享恢复预留的自定义名，
-没有自定义名时生成新的随机链接。上传或分享时加 `--share-slug manus-proposal`，即可选择
-`museon.ai/share/manus-proposal`；私有上传也能预留名字，文档仍不会公开。
-用 `html-documents +share --id <文档ID> --random-link` 可清空自定义名、切回随机链接。
-
-要在原链接更新页面，先用 `museoncli html-documents +list` 查找文档 ID，再运行
-`museoncli html-documents +update --id <文档ID> --file ./academy.html`。
-更新后，原分享链接和分享状态都会保留。
-上传结果不确定时先用 `+list` 找回文档和分享链接，重复上传会新建文档。
-此改动依赖支持 HTML 分享的服务端版本。
 
 某件事该用哪个命令？`museoncli guide` 按章节列出所有任务（UGC Campaign 运营按实际工作顺序排列，
 另有内容追踪、数据分析、账号与发布、AI 图文、调研、组织）；`museoncli guide <task-id>` 给出该任务按顺序的命令、
 必填参数、风险和注意事项；`museoncli guide --search <词>` 用用户自己的话（中英文都可）查任务和命令。
 它在本地运行，不需要登录。同一份指南也以 [`guide.md`](docs/guide.md) 发布，并由 [`llms.txt`](docs/llms.txt) 索引。
 
-升级前请阅读[迁移说明](docs/cli-2-migration.md)。HireAICreator 业务域已包含在这个未发布候选中。
+升级前请阅读[迁移说明](docs/cli-2-migration.md)。
 后端能力和数据没有随命令面退役而删除；权限仍由后端按用户、组织角色和 Campaign 范围检查。
 
 ## 只有组织（1.0.0）

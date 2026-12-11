@@ -2,6 +2,16 @@
 
 Museon CLI follows semantic versioning for its package and command contract.
 
+## Unreleased
+
+Command role declarations match the server, and public docs list only what customers can run (M-338).
+
+- New role `organization_operator` (owner, admin or operator; on a Campaign, its operating team): the 218 commands whose routes need more than an organization member's role holds now declare it instead of `organization_member` (which keeps meaning any role, a member included). Two more that the server holds to owner or admin now declare `organization_admin_or_staff`, as three agentic commands already did.
+- Eight commands the server already answered to MuseOn staff only now declare `staff`, so customers no longer see commands that always refused them.
+- `scripts/gen_command_routes.py` records which API routes each command calls (CI runs it with `--check`); the Museon API checks every declared role against those routes in its own CI, in both directions.
+- The command tables in the public docs, the README and the changelog from here on leave staff commands out.
+- Declarations only: the CLI still sends every call and the server still decides.
+
 ## 3.13.0
 
 HireAICreator commands are declared Museon staff only, matching the server (D-018).

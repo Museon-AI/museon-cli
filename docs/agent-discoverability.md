@@ -22,7 +22,7 @@ after changing specs; `tests/test_docs_sync.py` fails CI on drift.
 
 <!-- BEGIN GENERATED COMMANDS (scripts/gen_command_docs.py) -->
 
-564 commands across 18 domains (source of truth: `museoncli schema`).
+334 commands across 14 domains (source of truth: `museoncli schema`).
 
 ### research
 
@@ -86,12 +86,6 @@ after changing specs; `tests/test_docs_sync.py` fails CI on drift.
 |---|---|---|---|---|---|
 | `social-account +list` | read | — | — | direct | List social accounts available to the selected organization. For multiple known handles, repeat --search-term (max 100) in one request; do not concatenate handles into --search or page-scan the account list. |
 | `social-account +get` | read | — | — | direct | Read one organization social account. |
-| `social-account credentials +totp-code` | read | — | — | direct | Staff only: generate a live 6-digit 2FA TOTP code (with remaining seconds, effective login type, and verification links) for one pool social account without revealing passwords or the permanent TOTP seed. Every call is audited. |
-| `social-account credentials +get` | read | — | — | direct | Staff only: reveal one pool social account's resolved login credentials (effective login type, password, shared mailbox/Google SSO, Facebook Page parent inheritance, live 6-digit TOTP code, verification links, and third-party SSO). Accepts --id, full-pool --platform + --handle, or --gmail for the login identity itself. Permanent TOTP seeds stay hidden unless --include-totp-secret is passed. Every call is audited. |
-| `social-account credentials +bulk-status` | read | — | — | direct | Staff only: check non-secret credential coverage and login types for up to 200 pool social accounts in one request by --id, --platform + --handle, or --account platform:handle (has_password, has_totp, second_factor_kind, effective_login_type, shared email count, FB parent link). Never decrypts secrets. |
-| `social-account credentials +bulk-totp-codes` | read | — | — | direct | Staff only: generate live 6-digit 2FA TOTP codes for up to 50 pool social accounts in one request by --id, --platform + --handle, or --account platform:handle without exposing passwords or permanent TOTP seeds. Every account lookup is audited. |
-| `social-account credentials +bulk-get` | read | — | — | direct | Staff only: reveal resolved login credentials for up to 20 pool social accounts in one audited request (--reason required) by --id, --platform + --handle, or --account platform:handle. Permanent TOTP seeds stay omitted unless --include-totp-secret is passed. |
-| `social-account credentials +bulk-upsert` | write | yes | — | direct | Staff only: batch-encrypt and upsert credentials for up to 200 pool social accounts from a local --file (.csv or .json) or --args-json. Automatically parses 2FA, drops invalid unparsed 2FA noise, links shared email identities and Facebook Page parent profiles, and keeps replaced values in encrypted previous_versions. Use --dry-run to preview redacted classifications first; responses never echo plaintext secrets. |
 | `social-account +connect-adb` | write | yes | — | direct | Connect the current sandbox to this account's cloud phone over ADB. After success, use native adb or u2cli with the returned serial; the temporary connection password is never printed. |
 | `social-account +renew-phone-lease` | write | yes | — | direct | Keep this account's cloud phone on for 15 more minutes. The +connect-adb relay runs it every minute while ADB traffic flows; Museon shuts down a phone nobody renews. |
 | `social-account +get-stream-url` | read | — | — | direct | Return this account's cloud-phone live-stream URL. The sandbox stream sidecar renders it to capture fast motion the u2cli clip command needs; the URL views the same phone adb-connect controls. |
@@ -107,21 +101,6 @@ after changing specs; `tests/test_docs_sync.py` fails CI on drift.
 | `social-account tag +set` | write | yes | — | direct | Replace a social account's tags with exactly the given set (--clear removes all). Tags are the organization's own labels for filtering (social-account +list --tag). --dry-run shows before and after. Needs owner, admin or operator. |
 | `social-account tag +add` | write | yes | — | direct | Add tags to a social account, keeping its other tags. --dry-run shows before and after. No version check: a tag change made between the read and the write is overwritten. Needs owner, admin or operator. |
 | `social-account tag +remove` | write | yes | — | direct | Remove tags from a social account, keeping its other tags. --dry-run shows before and after. No version check: a tag change made between the read and the write is overwritten. Needs owner, admin or operator. |
-| `social-account credential-identity +list` | read | — | — | direct | Staff only: The credential vault by login identity: each Gmail with whether it has a password and 2FA, its login status, the accounts that sign in with it, their phone and who last viewed it. Never returns secrets. Filters find what needs fixing: --missing totp, --login-status needs-verification, --unlinked. |
-| `social-account credential-identity +get` | read | — | — | direct | Staff only: One login identity without secrets: backup email, which secrets exist, login status, registration batch, the accounts that sign in with it and who viewed or changed it. Secrets: credentials +get --gmail. |
-| `social-account credential-identity +update` | write | yes | — | direct | Staff only: Set a login identity's login status, or rotate its mailbox password, 2FA seed or backup mailbox. New secrets are read from files (never flags); the old values stay in encrypted history and the change is audited. |
-| `social-account registration +list` | read | — | — | direct | Staff only: The to-do list of a registration batch: each set (one Gmail and its accounts) with its status, the next thing to do, its cloud phone and IP, and every step (done / stuck + reason / given-up / not-started). By default it lists what still needs doing in the newest batch; --stuck-on narrows to one reason, --include-finished adds finished sets. |
-| `social-account registration +get` | read | — | — | direct | Staff only: One set in full, named by its Gmail: status, next thing to do, cloud phone and IP, each step's state with its account, reason, note and number of tries, and its history, newest first (up to 200 records). |
-| `social-account registration +mark-done` | write | yes | — | direct | Staff only: Record that a step succeeded for a set (Gmail signed in, or the platform account registered). It replaces the step's earlier state. The account itself shows up once it is imported (CSV or Feishu sync). |
-| `social-account registration +mark-stuck` | write | yes | — | direct | Staff only: Record that a step is stuck, with the reason (a name from registration-reason +list, which decides the to-do group) and a note on where it stopped. It replaces the step's earlier state, a success included. |
-| `social-account registration +give-up` | write | yes | — | direct | Staff only: Record that a step will not be done for this set (for example TikTok that insists on a phone number). The set leaves the to-do list once every platform is done or given up. |
-| `social-account registration +bulk-record` | write | yes | — | direct | Staff only: Record up to 500 results at once, for a registration script: --file (.jsonl, .json or .csv) with gmail, step, result (done / stuck / given-up), reason (stuck only), note and at (ISO time with timezone, default now). All-or-nothing: one bad row records nothing. |
-| `social-account registration-batch +list` | read | — | — | direct | Staff only: The registration batches, newest first, with how many sets each holds. |
-| `social-account registration-batch +get` | read | — | — | direct | Staff only: How far a batch is (default the newest): sets with Gmail signed in and with each platform done, sets per status, and what is stuck grouped by reason with what to do about it. |
-| `social-account registration-batch +create` | write | yes | — | direct | Staff only: Start a batch from Gmails already in the credential vault (they keep the order given, which becomes their set number). Gmails not in the vault are reported and left out. |
-| `social-account registration-reason +list` | read | — | — | direct | Staff only: The reasons a registration step gets stuck, which group the to-do list, with what to do about each. --include-archived also shows retired ones. |
-| `social-account registration-reason +create` | write | yes | — | direct | Staff only: Add a reason a step can get stuck on, with what to do about it. |
-| `social-account registration-reason +update` | write | yes | — | direct | Staff only: Rename a reason, change what to do or its color, or archive it (--archived): an archived reason can't be picked any more, and history keeps it. |
 | `social-account warmup +plan-queue` | read | — | — | direct | Build today's organization-scoped cloud-phone warmup queue grouped by physical cloud phone, excluding accounts completed today or blocked by open issues. |
 | `social-account warmup +record` | write | yes | — | direct | Record one cloud-phone warmup execution for an account in the selected organization, syncing logged-out/safety issues and recomputing its readiness state. |
 | `social-account warmup +bulk-record` | write | yes | — | direct | Record up to 200 cloud-phone warmup runs in one idempotent batch from --file (.jsonl or .json) or --args-json (rows accept account/handle or account_id), updating issues and readiness projections. |
@@ -137,154 +116,9 @@ after changing specs; `tests/test_docs_sync.py` fails CI on drift.
 | `social-account ready +claim` | write | yes | — | direct | Atomically claim one ready backup account in the selected organization under a timed lease (FOR UPDATE SKIP LOCKED + idempotency key) for cloud-phone publish failover. |
 | `social-account ready +confirm` | write | yes | — | direct | Confirm a claimed failover lease after the backup account takes over publishing (moves to in-use). |
 | `social-account ready +release` | write | yes | — | direct | Release a claimed failover lease back to ready, or quarantine the backup account when --failure-reason is passed. |
-| `social-account handover +preview` | read | — | — | direct | Staff only: preview transferring one or more social accounts to a target organization (by --to-org name/UUID and --account <platform>:<handle> or --account-id), returning blockers, live enrollments, stop impact, and a preview token. |
-| `social-account handover +commit` | write | yes | `--yes` | direct | Staff only: commit transferring social accounts to a target organization (by --to-org name/UUID and --account <platform>:<handle> or --account-id) using a fresh preview token, releasing prior failover leases and carrying over warmup readiness. |
-| `social-account folder +list` | read | — | — | direct | Staff only: list live ownership/occupancy directory counts alongside editable classification folders. |
-| `social-account folder +create` | write | yes | — | direct | Staff only: create a classification folder node (business-type, project, or group). |
-| `social-account folder +assign` | write | yes | — | direct | Staff only: file social accounts into a classification folder (or clear their folder) by --account <platform>:<handle> or --account-id without affecting occupancy or tasks. |
 | `social-account +sync` | write | yes | — | direct | Sync one Late profile's accounts from the platform: refresh each account's name, avatar and status and relink it to its creator account. Repeating it is safe. Needs owner, admin or operator. |
 | `social-account +sync-all` | write | yes | — | direct | Sync every bound profile in the caller's own landing workspace of the selected organization (not every workspace in it). Repeating it is safe. Needs owner, admin or operator. |
 | `social-account +unbind` | destructive | yes | `--yes` | direct | Unbind (disconnect) one social account: its platform authorization is revoked and the binding removed; it cannot be undone from the CLI. --account-id is the bound-account row's id, not a pool account ID. --dry-run only validates the id and echoes it: it reads nothing from the server, so confirm which account that id is (social-account +list) before asking the user to approve; then run with --yes. The account has to be connected again (social-account +create-connect-link) to publish. Needs owner, admin or operator. |
-
-### hireaicreator
-
-| command | risk | dry-run | confirm | execution | summary |
-|---|---|---|---|---|---|
-| `hireaicreator account +get-publish-settings` | read | — | — | direct | Read publication methods, global authorization, readiness and pending schedule counts for up to 200 of the organization's accounts in one request. |
-| `hireaicreator account +set-publish-settings` | write | yes | — | direct | Batch configure account publication. First read settings, send preview=true with exact updated_at values, then apply the same changes with preview=false. The server rejects stale settings and changes during active delivery. Supports different methods per account. |
-| `hireaicreator account +list` | read | — | — | direct | Find exact account identities, organization tags, and current stage/assignment state; --tags matches any listed organization tag; complete pagination before fixing a selection. |
-| `hireaicreator account +get-assets` | read | — | — | direct | Read an account's Actor, Persona and other publish asset bindings. |
-| `hireaicreator account +set-actor` | write | yes | — | direct | Bind an existing Actor to an account; use its exact ID to resolve duplicate names. |
-| `hireaicreator account +set-persona` | write | yes | — | direct | Bind an existing Persona to an account. Managed-operation approval must be explicit. |
-| `hireaicreator account +check-eligibility` | read | — | — | direct | Read eligibility and blockers for an explicit account set. |
-| `hireaicreator actor +get-access` | read | — | — | direct | Inspect Actor access across organizations, binding locks and supported resolutions in one batch. A shared Actor can be copied; there is no force-unlock operation. |
-| `hireaicreator actor +preview-assign` | read | — | — | direct | Live-preview an atomic Actor copy or move across organizations. Returns blockers and an opaque preview token. Move rejects bound Actors; copy preserves the face and leaves the source intact. This reads server state, unlike local --dry-run. |
-| `hireaicreator actor +assign` | write | yes | `--yes` | direct | Atomically copy or move the exact previewed Actor batch. Requires matching preview token, explicit confirmation and a stable idempotency key. State drift fails the entire batch; never automatically refresh a conflicting preview or retry an unknown outcome with a new key. |
-| `hireaicreator actor +list` | read | — | — | direct | List Actors (independent identities), optionally by source Persona. |
-| `hireaicreator actor +get` | read | — | — | direct | Read one Actor; its ID is not a Persona ID. |
-| `hireaicreator actor +resolve` | read | — | — | direct | Read up to 200 Actors with their reference and profile image URLs in one call. Take actor_id from account +list instead of reading accounts one by one. |
-| `hireaicreator actor +create-from-persona` | write | yes | — | direct | Create one Actor from an existing Persona and one organization image. |
-| `hireaicreator actor +create-batch` | write | yes | — | direct | Start Persona-based Actor generation. Generated images remain candidates until selected. |
-| `hireaicreator actor +get-batch` | read | — | — | direct | Read the status and counts of one Actor generation batch. |
-| `hireaicreator actor +list-batch-items` | read | — | — | direct | Page through generated Actor candidates and their image/status details. |
-| `hireaicreator actor +select-batch-items` | write | yes | — | direct | Turn explicitly chosen successful candidates into Actors. |
-| `hireaicreator persona +list` | read | — | — | direct | List Personas and their actual identities. |
-| `hireaicreator persona +get` | read | — | — | direct | Read a Persona through resource access control; no organization override. |
-| `hireaicreator product +list` | read | — | — | direct | List the organization's products with description, selling points, target audiences and every image asset (logo, product image, website and app screenshots); complete pagination. |
-| `hireaicreator format +list` | read | — | — | direct | List HireAICreator Formats, distinct from slideshow Formats. |
-| `hireaicreator format +get` | read | — | — | direct | Read Format processing state and source resources. |
-| `hireaicreator format +import-urls` | write | yes | — | direct | Import Format source URLs asynchronously; acceptance is not ready content. |
-| `hireaicreator hook +list` | read | — | — | direct | List reference Hooks; distinguish Hook IDs from generated item IDs. |
-| `hireaicreator recipe +list` | read | — | — | direct | List reusable Clip recipes. |
-| `hireaicreator recipe +get` | read | — | — | direct | Read one Recipe and its steps. |
-| `hireaicreator pov +list` | read | — | — | direct | List reusable POV text. |
-| `hireaicreator bgm +list` | read | — | — | direct | List BGM media and publishability facts. |
-| `hireaicreator item +list` | read | — | — | direct | List generated Hook items with result media URLs and status; filter by reference Hook ID and paginate the matching results. |
-| `hireaicreator item +get` | read | — | — | direct | Read one generated Hook item; resolve result_video_media_id with media +get --id. |
-| `hireaicreator batch +list` | read | — | — | direct | List generation batches by status and counters; batches have IDs, not names. |
-| `hireaicreator batch +get` | read | — | — | direct | Read one generation batch status and counters by ID. |
-| `hireaicreator batch +list-items` | read | — | — | direct | List one batch's generated items; resolve each result_video_media_id with media +get --id. |
-| `hireaicreator clip +list` | read | — | — | direct | Read Clip inventory and assignment state. |
-| `hireaicreator clip +get` | read | — | — | direct | Read one Clip including version, media and publishing account. |
-| `hireaicreator clip +bulk-create` | write | yes | — | direct | Register Clips with client_key/mapping_version identity; initial needs_account is not usable assigned stock. |
-| `hireaicreator clip +assign-account` | write | yes | — | direct | Assign Clips with explicit expected versions and account IDs. |
-| `hireaicreator video +create` | write | yes | — | direct | Create an Actor/Persona video or an account-bound video with optional scheduling. Creation does not start generation. |
-| `hireaicreator video +list` | read | — | — | direct | List videos and their version/state; paginate explicitly. |
-| `hireaicreator video +get` | read | — | — | direct | Read persisted video configuration, version, component/render/publish facts. |
-| `hireaicreator video +get-readiness` | read | — | — | direct | Read blockers and stage eligibility; readiness does not prove generation completion. |
-| `hireaicreator video +update` | write | yes | — | direct | Patch only supplied video fields using the observed expected_version; do not auto-retry conflicts. |
-| `hireaicreator video +generate` | write | yes | — | direct | Request video generation with a stable idempotency key; response is acceptance only. |
-| `hireaicreator video +bulk-schedule` | write | yes | — | direct | Schedule explicit video/version/account/time tuples; retain succeeded/conflicted/failures. |
-| `hireaicreator video +create-from-upload` | write | yes | — | direct | Register finished videos uploaded with media +upload as publishing tasks in a campaign, one per account: TikTok, Instagram or YouTube; up to 100 accounts per video. Requires campaign_id. They need no POV, overlay or render. Only items with a future scheduled_at are scheduled to publish; items without one stay approved and unpublished until video +bulk-schedule. Keep the idempotency key on retries. |
-| `hireaicreator plan +preview` | read | — | — | direct | Read server allocation and blockers for a proposed plan; does not create the plan. |
-| `hireaicreator plan +get-capacity` | read | — | — | direct | Read account capacity for a bounded date range. |
-| `hireaicreator plan +create` | write | yes | — | direct | Create a plan with a stable idempotency key. Server defaults start_generation to false; creation is not a finished video. |
-| `hireaicreator plan +get` | read | — | — | direct | Read a persistent video plan and its state. |
-| `hireaicreator warmup +list` | read | — | — | direct | Read warmup strategies; does not change account stage. |
-| `hireaicreator warmup +list-journeys` | read | — | — | direct | Read warmup journey state and current participation. |
-| `hireaicreator dashboard +get` | read | — | — | direct | Read campaign performance with explicit dates; preserve freshness and missing-data distinctions. |
-| `hireaicreator delivery +preview` | read | — | — | direct | Read share selection counts only; counts are not an exact video-ID manifest. |
-| `hireaicreator delivery +share` | write | yes | — | direct | Create or rotate public collection access, possibly prewarming exports. No generic idempotency: do not blindly retry unknown outcomes. |
-| `hireaicreator delivery +get` | read | — | — | direct | Read a public collection by its opaque token. Paginate with total/items; no has_more is promised. |
-| `hireaicreator delivery +export` | write | yes | — | direct | Request an export bound to video version; preserve the idempotency key on retry. |
-| `hireaicreator delivery +get-export` | read | — | — | direct | Read actual export status, version/revision, error and download URL. |
-| `hireaicreator video +publish-local` | write | yes | — | direct | Upload local finished videos into a campaign and schedule each on explicit accounts. Requires campaign_id; each item has file, account_ids, caption, and either now=true or scheduled_at. Uses account publication settings; disabled/unready accounts fail before upload. Local receipts reuse uploads on retry; retain the idempotency key and files unchanged. |
-| `hireaicreator test-plan +ensure` | write | yes | — | direct | Get or create the organization's Test Plan. |
-| `hireaicreator test-plan +update` | write | yes | — | direct | Update the organization's Test Plan defaults. |
-| `hireaicreator content-group +list` | read | — | — | direct | List reusable content groups; complete pagination. |
-| `hireaicreator content-group +create` | write | yes | — | direct | Create a reusable Hook, Recipe, BGM or POV group. |
-| `hireaicreator content-group +update` | write | yes | — | direct | Replace reusable content group name and resource selection. |
-| `hireaicreator content-group +delete` | destructive | yes | `--yes` | direct | Delete a reusable content group; review references before execution. |
-| `hireaicreator test-group +list` | read | — | — | direct | List Test Groups with execution filters and optional plan scope. |
-| `hireaicreator test-group +get` | read | — | — | direct | Read group, content selection, account assignments and runs. |
-| `hireaicreator test-group +get-overview` | read | — | — | direct | Read operational totals for a Test Plan. |
-| `hireaicreator test-group +create` | write | yes | — | direct | Create groups from explicit content combinations; retain the idempotency key on retries. |
-| `hireaicreator test-group +delete` | destructive | yes | `--yes` | direct | Delete a group. Force also cancels unpublished work; requires explicit user intent. |
-| `hireaicreator test-group +rename` | write | yes | — | direct | Rename a Test Group. |
-| `hireaicreator test-group +get-category-requirements` | read | — | — | direct | Read required category keys for recipe groups. |
-| `hireaicreator test-group +list-category-options` | read | — | — | direct | Read paginated category tag options. |
-| `hireaicreator test-group +set-category` | write | yes | — | direct | Replace category selections; empty selections clear them. |
-| `hireaicreator test-group +get-hook-target` | read | — | — | direct | Read Hook append target and constraints. |
-| `hireaicreator test-group +append-hooks` | write | yes | — | direct | Append Hooks for the next run; existing runs retain their selection. |
-| `hireaicreator test-group +set-content` | write | yes | — | direct | Replace content source using the last read updated_at; refresh after conflicts. |
-| `hireaicreator test-group +set-content-group` | write | yes | — | direct | Replace one content group used by a Test Group. |
-| `hireaicreator test-group +list-accounts` | read | — | — | direct | Read assigned publishing account identities. |
-| `hireaicreator test-group +set-accounts` | write | yes | `--yes` | direct | Replace or append assigned accounts; an empty replacement unassigns all. |
-| `hireaicreator test-group +transfer-accounts` | write | yes | `--yes` | direct | Transfer selected accounts into this group; read eligibility and affected groups first. |
-| `hireaicreator test-group +assign-accounts` | write | yes | `--yes` | direct | Assign an explicit account set across selected Test Groups. |
-| `hireaicreator test-group +set-schedule` | write | yes | — | direct | Set group schedule; use read updated_at and explicit timezone, then preview before confirming. |
-| `hireaicreator test-group +preview` | read | — | — | direct | Read schedule preview, blockers and match_fingerprint without publishing. |
-| `hireaicreator test-run +confirm` | write | yes | `--yes` | direct | Confirm a preview into a scheduled run; use preview fingerprint and explicit publication authorization. |
-| `hireaicreator test-run +cancel` | write | yes | `--yes` | direct | Cancel a run's remaining scheduled work; published posts are not undone. |
-| `hireaicreator test-group +cancel-schedule` | write | yes | `--yes` | direct | Cancel remaining group schedule; read publication state afterward. |
-| `hireaicreator test-group +get-publishing` | read | — | — | direct | Read publication totals and failures, optionally for one run. |
-| `hireaicreator test-group +list-publishing-accounts` | read | — | — | direct | Read per-account publishing results and failures; complete pagination. |
-| `hireaicreator warmup +get` | read | — | — | direct | Read a warmup strategy and its current version. |
-| `hireaicreator warmup +create` | write | yes | — | direct | Create a draft warmup strategy. No server idempotency key is supported; reconcile before retrying. |
-| `hireaicreator warmup +replace` | write | yes | — | direct | Replace a strategy using its current version; sends the full configuration and account set. |
-| `hireaicreator warmup +configure` | write | yes | — | direct | Replace warmup configuration without replacing account membership; provide all required configuration fields. |
-| `hireaicreator warmup +list-accounts` | read | — | — | direct | Page through warmup accounts, journey states and reset blockers. Compare total with collected items. |
-| `hireaicreator warmup +add-accounts` | write | yes | — | direct | Add account/timezone assignments with optimistic version control. |
-| `hireaicreator warmup +remove-accounts` | write | yes | `--yes` | direct | Remove selected account memberships from warmup; requires --yes. |
-| `hireaicreator warmup +get-account-stats` | read | — | — | direct | Read selected accounts' published counts and measured performance; preserve missing values. |
-| `hireaicreator warmup +get-readiness` | read | — | — | direct | Check Actor/Persona and account readiness without creating or starting a strategy. |
-| `hireaicreator warmup +preview` | read | — | — | direct | Inspect candidates, current format revisions and activation blockers without starting warmup. |
-| `hireaicreator warmup +check-and-start` | write | yes | `--yes` | direct | Check readiness and activate when ready; may start automated generation/publication. Requires --yes. Read started and blockers. |
-| `hireaicreator warmup +reset` | write | yes | `--yes` | direct | Reset selected journeys after checking reset blockers. No server version/idempotency key is supported; reconcile before retrying. Requires --yes. |
-| `hireaicreator warmup +get-journey` | read | — | — | direct | Read a journey and its cycles, receipts, evidence and blocker codes. |
-| `hireaicreator warmup +preview-deletion` | read | — | — | direct | Read deletion blockers and the current strategy version before deleting. |
-| `hireaicreator warmup +delete` | destructive | yes | `--yes` | direct | Delete a warmup strategy after deletion-preview; requires matching version and --yes. |
-| `hireaicreator warmup +activate` | write | yes | `--yes` | direct | Activate warmup with optimistic version control; requires --yes. May start automated generation/publication. |
-| `hireaicreator warmup +pause` | write | yes | `--yes` | direct | Pause warmup with optimistic version control; requires --yes. Read back paused state; already dispatched work may still complete. |
-| `hireaicreator warmup +resume` | write | yes | `--yes` | direct | Resume warmup with optimistic version control; requires --yes. May start automated generation/publication. |
-| `hireaicreator plan +list` | read | — | — | direct | List the organization's video plans; complete pagination. |
-| `hireaicreator plan +generate` | write | yes | — | direct | Start generation for a plan with a stable retry key. |
-| `hireaicreator plan +cancel` | write | yes | `--yes` | direct | Cancel remaining plan work at the expected version; inspect skipped items. |
-| `hireaicreator video +review` | write | yes | `--yes` | direct | Approve or request changes at the reviewed version; approval can enable scheduled publication. |
-| `hireaicreator video +bulk-review` | write | yes | `--yes` | direct | Review explicit video versions; inspect succeeded, conflicted and failures independently. |
-| `hireaicreator video +delete` | destructive | yes | `--yes` | direct | Delete a video at its expected version; requires explicit destructive intent. |
-| `hireaicreator video +bulk-delete` | destructive | yes | `--yes` | direct | Delete explicit video versions; inspect per-item failures before retrying. |
-| `hireaicreator video +cancel` | write | yes | `--yes` | direct | Cancel one video at its current version. |
-| `hireaicreator video +cancel-generation` | write | yes | `--yes` | direct | Cancel selected generation components; omitted or null selects server defaults. |
-| `hireaicreator video +retry-render` | write | yes | — | direct | Retry failed rendering at the expected version; generation directions are accepted but not used by this endpoint. |
-| `hireaicreator video +render` | write | yes | — | direct | Request rendering for a video version; generation directions are accepted but not used by this endpoint. |
-| `hireaicreator video +get-render` | read | — | — | direct | Read actual rendering status, version, revision, URL and error. |
-| `hireaicreator video +commit-candidates` | write | yes | — | direct | Commit generated candidates only after inspecting them at the current version. |
-| `hireaicreator video +bulk-regenerate` | write | yes | — | direct | Regenerate selected text components across explicit versions; inspect accepted, conflicted and failures. |
-| `hireaicreator delivery +bulk-export` | write | yes | — | direct | Export up to 50 unique video versions under a stable idempotency key. |
-| `hireaicreator calendar +get-month` | read | — | — | direct | Read campaign calendar day totals for an explicit timezone and interval. |
-| `hireaicreator calendar +get-day` | read | — | — | direct | Read a campaign day; inspect truncated before treating the result as complete. |
-| `hireaicreator video +regenerate-ai-hook` | write | yes | — | direct | Regenerate ai-hook at an explicit video version with a stable retry key. |
-| `hireaicreator video +regenerate-pov` | write | yes | — | direct | Regenerate pov at an explicit video version with a stable retry key. |
-| `hireaicreator video +regenerate-text-overlay` | write | yes | — | direct | Regenerate text-overlay at an explicit video version with a stable retry key. |
-| `hireaicreator video +regenerate-caption` | write | yes | — | direct | Regenerate caption at an explicit video version with a stable retry key. |
-| `hireaicreator video +generate-ai-hook-candidate` | write | yes | — | direct | Generate a ai-hook candidate; inspect it before +commit-candidates. |
-| `hireaicreator video +generate-pov-candidate` | write | yes | — | direct | Generate a pov candidate; inspect it before +commit-candidates. |
-| `hireaicreator format +list-tags` | read | — | — | direct | List the organization's existing Format tags. |
-| `hireaicreator format +get-warmup-readiness` | read | — | — | direct | Read Format readiness, revisions and issues for warmup; does not start generation. |
-| `hireaicreator format +update` | write | yes | — | direct | Edit Format name, BGM, POV or playbook. Supply the read version to detect stale edits. Empty playbook string clears its override; null does not clear links. |
-| `hireaicreator format +retry` | write | yes | `--yes` | direct | Retry one Format processing step; may incur generation work and requires --yes. No server version or idempotency key is supported. |
-| `hireaicreator format +delete` | destructive | yes | `--yes` | direct | Delete a Format from this organization; requires --yes. Read current details first; no server version or idempotency key is supported. |
 
 ### publish
 
@@ -295,43 +129,6 @@ after changing specs; `tests/test_docs_sync.py` fails CI on drift.
 | `publish job +list` | read | — | — | direct | List publish jobs (one per video and account) with status, scheduled time, error and delivery; --task-id narrows to one batch returned by publish post +schedule. delivery.stage tells where the post stands: verifying means the publishing service already reported its result (delivery.upstream) and Museon is confirming the post on the platform until delivery.verification.deadline_at; published, failed and cancelled are final. delivery is null for older jobs. |
 | `publish job +get` | read | — | — | direct | Read one publish job's status, scheduled time, error and delivery. delivery.stage tells where the post stands: verifying means the publishing service already reported its result (delivery.upstream) and Museon is confirming the post on the platform until delivery.verification.deadline_at; published, failed and cancelled are final. delivery is null for older jobs. |
 | `publish job +cancel` | write | yes | — | direct | Cancel a publish job that has not been published yet (scheduled no more than an hour ago). Requires an organization role that can edit. |
-| `publish job +verify-manual` | write | yes | — | direct | Staff only: declare that a failed publish job was posted by hand (for example over ADB) and have Museon find that post on the job's account. Nothing is published or retried. The job goes back to verifying; it is published once the post is found, or fails again at delivery.verification.deadline_at. Refused unless the job's own publishing attempt can no longer post (never submitted, or its cloud-phone run ended) and no other job sends the same video to the same account; once declared, the job can never be retried. Without --post-url the post must be within four hours of --posted-at. |
-| `publish job +create-manual` | write | yes | — | direct | Staff only: create a standalone manual-publication verification job for a post staff already made by hand (for example over ADB without scheduling through Museon) and have Museon find and verify that post on the account. Never submits to any publishing service and can never be retried through one. The created job starts in verifying and completes once the post is found, or fails at delivery.verification.deadline_at (after which publish job +verify-manual can re-declare it with --post-url). |
-
-### cloud-phone
-
-| command | risk | dry-run | confirm | execution | summary |
-|---|---|---|---|---|---|
-| `cloud-phone fleet +get` | read | — | — | direct | Read the complete phone fleet, IP occupancy and attention queue; timestamps and stale indicate freshness. |
-| `cloud-phone summary +get` | read | — | — | direct | Summarize cloud phones, IP health and available slots by country. |
-| `cloud-phone phone +list` | read | — | — | direct | Find phones by name, account or IP, including current connection, exit IP, health, occupancy and last change. |
-| `cloud-phone phone +get` | read | — | — | direct | Get one phone and its current IP details by its catalog ID. |
-| `cloud-phone phone +set-proxy` | write | yes | `--yes` | direct | Assign explicit target IPs to up to 10 phones; each IP holds at most 5 phones. Read-back verifies each change. No automatic target selection or country restriction. |
-| `cloud-phone app +list` | read | — | — | direct | Read installed and team-pinned versions of YouTube, Facebook, Instagram and TikTok live from up to 50 phones or accounts. The pinned version is always the upgrade target. Each app's state is current, outdated (below the pin; upgradable), ahead, installing, missing or unpinned. IDs matching no phone are listed in unresolved; a phone that could not be read carries an error. Rerun to follow app-upgrade +create. |
-| `cloud-phone app-upgrade +preview` | read | — | — | direct | Preview app-upgrade +create without changing anything: the phones whose selected apps are outdated and would move up to the team's pinned version, why other phones are skipped, and IDs matching no phone. Only outdated apps move up; nothing is downgraded or newly installed. At most 50 phones and accounts per request. |
-| `cloud-phone app-upgrade +create` | write | yes | `--yes` | direct | Upgrade outdated apps on up to 50 phones or accounts to the team's pinned version in the background: start each phone, install the pinned version, verify it. The target is always the pin; only outdated apps move up, never down, and missing apps are not installed. Retry an uncertain submission with the same idempotency key; a phone is never upgraded twice. Accepted is not completed: follow progress by rerunning app +list. |
-| `cloud-phone proxy +list` | read | — | — | direct | List IPs with groups, suppliers, health, exit IP, bound phones and available slots. |
-| `cloud-phone proxy +get` | read | — | — | direct | Get one IP and all its bound phones without per-phone lookups. |
-| `cloud-phone proxy +add` | write | yes | — | direct | Add up to 5000 IPs from entries or a JSON/CSV file; a supplier preset also accepts a text file of IPs. New IPs are checked in the background. Each row reports added, exists, invalid or failed. |
-| `cloud-phone proxy +check` | write | yes | — | direct | Check selected IPs; --wait waits for a newer check for every selected IP. Accepted does not mean healthy; inspect each result. |
-| `cloud-phone proxy +move` | write | yes | — | direct | Move selected IPs into one group; returns a result per IP. |
-| `cloud-phone proxy +delete` | destructive | yes | `--yes` | direct | Delete selected unused IPs; IPs used by phones are refused. Inspect every result. |
-| `cloud-phone group +list` | read | — | — | direct | List all IP groups, including empty groups. |
-| `cloud-phone group +create` | write | yes | — | direct | Create an IP group. |
-| `cloud-phone group +delete` | destructive | yes | `--yes` | direct | Delete empty IP groups; occupied groups and the ungrouped category are refused. |
-| `cloud-phone supplier +list` | read | — | — | direct | List saved IP supplier connection presets without passwords. |
-| `cloud-phone supplier +create` | write | yes | — | direct | Create an IP supplier preset; read its password from --password-file. |
-| `cloud-phone supplier +update` | write | yes | — | direct | Update an IP supplier preset; omitted password keeps its existing value. |
-| `cloud-phone supplier +delete` | destructive | yes | `--yes` | direct | Delete a saved IP supplier preset. |
-| `cloud-phone attention +list` | read | — | — | direct | List down, repeatedly failing or overloaded IPs, failed changes, reclaimable phones and unused IPs. |
-| `cloud-phone recovery +preview` | read | — | — | direct | Live inspection before reclaiming disabled accounts' devices. Defaults to the global staff cloud-phone queue; --scope organization narrows it to the selected organization. Returns blockers and Museon device IDs; no resources are released. |
-| `cloud-phone recovery-job +create` | destructive | yes | `--yes` | direct | Reclaim explicitly selected devices from a fresh recovery preview. Retry uncertain submission with the same key; accepted is not completed. |
-| `cloud-phone recovery-job +list` | read | — | — | direct | List resource-recovery jobs, including failed and partial outcomes. |
-| `cloud-phone recovery-job +get` | read | — | — | direct | Get a recovery job and every device's outcome and blockers. |
-| `cloud-phone recovery-job +retry` | destructive | yes | `--yes` | direct | Retry eligible unfinished recovery items using a stable dispatch key. |
-| `cloud-phone recovery-job +export` | read | — | — | direct | Export recovery history to a new local CSV file; refuses to overwrite an existing file. |
-| `cloud-phone proxy +export-credentials` | read | — | `--yes` | direct | Save one connection's credentials to a new mode-0600 local JSON file; never print the password or overwrite an existing file. |
-| `cloud-phone supplier +export-credentials` | read | — | `--yes` | direct | Save one connection's credentials to a new mode-0600 local JSON file; never print the password or overwrite an existing file. |
 
 ### ai-slideshow
 
@@ -369,16 +166,12 @@ after changing specs; `tests/test_docs_sync.py` fails CI on drift.
 | `ai-slideshow publish +create-schedule` | write | yes | — | direct | Create one manual account publish schedule item. On an account in an Agentic Creative Campaign a manual row becomes that day's Plan post and replaces the automatic post of the day unless it is already publishing (the cadence adds none); its format/topic must be one of the Plan's current reference pairs, otherwise AGENTIC_PLAN_PAIR_NOT_IN_PLAN. To add a post on top of the daily one use `agentic-campaign plan +extra-post`. For a multi-day calendar across a Campaign's accounts use `agentic-campaign +apply-spec`. |
 | `ai-slideshow publish +update-schedule` | write | yes | — | direct | Update one account publish schedule item. |
 | `ai-slideshow publish +delete-schedule` | write | yes | — | direct | Cancel one account publish schedule item. |
-| `ai-slideshow cta-target +list` | read | — | — | direct | List a product's CTA targets (what its posts point viewers to): title, Markdown body, images and status. Staff only (the server refuses other callers). |
-| `ai-slideshow cta-target +create` | write | yes | — | direct | Create a CTA target for a product: title, Markdown body, optional ordered images. No idempotency key: after an unknown outcome, list before retrying. Staff only (the server refuses other callers). |
-| `ai-slideshow cta-target +update` | write | yes | — | direct | Change a CTA target's title, body, position, images (--media-id replaces them) or status. Only the given fields change. Staff only (the server refuses other callers). |
 | `ai-slideshow cta-target +retire` | write | yes | `--yes` | direct | Retire a CTA target so new posts stop using it (requires --yes; confirm with the user first). Needs owner, admin or operator. |
 | `ai-slideshow review +approve` | write | yes | — | direct | Mark an AI image post reviewed (approved): it can go on to publish. Needs owner, admin or operator. |
 | `ai-slideshow review +unreview` | write | yes | — | direct | Take back an approval: the post returns to the review queue. Answers data.undone. Needs owner, admin or operator. |
 | `ai-slideshow review +reject` | write | yes | — | direct | Reject an AI image post's publication. Needs owner, admin or operator. |
 | `ai-slideshow review +retry` | write | yes | — | direct | Run an adjustment again: retry the replacement generation after the one the last +adjust asked for failed. --generation-id is that replacement generation. Needs owner, admin or operator. |
 | `ai-slideshow review +adjust` | write | yes | — | direct | Ask for changes to an AI image post: --instruction in words and/or --annotations-json marks on slides (up to 20). The post is regenerated as a new generation to review next. Needs owner, admin or operator. |
-| `ai-slideshow publish +schedule-approve` | write | yes | — | direct | Approve one scheduled item of a pool account's publish plan (an item whose account requires approval before publish), so it can go out at its time. Staff only (the server refuses other callers). |
 | `ai-slideshow publish +retry-failed` | destructive | yes | `--yes` | direct | Retry the failed jobs of one batch publish. Only for failures known to have produced no post: a job that did post would be posted twice. --dry-run shows the retry and writes nothing; show it to the user, then run with --yes, which is the server's duplicate-post confirmation. Needs owner, admin or operator. |
 
 ### campaign
@@ -513,13 +306,6 @@ after changing specs; `tests/test_docs_sync.py` fails CI on drift.
 | `ugc message +send` | destructive | yes | `--yes` | direct | Send a creator a message: --enrollment-id writes to their project conversation (read on their MuseOn project page); --campaign-id with --creative-id writes about one video and pushes it to their Discord. An idempotency key makes a retry safe; the CLI makes one when left out and returns it. Run it with --dry-run (or without --yes, which answers with the same preview), show the user, and rerun with --yes once they agree. Role: owner, admin, or an operator assigned to the Campaign; members cannot message creators. |
 | `ugc message +resend-card` | destructive | yes | `--yes` | direct | Send a creator their contract card or onboarding card again; the preview lists the earlier deliveries of that card. Run it with --dry-run (or without --yes, which answers with the same preview), show the user, and rerun with --yes once they agree. Role: owner, admin, or an operator assigned to the Campaign; members cannot message creators. |
 | `ugc message +retry` | destructive | yes | `--yes` | direct | Retry delivering one failed message to a creator (--id is the delivery's intent_id from the enrollment's message ledger). Run it with --dry-run (or without --yes, which answers with the same preview), show the user, and rerun with --yes once they agree. Role: owner, admin, or an operator assigned to the Campaign; members cannot message creators. |
-| `ugc discord-message +list` | read | — | — | direct | Read collected Discord messages from creators' bound private channels in a UGC Campaign, newest first. Filter by --enrollment-id or --channel-id for one creator. MuseOn staff only (is_staff). |
-| `ugc discord-message +search` | read | — | — | direct | Search collected Discord private-channel messages across a UGC Campaign by keyword (e.g. payout, Wise, W-8, warmup). MuseOn staff only (is_staff). |
-| `ugc discord-message +send` | destructive | yes | `--yes` | direct | Send a plain-text 1:1 message via MuseOn Bot into one enrolled creator's bound Discord private channel (optionally quoting --reply-to-message-id or pinging --mention-creator). Does not create a campaign broadcast. An idempotency key makes retries safe; the CLI makes one when left out and returns it. Run it with --dry-run (or without --yes, which answers with the same preview), show the user, and rerun with --yes once they agree. MuseOn staff only (is_staff). |
-| `ugc concierge +inbox` | read | — | — | direct | List Discord Concierge creator inquiries for a UGC Campaign (defaults to open drafted/escalated inquiries; pass --awaiting-only to hide those already answered in Discord). MuseOn staff only (is_staff). |
-| `ugc concierge +counts` | read | — | — | direct | Count Discord Concierge inquiries by status for a UGC Campaign. MuseOn staff only (is_staff). |
-| `ugc concierge +reply` | destructive | yes | `--yes` | direct | Reply to one Discord Concierge inquiry through MuseOn Bot (quotes the creator's message in Discord, or sends a DM when the inquiry is private). Run it with --dry-run (or without --yes, which answers with the same preview), show the user, and rerun with --yes once they agree. MuseOn staff only (is_staff). |
-| `ugc concierge +dismiss` | destructive | yes | `--yes` | direct | Dismiss one Discord Concierge inquiry without posting a reply. Run it with --dry-run (or without --yes, which answers with the same preview), show the user, and rerun with --yes once they agree. MuseOn staff only (is_staff). |
 | `ugc recruit-link +list` | read | — | — | direct | List a UGC campaign's recruitment links (sign-up URLs) with their settings and use counts; the discover link comes back as discovery. Role: owner, admin, or an operator assigned to the Campaign (the operating team); members and Brand viewers cannot. |
 | `ugc recruit-link +create` | write | yes | — | direct | Create a recruitment link for a UGC campaign: an invite link with its own name, code, roster group, payment structure and approval rule, or (--kind discover) the campaign's discover link. Paused or completed campaigns recruit nobody. Role: owner, admin, or an operator assigned to the Campaign (the operating team); members and Brand viewers cannot. |
 | `ugc recruit-link +update` | write | yes | — | direct | Change a recruitment link's settings; settings not passed keep their value. Compare-and-set on the link's updated_at. Role: owner, admin, or an operator assigned to the Campaign (the operating team); members and Brand viewers cannot. |
@@ -570,10 +356,6 @@ after changing specs; `tests/test_docs_sync.py` fails CI on drift.
 | `ugc broadcast +discard` | destructive | yes | `--yes` | direct | Discard a draft broadcast; it stays in the list as discarded and can no longer be sent. Without --yes it is refused with a preview of the draft. For the Campaign's operations team (owner, admin, or an operator on it); others are refused. |
 | `ugc reminder +get` | read | — | — | direct | A Campaign's team reminders: its own policy layer, the organization's it inherits, the effective policy, the next digests, what would be sent in the next 24 hours, delegations and whether you are subscribed. For the Campaign's operations team (owner, admin, or an operator on it). |
 | `ugc reminder +update` | write | yes | — | direct | Change a Campaign's own reminder policy: Feishu on/off, workdays, days off, which task kinds are reminded, digest times, overdue escalation, timezone. inherit falls back to the organization's. Fails if someone saved since your read. --dry-run returns the changes without writing. For the Campaign's operations team (owner, admin, or an operator on it). |
-| `ugc reminder +test` | write | yes | `--yes` | direct | Send yourself, in your own Feishu chat with Mel, what the group's reminders would say now (at most one a minute); nobody else gets it. Without --yes it is refused with a preview. MuseOn staff only, as in the web. |
-| `ugc reminder +subscribe` | write | yes | — | direct | Turn your own direct-message list of this Campaign's tasks at each digest on (--subscribed) or off (--no-subscribed). --dry-run shows the change. MuseOn staff only, as in the web. |
-| `ugc reminder-delegation +create` | write | yes | — | direct | While a team member is away, send their reminders (in the whole workspace of the Campaign) to a colleague; no access or approval moves. --dry-run shows the delegation and the member's current ones. MuseOn staff only, as in the web. |
-| `ugc reminder-delegation +cancel` | write | yes | `--yes` | direct | End a reminder delegation now; the member gets their own reminders again. Without --yes it is refused with a preview of the delegation. MuseOn staff only, as in the web. |
 | `ugc auto-nudge +get` | read | — | — | direct | A Campaign's automatic creator nudges: which creator checks trigger one, on which days, at what local time, the next send and the latest sends. For the Campaign's operations team (owner, admin, or an operator on it). |
 | `ugc auto-nudge +update` | write | yes | `--yes` | direct | Change when creators get an automatic Discord nudge: the checks that trigger it (not set up, quiet, ...), the days, the creator's local send time, the fallback timezone; --off stops it. Values not passed keep theirs; fails if someone saved since your read. Without --yes it is refused with a preview. For the Campaign's operations team (owner, admin, or an operator on it). |
 | `ugc client-report +create` | write | yes | — | direct | Generate a client report now: the daily, weekly, monthly or wrap-up report of the period holding --date, drafted from the Campaign's data (or with your own --title/--markdown). Nothing is sent. Running it again for the same type and date answers with the same report. --dry-run lists the reports that already cover the date. For the operations team of the Campaign (owner, admin, or an operator on it) in the operator organization; others are refused. |
@@ -598,17 +380,6 @@ after changing specs; `tests/test_docs_sync.py` fails CI on drift.
 | `ugc enrollment +get-contract` | read | — | — | direct | Read one enrollment's contract: its state (draft, sent, signed, terminated), rendered terms and signatures. Owner/admin and the Campaign's operators; members cannot read it. |
 | `ugc creator +list` | read | — | — | direct | List the creators the organization works with across its Campaigns, newest first: name, accounts and Campaigns. Operating organization's owner, admin and operators (an operator sees their assigned Campaigns' creators). |
 | `ugc creator +get` | read | — | — | direct | Read one creator of the organization: profile, accounts and the Campaigns they are in. Same visibility as creator +list. |
-| `ugc sourcing +list` | read | — | — | direct | Find creators for a new project: everyone who joined the community or applied to a project, filtered and sorted, with how they joined, what they declared, their latest form answers (`form_answers`), sample videos and work link, their projects, performance (posts, average and best views, viral posts, last post), latest stills and the team's note. Total in `total`. Narrow by form answers with --answer; `sourcing +questions` lists the questions and choices. MuseOn staff only, as in the web. |
-| `ugc sourcing +questions` | read | — | — | direct | List the form questions creators in scope answered, most answered first: each question's label and type, how many people answered it, and for a choice question how many chose each value. Use a label and value with `sourcing +list --answer 'QUESTION::VALUE'`. MuseOn staff only, as in the web. |
-| `ugc sourcing +forms` | read | — | — | direct | Read every form one creator filled in, newest first: the community registration form (naming the project it was sent with, if any) and each project application with its answers, accounts and sample videos. MuseOn staff only, as in the web. |
-| `ugc sourcing +works` | read | — | — | direct | Read one creator's newest works in our projects (up to `limit`): each cut's still, media and original links, project, platform, publish date and views of its latest post. MuseOn staff only, as in the web. |
-| `ugc sourcing +external-summary` | read | — | — | direct | Read summary counts and filter buckets of the external creator library (total videos, external creators, recommended videos, and valid values for --language, --archetype and --style-match). MuseOn staff only, as in the web. |
-| `ugc sourcing +external-list` | read | — | — | direct | Find external creators discovered through social video analysis (the 外部博主 tab on /creators): filter by search, language, archetype, style match, recommendation, brand, followers and average plays. Each row carries content_brands, museon_brands (whether already cooperated with MuseOn) and the selected organization's latest_note / note_count. MuseOn staff only, as in the web. |
-| `ugc sourcing +external-top-videos` | read | — | — | direct | Read the top-scoring analyzed videos for up to 100 external creators in one batch request, matching the 外部博主 table preview. MuseOn staff only, as in the web. |
-| `ugc sourcing +external-videos` | read | — | — | direct | List analyzed videos in the external creator library, optionally narrowed to one external creator (--creator), one promoted brand (--brand-key) or the caller's own submissions (--mine). MuseOn staff only, as in the web. |
-| `ugc sourcing +external-notes` | read | — | — | direct | Read the selected organization's notes on one external creator, newest first. MuseOn staff only, as in the web. |
-| `ugc sourcing +external-add` | write | yes | — | direct | Submit up to 10 external Instagram creators (usernames or profile URLs) to analyse their most played recent Reels and add them to the external creator library. Run with --dry-run first to preview; pass --request-key for idempotent retries. MuseOn staff only, as in the web. |
-| `ugc sourcing +external-runs` | read | — | — | direct | Read the caller's recent external creator and format intake runs and their analysis progress. MuseOn staff only, as in the web. |
 | `ugc client-report +list` | read | — | — | direct | List a Campaign's generated client reports (daily and weekly), newest first: type, title, status (draft, in review, ready, sent, skipped), period, revision and due time. The operating organization's owner, admin and the Campaign's operators; a shared Campaign's partner cannot read them. |
 | `ugc client-report +get` | read | — | — | direct | Read one client report in full: its Markdown, language variants, data scope, history and the actions the caller may take. Same visibility as client-report +list. |
 | `ugc client-report-config +get` | read | — | — | direct | Read a Campaign's client report settings: which reports are on, the client and internal groups they go to, schedule and language, with the settings' version that a settings write needs. Same visibility as client-report +list. |
@@ -621,15 +392,6 @@ after changing specs; `tests/test_docs_sync.py` fails CI on drift.
 | `skills +get` | read | — | — | direct | Read one business skill by name. |
 | `skills +create` | write | yes | — | direct | Create one organization-private Museon skill from Markdown content; --is-public requires organization admin permission. |
 | `skills +update` | write | yes | — | direct | Update a organization-private Museon skill's Markdown content, description, reference, or active status; changing --is-public requires organization admin permission. |
-
-### staff-ops
-
-| command | risk | dry-run | confirm | execution | summary |
-|---|---|---|---|---|---|
-| `staff-ops +read-code` | read | — | — | direct | Read a bounded line range from code packaged in the deployed API image. |
-| `staff-ops +search-code` | read | — | — | direct | Search deployed API source code with bounded results. |
-| `staff-ops +read-supabase` | read | — | — | direct | Run a structured, bounded, read-only Supabase table query. |
-| `staff-ops +search-logs` | read | — | — | direct | Search Cloud Logging or the Agents per-turn timeline in a bounded window. |
 
 ### routines
 
@@ -666,18 +428,6 @@ after changing specs; `tests/test_docs_sync.py` fails CI on drift.
 | `organization member +list` | read | — | — | direct | List the organization's members with their role (owner, admin, operator, member) and Campaign scope (all or chosen Campaigns). Owner, admin and operator read it. |
 | `organization billing +get` | read | — | — | direct | Read the organization's billing overview: plan and subscription, AI credit balance and usage. Owner and admin only. |
 
-### html-documents
-
-| command | risk | dry-run | confirm | execution | summary |
-|---|---|---|---|---|---|
-| `html-documents +upload` | write | yes | — | direct | Upload one local HTML file with --title and return a Museon share_url that customers can open without signing in. Anyone with the link can view it; use --private to keep it inside the organization. --share-slug chooses a custom link name (or reserves it for a private upload). The stored filename is --filename, or the file's basename when it is one *.html or *.htm name with no '..' or slash; otherwise the server names it from the title. Titles may repeat, so a second upload is a second document: after an unknown outcome, +list before retrying. To replace content at an existing link, use +update. Museon staff only, and needs asset edit on the organization. A staff API key does not gain staff support outside its organization role, and stays inside the organization it was issued in. The server decides. |
-| `html-documents +update` | write | yes | — | direct | Replace an existing document's HTML with a local file. The document keeps its current sharing status and URL. Find its ID with +list. Museon staff only, and needs asset edit on the organization. A staff API key does not gain staff support outside its organization role, and stays inside the organization it was issued in. The server decides. |
-| `html-documents +list` | read | — | — | direct | List this organization's HTML documents and its one-level folders. --q searches titles. --folder is omitted (every document), root (no folder), or a folder id. Museon staff only, and needs asset read on the organization. A staff API key does not gain staff support outside its organization role, and stays inside the organization it was issued in. The server decides. |
-| `html-documents +share` | write | yes | — | direct | Enable customer sharing for one existing HTML document. Anyone with the returned share_url can view it without signing in. Omit link options to keep its current custom name; use --share-slug to set or rename it, or --random-link to clear the custom name. Old custom names stop resolving after a rename and stay reserved to this document. Museon staff only, and needs asset edit on the organization. A staff API key does not gain staff support outside its organization role, and stays inside the organization it was issued in. The server decides. |
-| `html-documents +unshare` | write | yes | — | direct | Stop customer sharing for one HTML document. Its current link stops working for new visits; already downloaded copies cannot be recalled. The document stays in the organization library. Sharing again restores its custom name when one is reserved, or creates a new random link. Museon staff only, and needs asset edit on the organization. A staff API key does not gain staff support outside its organization role, and stays inside the organization it was issued in. The server decides. |
-| `html-documents folder +create` | write | yes | — | direct | Create one folder in this organization's HTML document library. Folders do not nest, and the request sends the name only. No idempotency key: after an unknown outcome, +list before retrying. Museon staff only, and needs asset edit on the organization. A staff API key does not gain staff support outside its organization role, and stays inside the organization it was issued in. The server decides. |
-| `html-documents +install-defaults` | write | yes | — | direct | Copy the three built-in HTML guides into this organization. Running it again does not add duplicates. Museon staff only, and needs asset edit on the organization. A staff API key does not gain staff support outside its organization role, and stays inside the organization it was issued in. The server decides. |
-
 <!-- END GENERATED COMMANDS -->
 
 ## Contract notes
@@ -696,7 +446,9 @@ after changing specs; `tests/test_docs_sync.py` fails CI on drift.
 - Requests act in the organization chosen with `museoncli org select`
   (`X-Organization-Id`); pass `--organization-id <uuid>` on a domain command to address
   another organization for one call. Catalog entries mark this with `organization_bound`
-  and roles `organization_member` / `organization_admin_or_staff`. `html-documents`
+  and the role a command needs: `organization_member` (any role, a member included),
+  `organization_operator` (owner, admin or operator), `organization_admin_or_staff` (owner or
+  admin) or `staff`. `html-documents`
   stays organization-bound and also requires `staff`
   (`staff_with_organization_asset_access`); the server enforces both. `hireaicreator`
   requires `staff` (`staff_or_museon_hosted_agent`): the server also answers a
