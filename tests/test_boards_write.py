@@ -139,3 +139,83 @@ def test_delete_without_yes_is_refused_with_a_preview(monkeypatch: pytest.Monkey
     assert [(r.method, r.url.path) for r in server.writes()] == [("DELETE", PATH)]
     assert done["data"]["deleted"] is True
     assert_organization_only(server)
+
+
+@pytest.mark.parametrize("platform", ["xhs", "douyin", "threads", "x"])
+def test_create_accepts_extended_tracking_platforms_and_total_engagement(
+    monkeypatch: pytest.MonkeyPatch, platform: str
+) -> None:
+    server = Server({("POST", "/api/v1/analytics-dashboards"): {"id": BOARD, "name": "CN"}})
+
+    result = run(
+        monkeypatch,
+        server,
+        [
+            "analytics",
+            "board",
+            "+create",
+            "--name",
+            "CN",
+            "--campaign-type",
+            "tracking",
+            "--campaign-id",
+            CAMPAIGN,
+            "--platform",
+            platform,
+            "--metric",
+            "total-engagement",
+            "--threshold",
+            "total-engagement-min=500",
+        ],
+    )
+
+    sent = body(server.requests[0])
+    assert sent["filters"]["platform"] == platform
+    assert sent["filters"]["metrics"] == ["total_engagement"]
+    assert sent["filters"]["thresholds"] == {"total_engagement_min": 500.0}
+    assert result["data"] == {"id": BOARD, "name": "CN"}
+
+
+@pytest.mark.parametrize("platform", ["xhs", "douyin", "threads", "x"])
+def test_board_get_data_accepts_extended_tracking_platforms(
+    monkeypatch: pytest.MonkeyPatch, platform: str
+) -> None:
+    collection_id = "33333333-3333-4333-8333-333333333333"
+    board = {
+        **_board(),
+        "campaigns": [
+            {
+                "id": CAMPAIGN,
+                "name": "CN",
+                "campaign_type": "tracking",
+                "available": True,
+                "monitor_collection_id": collection_id,
+            }
+        ],
+    }
+    server = Server(
+        {
+            ("GET", PATH): board,
+            ("GET", "/api/v2/monitor-collection-sets/content"): {"items": []},
+        }
+    )
+
+    result = run(
+        monkeypatch,
+        server,
+        [
+            "analytics",
+            "board",
+            "+get-data",
+            "--id",
+            BOARD,
+            "--widget",
+            "content",
+            "--platform",
+            platform,
+        ],
+    )
+
+    content_req = [r for r in server.requests if r.url.path.endswith("/content")][0]
+    assert content_req.url.params["platform"] == platform
+    assert result["data"]["widget"] == "content"

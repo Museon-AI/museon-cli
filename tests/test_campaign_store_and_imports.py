@@ -176,13 +176,64 @@ def test_creator_list_answers_one_shape_for_either_kind(
     (item,) = data["items"]
     assert set(item) == {*campaign_data.CREATOR_ITEM_FIELDS, "source_kind"}
     assert item["creator_social_account_id"] == ACCOUNT_ID
-    assert (item["views"], item["likes"], item["added_at"]) == (
+    assert (item["views"], item["likes"], item["total_engagement"], item["added_at"]) == (
         120,
+        7,
         7,
         "2026-11-01T00:00:00+00:00",
     )
     assert (data["total"], data["page"], data["page_size"], data["has_more"]) == (3, 1, 1, True)
     assert result["page_info"]["has_more"] is True
+
+
+def test_creator_item_preserves_null_views_and_xhs_engagement_metrics() -> None:
+    item = campaign_data._creator_item(
+        {
+            "creator_social_account_id": ACCOUNT_ID,
+            "platform": "xhs",
+            "username": "5f1a2b3c4d5e6f7a8b9c0d1e",
+            "views": 0,  # legacy top-level 0 must not clobber performance.views=None
+            "performance": {
+                "views": None,
+                "likes": 1200,
+                "comments": 80,
+                "shares": 45,
+                "collects": 600,
+                "high_intent_engagement": 725,
+                "high_intent_rate": 20.14,
+                "collect_like_ratio": 0.5,
+                "save_content_count": 3,
+            },
+        },
+        "tracking",
+    )
+    assert item["platform"] == "xhs"
+    assert item["views"] is None
+    assert item["total_engagement"] == 1925
+    assert item["high_intent_engagement"] == 725
+    assert item["high_intent_rate"] == 20.14
+    assert item["collect_like_ratio"] == 0.5
+    assert item["save_content_count"] == 3
+
+    zero_item = campaign_data._creator_item(
+        {
+            "creator_social_account_id": ACCOUNT_ID,
+            "platform": "xhs",
+            "performance": {"views": None, "likes": 10, "total_engagement": 0},
+        },
+        "tracking",
+    )
+    assert zero_item["total_engagement"] == 0
+
+    empty_item = campaign_data._creator_item(
+        {
+            "creator_social_account_id": ACCOUNT_ID,
+            "platform": "xhs",
+            "performance": {"views": None},
+        },
+        "tracking",
+    )
+    assert empty_item["total_engagement"] is None
 
 
 def test_creator_list_all_follows_pages_of_the_normalized_shape(

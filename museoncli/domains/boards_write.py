@@ -49,7 +49,7 @@ CAMPAIGN_TYPES = [
     "media_sourcing",
     "mixed",
 ]
-PLATFORMS = ["tiktok", "instagram", "youtube", "facebook"]
+PLATFORMS = ["tiktok", "instagram", "youtube", "facebook", "threads", "x", "xhs", "douyin"]
 ALL_PLATFORMS = "all"
 POST_SCOPES = ["all", "approved"]
 CHART_MODES = ["daily", "total"]
@@ -60,6 +60,7 @@ METRICS = [
     "comments",
     "shares",
     "collects",
+    "total_engagement",
     "high_intent_engagement",
     "high_intent_rate",
     "engagement_rate",

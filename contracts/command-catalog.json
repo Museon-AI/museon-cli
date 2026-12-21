@@ -33485,6 +33485,10 @@
                   "instagram",
                   "youtube",
                   "facebook",
+                  "threads",
+                  "x",
+                  "xhs",
+                  "douyin",
                   null
                 ],
                 "type": [
@@ -33843,7 +33847,11 @@
               "tiktok",
               "instagram",
               "youtube",
-              "facebook"
+              "facebook",
+              "threads",
+              "x",
+              "xhs",
+              "douyin"
             ],
             "type": "string"
           },
@@ -34250,6 +34258,10 @@
                   "instagram",
                   "youtube",
                   "facebook",
+                  "threads",
+                  "x",
+                  "xhs",
+                  "douyin",
                   null
                 ],
                 "type": [
@@ -37573,7 +37585,7 @@
       },
       "name": "campaign.creator-list",
       "output_schema": {
-        "description": "data.items (creator_social_account_id, platform, username, nickname, profile_url, avatar_url, followers_count, tier, auth_status, added_method, is_active, added_at, group_id, group_name, content_count, video_count, views, avg_views, likes, comments, shares, collects, engagement_rate, last_published_at, source_kind), data.source_kind, data.campaign, total, page, page_size, total_pages, has_more, meta.",
+        "description": "data.items (creator_social_account_id, platform, username, nickname, profile_url, avatar_url, followers_count, tier, auth_status, added_method, is_active, added_at, group_id, group_name, content_count, video_count, views, avg_views, likes, comments, shares, collects, total_engagement, high_intent_engagement, high_intent_rate, collect_like_ratio, save_content_count, engagement_rate, last_published_at, source_kind), data.source_kind, data.campaign, total, page, page_size, total_pages, has_more, meta.",
         "properties": {
           "command": {
             "type": "string"
