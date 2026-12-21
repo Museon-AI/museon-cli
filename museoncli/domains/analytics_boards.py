@@ -35,7 +35,7 @@ EXECUTORS: dict[str, Any] = {}
 BOARDS = "/analytics-dashboards"
 BOARD_ID = uuid("Board id from analytics board +list.")
 WIDGETS = ("trends", "core-metrics", "content", "creators")
-PLATFORMS = ("tiktok", "instagram", "youtube", "facebook")
+PLATFORMS = ("tiktok", "instagram", "youtube", "facebook", "threads", "x", "xhs", "douyin")
 
 
 def _window(arguments: dict[str, Any], board: dict[str, Any]) -> tuple[Any, Any]:

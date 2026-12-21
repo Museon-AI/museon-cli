@@ -816,9 +816,11 @@ def specs() -> list[CommandSpec]:
                 "data.items (creator_social_account_id, platform, username, nickname, "
                 "profile_url, avatar_url, followers_count, tier, auth_status, added_method, "
                 "is_active, added_at, group_id, group_name, content_count, video_count, views, "
-                "avg_views, likes, comments, shares, collects, engagement_rate, "
-                "last_published_at, source_kind), data.source_kind, data.campaign, total, page, "
-                "page_size, total_pages, has_more, meta."
+                "avg_views, likes, comments, shares, collects, total_engagement, "
+                "high_intent_engagement, high_intent_rate, collect_like_ratio, "
+                "save_content_count, engagement_rate, last_published_at, source_kind), "
+                "data.source_kind, data.campaign, total, page, page_size, total_pages, "
+                "has_more, meta."
             ),
             examples=[
                 "museoncli campaign creator +list --campaign-id <campaign_id> --sort views_desc",
@@ -1334,6 +1336,11 @@ CREATOR_ITEM_FIELDS = (
     "comments",
     "shares",
     "collects",
+    "total_engagement",
+    "high_intent_engagement",
+    "high_intent_rate",
+    "collect_like_ratio",
+    "save_content_count",
     "engagement_rate",
     "last_published_at",
 )
@@ -1347,23 +1354,37 @@ async def _campaign_kind(ctx: CommandContext) -> str:
     return "ugc" if kind == "ugc" else "tracking"
 
 
+_CREATOR_PERF_FIELDS = (
+    "views",
+    "avg_views",
+    "likes",
+    "comments",
+    "shares",
+    "collects",
+    "total_engagement",
+    "high_intent_engagement",
+    "high_intent_rate",
+    "collect_like_ratio",
+    "save_content_count",
+    "engagement_rate",
+)
+
+
 def _creator_item(row: dict[str, Any], source_kind: str) -> dict[str, Any]:
     performance = row.get("performance") if isinstance(row.get("performance"), dict) else {}
     values = {
-        **{
-            key: performance.get(key)
-            for key in (
-                "views",
-                "avg_views",
-                "likes",
-                "comments",
-                "shares",
-                "collects",
-                "engagement_rate",
-            )
-        },
         **{key: value for key, value in row.items() if value is not None},
+        **{key: performance[key] for key in _CREATOR_PERF_FIELDS if key in performance},
     }
+    if values.get("total_engagement") is None:
+        engagement_parts = [
+            val
+            for metric in ("likes", "comments", "shares", "collects")
+            if isinstance((val := values.get(metric)), (int, float))
+            and not isinstance(val, bool)
+        ]
+        if engagement_parts:
+            values["total_engagement"] = int(sum(engagement_parts))
     values["creator_social_account_id"] = row.get("creator_social_account_id") or row.get("id")
     values["avatar_url"] = row.get("permanent_avatar_url") or row.get("avatar_url")
     values["added_at"] = row.get("membership_created_at")
