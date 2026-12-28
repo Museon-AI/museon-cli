@@ -153,6 +153,24 @@ Every request addresses the selected organization with `X-Organization-Id`; pass
   decisions remain on Museon's servers. See
   [Authentication credential providers](docs/auth-credential-providers.md).
 
+## Remote MCP Server
+
+Prefer connecting via MCP without installing a local CLI? **MuseOn Social Growth** is also available as a hosted Streamable HTTP MCP server (`ai.museon.api/social-growth` in the Official MCP Registry) supporting OAuth 2.1 (DCR + PKCE S256) and Bearer API keys:
+
+```json
+{
+  "mcpServers": {
+    "museon": {
+      "type": "http",
+      "url": "https://mcp.museon.ai/mcp?toolset=ugc-ops"
+    }
+  }
+}
+```
+
+- Setup guide for Cline, Cursor, Grok Build, Claude, Codex, and VS Code: [llms-install.md](llms-install.md) · [museon.ai/docs/mcp](https://www.museon.ai/docs/mcp)
+- Directory listings: [Official MCP Registry (`ai.museon.api/social-growth`)](https://registry.modelcontextprotocol.io/v0.1/servers?search=museon) · [Glama MCP Connector](https://glama.ai/mcp/connectors/ai.museon.api/social-growth)
+
 ## Install without an Agent
 
 If you prefer to install the CLI yourself, use Python 3.11+, `uv`, and the exact
